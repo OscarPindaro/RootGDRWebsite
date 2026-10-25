@@ -88,6 +88,10 @@ current JinjaX page).
 
 ## Owner's operating mode
 
+Scope correction (2026-10-25): the deferred editor is the **drawings canvas**
+only. Character, NPC and place creation and their document editing surfaces
+stay in React — the document editor is in scope, not deferred.
+
 Declared 2026-10-25: pages are described in prose directives ("a character
 should be a card and contain these fields"); agents build them; the owner does
 not hand-write markup and should not police styles per page. Consequence for
@@ -308,3 +312,43 @@ not approximate it; catch-all must never shadow the auth callback
 2. Whether the current UI feature set is frozen during migration (recommended:
    yes — new UI work pauses until the SPA reaches the current feature set;
    backend tickets unaffected).
+
+## Document-page slice plan (written 2026-10-25, before execution)
+
+Scope correction applied: the deferred editor is the drawings canvas only;
+the character/NPC/place document surfaces (identity editing, markdown body,
+autosave, images) are React scope.
+
+- **E1 — document read + simple-field editing (characters first).** Read
+  view: Document.css layout, Face media, Docbar (eye row: eyebrow, status
+  pill, owner, commands), identity (name/title), summary + body as rendered
+  prose, Links column. Editing: name/title/summary via PATCH
+  `/api/worlds/{id}/characters/{cid}` (the JSON twin exists) — click-to-edit
+  per block, the megaplan's navigation/editing modes (arrows navigate,
+  Enter/F2 opens, Esc closes) may start simplified and be completed in E2.
+- **E2 — the markdown editor.** CodeMirror 6 in React (the same packages the
+  current bundle uses: @codemirror/*, the mention autocomplete against
+  `/api/worlds/{id}/mentions`), plus the preview: needs a JSON twin for
+  `POST /worlds/{id}/preview` → add `POST /api/worlds/{id}/preview`
+  (`{text}` → rendered html), gap #7. Then the full navigation/editing-mode
+  keyboard contract from the megaplan.
+- **E3 — the image editor** (upload, tint/animal ChoiceGrid identity, image
+  revisions via the images endpoints, restore/delete-current) — ports
+  editorial/ImageEditor's surfaces; the JSON endpoints all exist.
+- **E4 — document bar actions**: publish (content actions), cancel-draft
+  (DELETE twin exists), lock state display; the confirm dialogs via Radix.
+- **E5 — replica for NPC and place detail pages**, per-area diffs
+  (place: shape instead of animal; the where-now/current-scene marking).
+- **E6 — collections of sessions, stories, pages** (list pages over the
+  existing JSON; sessions/story cards reuse the ported language; pages are a
+  row list).
+- **E7 — world settings + members surface (Master), the admin users area,
+  the settings page (symbol-style switch), the planning pages, the command
+  palette (cmdk) and the report panel (the Segnala fold).**
+- **E8 — cutover:** `config.yaml` gets `spa_dir` with the views on (one
+  origin at 8001, SPA routes real, document pages until E1–E5 land);
+  `frontend.enabled: false` only when no URL needs the views. The JinjaX
+  layer + component tests retire; the e2e suite re-targets the SPA pages.
+
+Deviations from strict parity are only the owner-directed ones recorded
+above (rail foot). Everything else is checked against the current app.
