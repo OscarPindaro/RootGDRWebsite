@@ -127,6 +127,7 @@ class Summary(BaseModel):
 class BenchReport(BaseModel):
     model: str
     temperature: float
+    top_p: float
     attempts_per_request: int
     runs: int
     price_as_of: date
@@ -142,7 +143,8 @@ async def run_bench(
     assistant: StructuredAssistant,
     model: str,
     *,
-    temperature: float = 0.0,
+    temperature: float = 1.0,
+    top_p: float = 0.95,
     attempts: int = 2,
     runs: int = 3,
     on_progress: Callable[[RequestRow], None] | None = None,
@@ -206,6 +208,7 @@ async def run_bench(
     return BenchReport(
         model=model,
         temperature=temperature,
+        top_p=top_p,
         attempts_per_request=attempts,
         runs=runs,
         price_as_of=PRICE_AS_OF,

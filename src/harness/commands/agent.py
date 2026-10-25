@@ -91,6 +91,7 @@ async def _bench(
     ollama: OllamaConfig,
     *,
     temperature: float,
+    top_p: float,
     attempts: int,
     runs: int,
     on_progress: Callable[[RequestRow], None] | None,
@@ -101,6 +102,7 @@ async def _bench(
             assistant,
             ollama.model,
             temperature=temperature,
+            top_p=top_p,
             attempts=attempts,
             runs=runs,
             on_progress=on_progress,
@@ -179,6 +181,7 @@ def register_commands(app: typer.Typer) -> None:
                 _bench(
                     ollama,
                     temperature=temperature,
+                    top_p=top_p,
                     attempts=attempts,
                     runs=runs,
                     on_progress=lambda row: console.print(
@@ -199,7 +202,8 @@ def register_commands(app: typer.Typer) -> None:
         summary = report.summary
         print(
             f"{report.model}: {summary.requests} requests, "
-            f"{summary.attempts} attempts, {report.runs} runs"
+            f"{summary.attempts} attempts, {report.runs} runs, "
+            f"temperature {report.temperature}, top_p {report.top_p}"
         )
         print(
             f"first attempt valid {summary.first_attempt_valid}/{summary.requests} "

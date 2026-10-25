@@ -38,6 +38,7 @@ class FakeAssistant:
     def __init__(self, retry_prompt: str | None = None) -> None:
         self.retry_prompt = retry_prompt
         self.calls = 0
+        self.kwargs: list[dict] = []
 
     async def structured_chat_best_effort(
         self,
@@ -48,6 +49,7 @@ class FakeAssistant:
         generation_kwargs: dict | None = None,
     ) -> StructuredResult:
         self.calls += 1
+        self.kwargs.append(generation_kwargs or {})
         prompt = messages[0].content
         success = StructuredAttempt(
             value=_value(model), usage=USAGE, started_at=STARTED, duration_ms=10
@@ -85,6 +87,8 @@ async def test_the_benchmark_reports_validity_recovery_and_cost() -> None:
 
     summary = report.summary
     assert len(report.requests) == len(CASES) == 12
+    assert report.temperature == 0.0
+    assert report.top_p == 0.95
     assert summary.attempts == 13
     assert summary.first_attempt_valid == 11
     assert summary.first_attempt_valid_rate == pytest.approx(11 / 12)
