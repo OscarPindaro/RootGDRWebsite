@@ -20,6 +20,8 @@ from pydantic_settings import (
     YamlConfigSettingsSource,
 )
 
+from agents.config import AgentsConfig
+
 
 class ConfigError(RuntimeError):
     """Raised when application configuration cannot be parsed or validated."""
@@ -263,6 +265,7 @@ class AppConfig(BaseConfig):
     auth: Optional[AuthConfig] = Field(default=None)
     storage: StorageConfig = Field(default_factory=StorageConfig)
     board: BoardConfig = Field(default_factory=BoardConfig)
+    agents: AgentsConfig = Field(default_factory=AgentsConfig)
 
     # Server configuration
     backend_host: str = Field(

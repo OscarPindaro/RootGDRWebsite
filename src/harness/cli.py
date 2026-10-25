@@ -15,6 +15,7 @@ from .commands.backlog import register_commands as register_backlog_commands
 from .commands.browsers import register_commands as register_browser_commands
 from .commands.compare import register_command as register_compare_command
 from .commands.content import register_commands as register_content_commands
+from .commands.agent import register_commands as register_agent_commands
 from .commands.dev import register_commands as register_dev_commands
 from .commands.deploy import register_commands as register_deploy_commands
 from .commands.doctor import register_command as register_doctor_command
@@ -99,6 +100,7 @@ register_artifacts_command(app)
 register_backlog_commands(app)
 register_browser_commands(app)
 register_content_commands(app)
+register_agent_commands(app)
 register_dev_commands(app)
 register_deploy_commands(app, is_dry_run=lambda: _dry_run)
 register_prototype_commands(app)

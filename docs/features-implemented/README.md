@@ -28,6 +28,7 @@ Template:
 | Record actions and generate tests | [action-replay.md](action-replay.md) |
 | Write documents on their reading page | [in-place-editing.md](in-place-editing.md) |
 | Compare the app with the prototype | [harness-tooling.md](harness-tooling.md) |
+| Admin chat call over Haystack and Ollama | [world-assistant-transport.md](world-assistant-transport.md) |
 | Component tests: JinjaX in Chromium | [component-tests.md](component-tests.md) |
 | Material 3 token provenance | [material-token-provenance.md](material-token-provenance.md) |
 | Create campaign content as drafts | [draft-first-content.md](draft-first-content.md) |

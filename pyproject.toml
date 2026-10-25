@@ -26,6 +26,8 @@ dependencies = [
     "aiofiles>=25.1.0",
     "python-dotenv>=1.1.1",
     "markdown-it-py>=4.2.0",
+    "haystack-ai>=3.4.1",
+    "ollama-haystack>=7.0.2,<8",
 ]
 
 [project.scripts]
@@ -37,6 +39,7 @@ build-backend = "uv_build"
 
 [tool.uv_build]
 packages = [
+  { include = "agents", from = "src" },
   { include = "backend", from = "src" },
   { include = "harness", from = "src" },
 ]
