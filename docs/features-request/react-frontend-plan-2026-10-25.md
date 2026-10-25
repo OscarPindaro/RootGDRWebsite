@@ -143,10 +143,19 @@ guessing a library's theme knobs.
    the browser with the session asserted through `GET /api/worlds` (200); a
    public `GET /auth/options` endpoint added for it. The first primitives were
    ported as CSS Modules (Button, Field, Alert, Divider, MediaFrame) with the
-   editorial type atoms in `styles/editorial.css`. Remaining in this ticket:
-   shell + route protection, then the FastAPI catch-all serving `dist/`, and
-   the `DESIGN.md` extraction (impeccable scan-mode pass) which is still
-   pending.
+   editorial type atoms in `styles/editorial.css`.
+
+   **Slices c1–c2 done 2026-10-25:** `GET /auth/me` + integration tests; the
+   session guard (`RequireAuth`/`RequireGuest`) with the me-query cached at
+   the login handover; Avatar, the first Radix menu, UserMenu, Topbar, Rail
+   (platform and world variants) and the phone drawer ported and
+   screenshot-verified against the current app — the drawer class-hash bug
+   was caught by screenshot and fixed. Deviation recorded: the Radix
+   primitive is used directly instead of through the shadcn recipe, because
+   the recipe would inject its default palette over the ported tokens;
+   behavior stays Radix, the skin stays the ported CSS. Still in this
+   ticket: the FastAPI catch-all serving `dist/`, and the `DESIGN.md`
+   extraction, whose qualitative round needs the owner — queue at return.
 3. **Common primitives on the chosen base** (Button, Field, Dialog with Radix,
    Menu, Combobox, DatePicker, Tooltip…), each checked against the prototype.
 4. **Editorial layer** (Masthead, Crumbs, Cover, EntityCard, StoryCard,
