@@ -1,0 +1,153 @@
+/*
+Design tokens, copied 1:1 from src/frontend/static/css/main.css (:root).
+
+Single source of truth note: until the JinjaX layer retires
+(react-frontend-plan-2026-10-25, phase 7) this copy and main.css must stay in
+sync; the `material token` inventories under src/frontend/design-tokens/ guard
+the JinjaX side. Do not introduce a value here that differs from main.css.
+*/
+
+:root {
+  /* surfaces */
+  --paper: #f3efe4;
+  --paper-deep: #e9e3d3;
+  --surface: #fffdf6;
+  --surface-sunk: #ebe5d6;
+
+  /* ink */
+  --ink: #17150f;
+  --ink-soft: #3b382d;
+  --muted: #6d6858;
+  --line: #d6cfbc;
+  --line-ink: #17150f;
+
+  /* identity accents */
+  --vermilion: #d1402a;
+  --cobalt: #2c46a8;
+  --ochre: #e0a327;
+  --forest: #3c7a52;
+  --plum: #7b3f8f;
+  /* the full tint, shaded one step, for hover states of filled fills */
+  --vermilion-deep: #b93622;
+  --cobalt-deep: #243a8c;
+  --ochre-deep: #cf9418;
+  --forest-deep: #336946;
+  --plum-deep: #66347a;
+
+  /* extended palette: 12 tints for 12 worlds */
+  --p1: #d1402a;  /* vermilion */
+  --p2: #d97a26;  /* orange */
+  --p3: #e0a327;  /* ochre */
+  --p4: #8a9a2b;  /* olive */
+  --p5: #3c7a52;  /* forest */
+  --p6: #1f7a7a;  /* turquoise */
+  --p7: #3f7fb0;  /* sky */
+  --p8: #2c46a8;  /* cobalt */
+  --p9: #4a3f8f;  /* indigo */
+  --p10: #7b3f8f; /* plum */
+  --p11: #c2506f; /* rose */
+  --p12: #8a5a3c; /* clay */
+
+  /* accent rule: one full tint, or three tints in sequence */
+  --accent-grad: linear-gradient(to right,
+    var(--p7) 0 33.33%, var(--p3) 33.33% 66.66%, var(--p1) 66.66% 100%);
+  --accent-grad-swap: linear-gradient(to right,
+    var(--p1) 0 33.33%, var(--p3) 33.33% 66.66%, var(--p7) 66.66% 100%);
+
+  /* rail */
+  --rail: #14130e;
+  --rail-2: #211f16;
+  --rail-ink: #efe9da;
+  --rail-muted: #8d8776;
+  --rail-line: #35321f;
+
+  /* semantic */
+  --ok: #3c7a52;
+  --warn: #b07a12;
+  --danger: #b3311d;
+
+  /* typography */
+  --serif: "Newsreader", "Iowan Old Style", Georgia, serif;
+  --sans: "IBM Plex Sans", system-ui, -apple-system, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", monospace;
+
+  /* space */
+  --gutter: clamp(1.25rem, 3vw, 3rem);
+  --rail-w: 276px;
+  --rail-mark: 40px;
+  --rail-mark-band: 13px;
+  --rail-mark-phone: 30px;
+  --rail-drawer-w: min(268px, 74vw);
+  --navitem-mark: 18px;
+  --navitem-mark-sub: 14px;
+  --measure: 68ch;
+  /* The container's top padding is also the band the page-level save indicator
+     overlays, so it never pushes the content down. */
+  --container-pad-top: clamp(1.75rem, 3.4vw, 3.5rem);
+
+  /* shape */
+  --radius: 3px;
+  --rule: 1px solid var(--line);
+  --rule-ink: 1px solid var(--line-ink);
+
+  /* icons: the scale of common.Icon. The --button-icon-* pair is the icon size
+     per button size (M3); this is the general scale. */
+  --icon-xs: 16px;
+  --icon-sm: 18px;
+  --icon-md: 20px;
+  --icon-lg: 24px;
+  --icon-xl: 32px;
+  --icon-2xl: 40px;
+  --icon-3xl: 48px;
+}
+
+/*
+Tailwind mapping. `@theme inline` keeps utilities pointing at the runtime
+custom properties above, so tint selection via html[data-tint] and other
+runtime overrides keep working for every utility generated here.
+*/
+@theme inline {
+  --color-paper: var(--paper);
+  --color-paper-deep: var(--paper-deep);
+  --color-surface: var(--surface);
+  --color-surface-sunk: var(--surface-sunk);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-line-ink: var(--line-ink);
+  --color-vermilion: var(--vermilion);
+  --color-vermilion-deep: var(--vermilion-deep);
+  --color-cobalt: var(--cobalt);
+  --color-cobalt-deep: var(--cobalt-deep);
+  --color-ochre: var(--ochre);
+  --color-ochre-deep: var(--ochre-deep);
+  --color-forest: var(--forest);
+  --color-forest-deep: var(--forest-deep);
+  --color-plum: var(--plum);
+  --color-plum-deep: var(--plum-deep);
+  --color-p1: var(--p1);
+  --color-p2: var(--p2);
+  --color-p3: var(--p3);
+  --color-p4: var(--p4);
+  --color-p5: var(--p5);
+  --color-p6: var(--p6);
+  --color-p7: var(--p7);
+  --color-p8: var(--p8);
+  --color-p9: var(--p9);
+  --color-p10: var(--p10);
+  --color-p11: var(--p11);
+  --color-p12: var(--p12);
+  --color-rail: var(--rail);
+  --color-rail-2: var(--rail-2);
+  --color-rail-ink: var(--rail-ink);
+  --color-rail-muted: var(--rail-muted);
+  --color-rail-line: var(--rail-line);
+  --color-ok: var(--ok);
+  --color-warn: var(--warn);
+  --color-danger: var(--danger);
+  --font-serif: var(--serif);
+  --font-sans: var(--sans);
+  --font-mono: var(--mono);
+  --radius-default: var(--radius);
+}
