@@ -9,7 +9,10 @@ from ..auth.dependencies import get_current_user
 from ..dependencies import get_db_session
 from ..filesystem.base import FileSystem
 from ..filesystem.dependencies import get_filesystem
-from ..schemas import ListResponse
+from ..content.constants import ContentKind
+from ..content.view_helpers import render_document
+from ..content.references import Backlink
+from ..schemas import AppBaseModel, ListResponse
 from ..users.schemas import User
 from .models import CharacterModel
 from .schemas import (
@@ -129,3 +132,33 @@ async def delete_character_route(
 ) -> None:
     """Delete a character (owner or master)."""
     await delete_character(db, world_id, character_id, user, filesystem)
+
+
+class CharacterRender(AppBaseModel):
+    """The rendered prose and the backlinks, one render behind the server's
+    single Markdown renderer."""
+
+    short_html: str
+    body_html: str
+    links: dict[str, list[Backlink]]
+
+
+@router.get("/{character_id}/render", response_model=CharacterRender)
+async def character_render(
+    world_id: uuid.UUID,
+    character_id: uuid.UUID,
+    user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db_session, scope="function"),
+) -> CharacterRender:
+    """The rendered short/body HTML and the backlinks for one character: the
+    read view needs rendered prose, and the single renderer stays
+    server-side."""
+    character = await get_character(db, world_id, character_id, user)
+    short_html, body_html, links = await render_document(
+        db, world_id, ContentKind.CHARACTER, character
+    )
+    return CharacterRender(
+        short_html=str(short_html),
+        body_html=str(body_html),
+        links={kind.value: list(items) for kind, items in links.items()},
+    )
