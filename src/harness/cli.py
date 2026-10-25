@@ -27,6 +27,7 @@ from .commands.prototype import register_commands as register_prototype_commands
 from .commands.replay import register_commands as register_replay_commands
 from .commands.screenshot import register_command as register_screenshot_command
 from .commands.smoke import register_command as register_smoke_command
+from .commands.status import register_command as register_status_command
 from .commands.test import test_app
 
 err_console = Console(stderr=True)
@@ -110,6 +111,7 @@ register_screenshot_command(app)
 register_doctor_command(app)
 register_material_command(app)
 register_smoke_command(app)
+register_status_command(app)
 register_logs_command(app)
 
 
