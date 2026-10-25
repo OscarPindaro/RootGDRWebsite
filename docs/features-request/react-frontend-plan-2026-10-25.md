@@ -163,9 +163,23 @@ guessing a library's theme knobs.
    `podman build --target spa`) and `spa_dir` enabled in `config.docker.yaml`
    (safe: the JinjaX views keep precedence for all their routes).
 
-   **DESIGN.md:** the extraction draft is written at `/DESIGN.md` (uncommitted,
-   north star "the printed atlas" chosen by the owner); it commits after the
-   owner confirms the descriptive language.
+   **DESIGN.md done 2026-10-25:** committed at the repo root after the owner
+   confirmed the language (north star "the printed atlas"). Correction while
+   doing it: an incumbent DESIGN.md existed (added by the impeccable session,
+   commit 6856664) and was silently overwritten first; it is restored
+   (7a6062f) with only the deltas merged — the new north-star naming and the
+   rail-foot rules from this session.
+
+   **Worlds area done 2026-10-25:** the worlds list and the creation page are
+   real SPA pages over the JSON API, with the viewer's role now carried by the
+   world payloads (`viewer_role` on WorldResponse + route test) and the list
+   position computed client-side for plate selection; the empty state, masthead,
+   cover and pills are ported; an unknown address gets the styled error page;
+   the browser flow (login → list → create → the API asserts persistence)
+   is verified and desktop screenshots are compared with the current app.
+   Tests: 20 Vitest component tests pass.
+   Learned twice: the Vite dev server serves stale CSS modules after heavy
+   edits — restart `npm run dev` before diagnosing rendering.
 3. **Common primitives on the chosen base** (Button, Field, Dialog with Radix,
    Menu, Combobox, DatePicker, Tooltip…), each checked against the prototype.
 4. **Editorial layer** (Masthead, Crumbs, Cover, EntityCard, StoryCard,
