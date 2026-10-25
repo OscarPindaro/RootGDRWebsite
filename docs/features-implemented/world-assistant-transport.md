@@ -17,29 +17,34 @@ provider before conversations, tools and permissions exist.
 
 ## How it is built
 
-- `src/backend/agents/client.py` wraps Haystack's `OpenAIChatGenerator`.
-  Ollama exposes the OpenAI chat protocol at `<base>/v1` on both the local
-  daemon and the hosted service.
-- Credentials are passed explicitly through `api_key`; the process environment
-  is not mutated. A local daemon receives a placeholder key that it ignores,
-  because the OpenAI client requires one.
+- `src/backend/agents/client.py` wraps Haystack's `OllamaChatGenerator` from
+  `ollama-haystack` on the native Ollama API.
+- The integration takes no credential and its SDK reads `OLLAMA_API_KEY` from
+  the process environment. A small subclass overrides the warm-up methods to
+  build `ollama.Client`/`AsyncClient` with an explicit bearer key, so one
+  generator holds one credential and different agents can later use different
+  keys.
+- Ollama returns `prompt_eval_cached_count`, but the 0.6.3 Python SDK model
+  omits it and drops it while parsing. A `ChatResponse` subclass and a client
+  override restore the field, so cached input tokens reach the metadata.
 - The configured address is validated as plain `http(s)` with no credentials,
-  query or fragment. The `/v1` suffix is added unless already present.
+  query or fragment.
 - `dependencies.get_assistant` builds the generator per request and closes it
   afterwards. Message roles are mapped to Haystack `ChatMessage` objects;
   OpenAI connection errors and status errors map to the HTTP errors above.
 - Configuration is `agents.ollama` with `base_url`, `model`,
   `timeout_seconds` and `api_key`. The key comes from
   `AGENTS__OLLAMA__API_KEY`; it is not written to YAML, logs or responses.
-- `structured_chat` sends the schema as `response_format`. The cloud ignores
-  it, so an answer that does not validate is a `502`; the local daemon enforces
-  it.
+- `structured_chat` sends the schema as the native `format`, which the
+  integration accepts only at construction, so a strict call builds a one-off
+  generator. The cloud ignores it, so an answer that does not validate is a
+  `502`; the local daemon enforces it.
 - `structured_chat_best_effort` is the cloud workaround: the schema sits in a
   byte-stable system prefix, one markdown fence is stripped, Pydantic validates
   the body, and one retry appends the validation error. Each attempt keeps its
   failure kind, tokens, start time and duration.
-- Dependencies: `haystack-ai` and `openai` (the generator's client).
-  `ollama-haystack` is not used.
+- Dependencies: `haystack-ai` and `ollama-haystack` (the `ollama` SDK comes
+  with it).
 - `harness/agent/pricing.py` holds a dated rate table with cached-input and
   off-peak rules; the benchmark computes cost from reported tokens.
 
@@ -60,8 +65,8 @@ provider before conversations, tools and permissions exist.
 - Live checks on 2026-10-25 against `https://ollama.com/v1` with `gemma4:31b`
   returned answers; the chat retained the previous turn and `/reset` cleared it.
 - On 2026-10-25, 36 structured requests at temperature 1.0 and top_p 0.95 were
-  valid on the first attempt (4503 input tokens, 3360 cached, 922 output,
-  estimated $0.000697 total).
+  valid on the first attempt (4503 input tokens, 3744 cached, 909 output,
+  estimated $0.000657 total).
 
 ## Limits
 
@@ -77,4 +82,6 @@ provider before conversations, tools and permissions exist.
   not for throughput.
 - A thinking model's reasoning text is not exposed; only the final text is
   returned.
+- Thinking is left at the integration default (`False`). Exposing it is future
+  work, and turning it on changes behavior and output token use.
 - Nothing in the UI calls it yet.

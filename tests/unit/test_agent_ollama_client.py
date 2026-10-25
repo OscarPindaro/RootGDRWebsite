@@ -5,12 +5,12 @@ from __future__ import annotations
 from typing import Any
 
 import httpx
-import openai
 import pytest
 from haystack.dataclasses import ChatMessage as HaystackMessage
+from ollama import ResponseError
 from pydantic import BaseModel, SecretStr
 
-from src.backend.agents.client import LOCAL_PLACEHOLDER_KEY, OllamaAssistant
+from src.backend.agents.client import CachedChatResponse, OllamaAssistant
 from src.backend.agents.exceptions import (
     AssistantProtocolError,
     AssistantUnavailableError,
@@ -107,16 +107,16 @@ async def test_the_configured_address_model_and_key_reach_the_generator() -> Non
     )
 
     generator = assistant._generator
-    assert generator.api_base_url == "https://ollama.com/v1"
+    assert generator.url == "https://ollama.com"
     assert generator.model == MODEL
-    assert generator.api_key.resolve_value() == "hosted-key"
+    assert generator._headers() == {"Authorization": "Bearer hosted-key"}
 
 
-def test_a_local_instance_uses_a_placeholder_key() -> None:
-    assistant = OllamaAssistant(_config(base_url="http://127.0.0.1:11434"))
+def test_a_local_instance_sends_no_credential() -> None:
+    assistant = OllamaAssistant(_config(base_url="http://127.0.0.1:11434/"))
 
-    assert assistant._generator.api_base_url == "http://127.0.0.1:11434/v1"
-    assert assistant._generator.api_key.resolve_value() == LOCAL_PLACEHOLDER_KEY
+    assert assistant._generator.url == "http://127.0.0.1:11434"
+    assert assistant._generator._headers() == {}
 
 
 async def test_close_closes_the_generator() -> None:
@@ -144,11 +144,11 @@ def test_an_address_with_credentials_or_extras_is_refused(base_url: str) -> None
 
 
 async def test_an_unreachable_provider_is_a_service_error() -> None:
-    request = httpx.Request("POST", "https://ollama.com/v1/chat/completions")
+    request = httpx.Request("POST", "https://ollama.com/api/chat")
 
     class Unreachable(FakeGenerator):
         async def run_async(self, messages, **kwargs):
-            raise openai.APIConnectionError(request=request)
+            raise httpx.ConnectError("connection refused", request=request)
 
     assistant = OllamaAssistant(_config(), generator=Unreachable())
 
@@ -157,12 +157,9 @@ async def test_an_unreachable_provider_is_a_service_error() -> None:
 
 
 async def test_a_refused_request_is_a_gateway_error() -> None:
-    request = httpx.Request("POST", "https://ollama.com/v1/chat/completions")
-    response = httpx.Response(404, request=request)
-
     class Refused(FakeGenerator):
         async def run_async(self, messages, **kwargs):
-            raise openai.APIStatusError("not found", response=response, body=None)
+            raise ResponseError("model not found", 404)
 
     assistant = OllamaAssistant(_config(), generator=Refused())
 
@@ -192,7 +189,7 @@ async def test_strict_structured_chat_returns_the_validated_object() -> None:
     assert result.value == Book(title="1984", year=1949)
     assert result.attempts == 1
     assert result.usage.input_tokens == 100
-    assert generator.seen[0][1]["generation_kwargs"] == {"response_format": Book}
+    assert generator.calls == 1
 
 
 async def test_strict_structured_chat_refuses_a_fenced_answer() -> None:
@@ -280,3 +277,29 @@ async def test_best_effort_stops_after_the_attempt_budget() -> None:
         )
 
     assert generator.calls == 2
+
+
+async def test_the_native_cached_count_is_kept() -> None:
+    generator = FakeGenerator(
+        '{"title": "1984", "year": 1949}',
+        meta={
+            "usage": {"prompt_tokens": 100, "completion_tokens": 20},
+            "prompt_eval_cached_count": 64,
+        },
+    )
+    assistant = OllamaAssistant(_config(), generator=generator)
+
+    reply = await assistant.chat([ChatMessage(role="user", content="x")])
+
+    assert reply.usage is not None
+    assert reply.usage.cached_input_tokens == 64
+
+
+def test_the_cached_count_survives_the_sdk_response_model() -> None:
+    response = CachedChatResponse(
+        model="gemma4:31b",
+        message={"role": "assistant", "content": "x"},
+        prompt_eval_cached_count=512,
+    )
+
+    assert response.model_dump()["prompt_eval_cached_count"] == 512

@@ -27,7 +27,7 @@ dependencies = [
     "python-dotenv>=1.1.1",
     "markdown-it-py>=4.2.0",
     "haystack-ai>=3.4.1",
-    "openai>=3.37.0",
+    "ollama-haystack>=7.0.2,<8",
 ]
 
 [project.scripts]

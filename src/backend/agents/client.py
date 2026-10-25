@@ -1,10 +1,9 @@
-"""The runtime's assistant, built on Haystack's OpenAI-compatible generator.
+"""The runtime's assistant, built on Haystack's Ollama chat generator.
 
-Ollama exposes the OpenAI chat protocol at ``<base>/v1`` on both the local
-daemon and the hosted service. Using Haystack's ``OpenAIChatGenerator`` keeps
-the call inside a maintained component and leaves room for tools, streaming and
-pipelines; it also accepts the API key explicitly instead of mutating the
-process environment.
+The provider is Ollama on its native API, through ``OllamaChatGenerator``. That
+component takes no credential, and the Ollama SDK reads ``OLLAMA_API_KEY`` from
+the process environment; a small subclass injects an explicit key instead, so
+different agents can later use different credentials without global state.
 
 Structured output is provider-specific here. ``structured_chat`` relies on the
 provider enforcing a JSON schema, which the local daemon does and Ollama Cloud
@@ -17,17 +16,17 @@ from __future__ import annotations
 
 import json
 import re
+from collections.abc import Sequence
 from datetime import UTC, datetime
 from time import perf_counter
-from collections.abc import Sequence
 from typing import Any, Protocol, TypeVar
 from urllib.parse import urlparse
 
-import openai
-from haystack.components.generators.chat.openai import OpenAIChatGenerator
+import httpx
 from haystack.dataclasses import ChatMessage as HaystackMessage
-from haystack.utils import Secret
-from pydantic import BaseModel, ValidationError
+from haystack_integrations.components.generators.ollama import OllamaChatGenerator
+from ollama import AsyncClient, ChatResponse, Client, ResponseError
+from pydantic import BaseModel, SecretStr, ValidationError
 
 from ..config import OllamaConfig
 from ..log import get_logger
@@ -46,9 +45,6 @@ from .schemas import (
 )
 
 logger = get_logger(__name__)
-
-# The local daemon ignores credentials; the OpenAI client still requires one.
-LOCAL_PLACEHOLDER_KEY = "ollama"
 
 FENCE = re.compile(r"^\s*```(?:json)?\s*(.*?)\s*```\s*$", re.DOTALL)
 
@@ -81,7 +77,62 @@ class _UsagePayload(BaseModel):
     prompt_tokens_details: _TokenDetails | None = None
 
 
-def _api_base_url(base_url: str) -> str:
+class CachedChatResponse(ChatResponse):
+    """The SDK response plus the cached-prompt count it does not declare.
+
+    Ollama returns ``prompt_eval_cached_count``; the 0.6.3 SDK model omits the
+    field, so ``model_dump()`` drops it before Haystack sees the metadata.
+    """
+
+    prompt_eval_cached_count: int | None = None
+
+
+class _CachedRequestMixin:
+    def _swap(self, cls: type) -> type:
+        return CachedChatResponse if cls is ChatResponse else cls
+
+
+class CachedClient(_CachedRequestMixin, Client):
+    def _request(self, cls, *args, **kwargs):
+        return super()._request(self._swap(cls), *args, **kwargs)
+
+
+class CachedAsyncClient(_CachedRequestMixin, AsyncClient):
+    async def _request(self, cls, *args, **kwargs):
+        return await super()._request(self._swap(cls), *args, **kwargs)
+
+
+class CloudOllamaChatGenerator(OllamaChatGenerator):
+    """The integration's generator with an explicit bearer credential.
+
+    ``OllamaChatGenerator`` builds ``ollama.Client(host, timeout)``, and the SDK
+    reads the key from the environment. Overriding the warm-up methods keeps one
+    key per generator instead of one per process.
+    """
+
+    def __init__(self, *, api_key: SecretStr | None = None, **kwargs: Any) -> None:
+        super().__init__(**kwargs)
+        self._api_key = api_key
+
+    def _headers(self) -> dict[str, str]:
+        if self._api_key is None:
+            return {}
+        return {"Authorization": "Bearer " + self._api_key.get_secret_value()}
+
+    def warm_up(self) -> None:
+        if self._client is None:  # noqa: SLF001 - inherited lifecycle.
+            self._client = CachedClient(  # noqa: SLF001
+                host=self.url, timeout=self.timeout, headers=self._headers()
+            )
+
+    async def warm_up_async(self) -> None:
+        if self._async_client is None:  # noqa: SLF001 - inherited lifecycle.
+            self._async_client = CachedAsyncClient(  # noqa: SLF001
+                host=self.url, timeout=self.timeout, headers=self._headers()
+            )
+
+
+def _base_url(base_url: str) -> str:
     parsed = urlparse(base_url)
     if (
         parsed.scheme not in {"http", "https"}
@@ -94,8 +145,7 @@ def _api_base_url(base_url: str) -> str:
         raise AssistantProtocolError(
             "The Ollama address must be a plain http(s) URL without credentials"
         )
-    cleaned = base_url.rstrip("/")
-    return cleaned if cleaned.endswith("/v1") else cleaned + "/v1"
+    return base_url.rstrip("/")
 
 
 def _to_haystack(message: ChatMessage) -> HaystackMessage:
@@ -117,6 +167,10 @@ def _usage_from_meta(meta: dict[str, Any]) -> AgentUsage | None:
     cached = (
         usage.prompt_tokens_details.cached_tokens if usage.prompt_tokens_details else 0
     )
+    # The native response keeps prompt_eval_cached_count beside the mapped usage.
+    native_cached = meta.get("prompt_eval_cached_count")
+    if not cached and isinstance(native_cached, int):
+        cached = native_cached
     return AgentUsage(
         input_tokens=usage.prompt_tokens,
         cached_input_tokens=min(cached, usage.prompt_tokens),
@@ -155,17 +209,22 @@ class OllamaAssistant:
         *,
         generator: ChatGenerator | None = None,
     ) -> None:
-        self._model = config.model
-        self._generator = generator or OpenAIChatGenerator(
-            api_key=Secret.from_token(
-                config.api_key.get_secret_value()
-                if config.api_key is not None
-                else LOCAL_PLACEHOLDER_KEY
-            ),
-            model=config.model,
-            api_base_url=_api_base_url(config.base_url),
-            timeout=config.timeout_seconds,
+        self._config = config
+        self._injected = generator
+        self._generator = generator or self._build_generator()
+
+    def _build_generator(
+        self, response_format: type[BaseModel] | None = None
+    ) -> CloudOllamaChatGenerator:
+        return CloudOllamaChatGenerator(
+            api_key=self._config.api_key,
+            model=self._config.model,
+            url=_base_url(self._config.base_url),
+            timeout=self._config.timeout_seconds,
             max_retries=0,
+            response_format=(
+                response_format.model_json_schema() if response_format else None
+            ),
         )
 
     async def close(self) -> None:
@@ -175,19 +234,22 @@ class OllamaAssistant:
         self,
         messages: list[HaystackMessage],
         generation_kwargs: dict[str, Any] | None = None,
+        *,
+        generator: ChatGenerator | None = None,
     ) -> HaystackMessage:
+        chosen = generator or self._generator
         try:
-            result = await self._generator.run_async(
+            result = await chosen.run_async(
                 messages=messages,
                 generation_kwargs=generation_kwargs or {},
             )
-        except openai.APIConnectionError:
-            raise AssistantUnavailableError(
-                "The assistant could not reach Ollama"
-            ) from None
-        except openai.APIStatusError as error:
+        except ResponseError as error:
             raise AssistantProtocolError(
                 f"Ollama refused the request ({error.status_code})"
+            ) from None
+        except ConnectionError, TimeoutError, httpx.HTTPError:
+            raise AssistantUnavailableError(
+                "The assistant could not reach Ollama"
             ) from None
         replies = result["replies"]
         if not replies:
@@ -198,7 +260,7 @@ class OllamaAssistant:
         reply = await self._generate([_to_haystack(message) for message in messages])
         model = reply.meta.get("model")
         return AgentReply(
-            model=model if isinstance(model, str) and model else self._model,
+            model=model if isinstance(model, str) and model else self._config.model,
             content=reply.text,
             usage=_usage_from_meta(reply.meta),
         )
@@ -213,15 +275,20 @@ class OllamaAssistant:
         """Ask the provider to enforce a schema and refuse anything else."""
         started_at = datetime.now(UTC)
         started = perf_counter()
+        generator = (
+            self._injected
+            if self._injected is not None
+            else self._build_generator(response_format=model)
+        )
         try:
             reply = await self._generate(
                 [_to_haystack(message) for message in messages],
-                {"response_format": model, **(generation_kwargs or {})},
+                generation_kwargs,
+                generator=generator,
             )
-        except ValidationError as error:
-            raise AssistantProtocolError(
-                f"Ollama did not return {model.__name__}: {error.errors()[0]['msg']}"
-            ) from None
+        finally:
+            if generator is not self._injected:
+                await generator.close_async()
         try:
             value = model.model_validate_json(reply.text)
         except ValidationError as error:
