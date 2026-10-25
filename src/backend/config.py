@@ -153,6 +153,15 @@ class FrontendConfig(BaseModel):
     """Frontend configuration."""
 
     enabled: bool = Field(default=True, description="Enable frontend rendering")
+    spa_dir: Optional[str] = Field(
+        default=None,
+        description=(
+            "Directory of the client SPA bundle built by Vite (index.html + "
+            "assets/). When set, paths not matched by another route serve the "
+            "bundle: the SPA takes over client-side routes. Independent of "
+            "`enabled` (the JinjaX view layer)."
+        ),
+    )
     templates_dir: Optional[str] = Field(
         default=None, description="Path to Jinja2 templates directory (optional)"
     )
@@ -176,6 +185,10 @@ class FrontendConfig(BaseModel):
         static = Path(self.static_dir)
         if not static.is_absolute():
             self.static_dir = str(root / static)
+        if self.spa_dir is not None:
+            spa = Path(self.spa_dir)
+            if not spa.is_absolute():
+                self.spa_dir = str(root / spa)
         return self
 
 

@@ -1,8 +1,9 @@
 from contextlib import asynccontextmanager
 from pathlib import Path
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse, RedirectResponse
 
 from .auth.routes.auth import router as auth_router
 from .auth.routes.auth import dev_router as dev_auth_router
@@ -211,6 +212,49 @@ def create_app(config: AppConfig | None = None) -> FastAPI:
     @app.get("/ping")
     async def ping():
         return {"status": "ok"}
+
+    # Client SPA bundle (react-frontend-plan): registered after every API and
+    # view router so it only catches what nothing else owns. Independent of
+    # the JinjaX layer: at cutover the views switch off and this takes over
+    # every client route.
+    if config.frontend and config.frontend.spa_dir:
+        dist = Path(config.frontend.spa_dir)
+        if dist.is_dir() and (dist / "index.html").is_file():
+            assets = dist / "assets"
+            if assets.is_dir():
+                app.mount("/assets", StaticFiles(directory=assets), name="spa-assets")
+
+            # These prefixes belong to the backend; note the pattern has no
+            # leading slash: the path converter strips it.
+            SPA_EXCLUDED = ("api/", "static/", "auth/", "health/", "replay/", "ping")
+
+            @app.api_route(
+                "/{full_path:path}",
+                methods=["GET", "HEAD", "POST", "PUT", "PATCH", "DELETE"],
+                include_in_schema=False,
+            )
+            async def spa_fallback(request: Request, full_path: str):
+                if full_path.startswith(SPA_EXCLUDED):
+                    # Mirror Starlette's redirect_slashes, which this catch-all
+                    # would otherwise shut off: a slash-less call reaches the
+                    # slash-terminated route (e.g. POST /api/worlds).
+                    redirect_target = f"/{full_path}/"
+                    method = request.method if request.method != "HEAD" else "GET"
+                    for route in app.router.routes:
+                        if getattr(
+                            route, "path", ""
+                        ) == redirect_target and method in getattr(
+                            route, "methods", ()
+                        ):
+                            query = f"?{request.url.query}" if request.url.query else ""
+                            return RedirectResponse(
+                                redirect_target + query, status_code=307
+                            )
+                    raise HTTPException(status_code=404)
+                candidate = dist / full_path
+                if full_path and candidate.is_file():
+                    return FileResponse(candidate)
+                return FileResponse(dist / "index.html", media_type="text/html")
 
     return app
 
