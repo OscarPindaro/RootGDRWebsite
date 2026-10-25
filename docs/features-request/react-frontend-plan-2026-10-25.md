@@ -126,6 +126,8 @@ guessing a library's theme knobs.
 
 1. **Decisions + gap analysis.** This document finalized; JSON-coverage map
    per module; page inventory from the 34 page components; Astra clarified.
+   Done 2026-10-25: results in `react-migration-gap-analysis.md` (102 JSON
+   endpoints, 78 HTML views, five small API gaps, six phase areas).
 2. **Scaffold.** Produce `DESIGN.md` from the prototypes and tokens (the
    impeccable scan-mode pass), Vite app (worktree), tokens ported into the
    Tailwind theme layer, fonts, login page, layout shell (Rail/Topbar/UserMenu),
