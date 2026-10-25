@@ -180,6 +180,19 @@ guessing a library's theme knobs.
    Tests: 20 Vitest component tests pass.
    Learned twice: the Vite dev server serves stale CSS modules after heavy
    edits — restart `npm run dev` before diagnosing rendering.
+
+   **Overview slice done 2026-10-25:** the aggregate endpoint now also renders
+   the world description for the masthead (`description_html`, single
+   renderer); the SPA has the world rail (identity cell, sections with the
+   counts, rail pages) through a world-scope route branch whose Shell lives
+   inside the world payload provider — one rail per screen verified, back
+   navigation and the platform rail restored on `/worlds`; the overview page
+   carries the quick strip, the diary and open-arc states and the
+   where-now surface (all ported from the editorial components: Quick,
+   Timeline, StoryCard/StoryBand, SectionHead, EmptyState, Plogo/wherenow as
+   global editorial vocabulary). The quick entries render without the
+   create-session/world-settings commands until those areas arrive; the
+   sessions/story/places routes they point at 404 to the styled page for now.
 3. **Common primitives on the chosen base** (Button, Field, Dialog with Radix,
    Menu, Combobox, DatePicker, Tooltip…), each checked against the prototype.
 4. **Editorial layer** (Masthead, Crumbs, Cover, EntityCard, StoryCard,
