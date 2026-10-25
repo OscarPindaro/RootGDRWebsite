@@ -1,0 +1,86 @@
+/* Editorial type atoms, ported from src/frontend/static/css/main.css (the
+   base sections). These are shared page vocabulary, kept as plain global
+   classes — the module-scoped copies live in each component. */
+
+h1,
+h2,
+h3 {
+  font-family: var(--serif);
+  font-weight: var(--weight-medium);
+}
+
+h1,
+h2,
+h3,
+h4,
+p,
+figure,
+blockquote { margin: 0; }
+ul, ol { margin: 0; padding: 0; }
+
+img { display: block; max-width: 100%; }
+a { color: inherit; }
+button { font: inherit; color: inherit; }
+
+[hidden] { display: none !important; }
+
+:focus-visible {
+  outline: 3px solid var(--cobalt);
+  outline-offset: 2px;
+}
+
+::selection { background: var(--ochre); color: var(--ink); }
+
+/* ---------- Typography ---------- */
+.display {
+  font-family: var(--serif);
+  font-weight: var(--weight-medium);
+  font-size: clamp(2.1rem, 4.4vw, 3.4rem);
+  line-height: 1.02;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+
+.display-sm {
+  font-family: var(--serif);
+  font-weight: var(--weight-medium);
+  font-size: clamp(1.5rem, 2.6vw, 2.05rem);
+  line-height: 1.08;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+
+.eyebrow {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: var(--weight-medium);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.lede {
+  font-family: var(--serif);
+  font-size: clamp(1.1rem, 1.6vw, 1.32rem);
+  line-height: 1.5;
+  color: var(--ink-soft);
+  max-width: 56ch;
+}
+
+.mono {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  letter-spacing: 0.02em;
+}
+
+/* ---------- Accent rule (identity atom) ---------- */
+/* The short rule under a page title; the accent attribute arrives from the
+   user's preference and is written on <html> at boot (world settings). */
+.rule-accent {
+  height: 6px;
+  width: 76px;
+  background: var(--vermilion);
+  margin: 0.2rem 0 0.1rem;
+}
+
+html[data-accent="gradiente"] .rule-accent { background: var(--accent-grad); }

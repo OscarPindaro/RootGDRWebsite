@@ -1,0 +1,17 @@
+.mediaFrame {
+  position: relative;
+  display: grid;
+  overflow: hidden;
+  background: var(--surface-sunk);
+  aspect-ratio: var(--media-ratio, var(--media-ratio-square));
+}
+
+.portrait { --media-ratio: var(--media-ratio-portrait); }
+.landscape { --media-ratio: var(--media-ratio-landscape); }
+.square { --media-ratio: var(--media-ratio-square); }
+
+.image {
+  width: 100%;
+  height: 100%;
+  object-fit: var(--media-fit, cover);
+}

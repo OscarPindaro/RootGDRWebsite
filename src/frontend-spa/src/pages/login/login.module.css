@@ -1,0 +1,104 @@
+/* Ported 1:1 from src/frontend/components/pages/login/Login.css. The page is
+   the product's first impression, built from the same atlas vocabulary as a
+   world page. */
+
+.page {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: grid;
+  grid-template-columns: 1.05fr 0.95fr;
+  background: var(--paper);
+  padding: env(safe-area-inset-top) env(safe-area-inset-right)
+    env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+
+/* --- Cover --- */
+.cover {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--sp-4);
+  padding: clamp(2rem, 5vw, 5rem);
+  background: var(--paper-deep);
+  border-right: var(--rule-ink);
+}
+
+.coverName { color: var(--ink); }
+
+.coverPlate {
+  margin-top: var(--sp-4);
+  border: var(--rule-ink);
+}
+
+.coverFoot { margin-top: var(--sp-2); }
+
+/* --- Panel --- */
+.panel {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(2rem, 5vw, 5rem);
+  background: var(--surface);
+}
+
+.inner {
+  width: 100%;
+  max-width: 26rem;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+}
+
+.title {
+  font-family: var(--serif);
+  font-size: var(--text-2xl);
+  font-weight: var(--weight-medium);
+  line-height: var(--leading-tight);
+}
+
+.subtitle {
+  color: var(--clr-text-secondary);
+  font-size: var(--text-sm);
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+}
+
+.summary {
+  /* The error summary is the focus target after a failed login; the global
+     focus ring would flash around the whole block. */
+  outline: none;
+}
+
+.summary:focus { outline: none; }
+
+.switchLine {
+  text-align: center;
+  font-size: var(--text-sm);
+  color: var(--clr-text-secondary);
+}
+
+.switchLine a {
+  color: var(--clr-accent);
+  font-weight: var(--weight-medium);
+  text-decoration: underline;
+}
+
+.switchLine a:hover { color: var(--clr-accent-hover); }
+
+@media (max-width: 900px) {
+  .page { grid-template-columns: 1fr; }
+
+  .cover {
+    justify-content: flex-start;
+    gap: var(--sp-3);
+    border-right: 0;
+    border-bottom: var(--rule-ink);
+  }
+
+  /* Keep the phone cover short: the plate is the first thing to go. */
+  .coverPlate { display: none; }
+}

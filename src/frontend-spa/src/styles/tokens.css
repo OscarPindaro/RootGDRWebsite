@@ -101,6 +101,602 @@ the JinjaX side. Do not introduce a value here that differs from main.css.
   --icon-3xl: 48px;
 }
 
+/* ============================================================
+   Boscochiaro — sistema visivo
+   This stylesheet has one job: the genuinely global layer.
+   Identity and alias tokens, the reset, base typography, the
+   prose reading styles, and the few document defaults every page
+   renders through (`.container`, `.section` is owned by
+   editorial.SectionHead). Every rule a component owns lives in
+   that component's colocated stylesheet; page composition lives
+   beside the page. See docs/frontend_guide.md.
+   ============================================================ */
+
+/* ---------- 0. Font (self-hosted, latin subset) ----------
+   Newsreader and IBM Plex are served from /static/fonts, never from a font
+   host: typography stays stable with no external network. Only the latin
+   subset is committed; the stacks in section 1 keep their documented
+   fallbacks. layout/BlankPage.jinja preloads the two regular faces. */
+@font-face {
+  font-family: "Newsreader";
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+  src: url("/static/fonts/newsreader-latin-var.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6,
+    U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122,
+    U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Newsreader";
+  font-style: italic;
+  font-weight: 200 800;
+  font-display: swap;
+  src: url("/static/fonts/newsreader-latin-var-italic.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6,
+    U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122,
+    U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "IBM Plex Sans";
+  font-style: normal;
+  font-weight: 100 700;
+  font-display: swap;
+  src: url("/static/fonts/ibm-plex-sans-latin-var.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6,
+    U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122,
+    U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "IBM Plex Mono";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/static/fonts/ibm-plex-mono-latin-400.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6,
+    U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122,
+    U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "IBM Plex Mono";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("/static/fonts/ibm-plex-mono-latin-500.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6,
+    U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122,
+    U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* ---------- 1. Token ---------- */
+:root {
+  /* superfici */
+  --paper: #f3efe4;
+  --paper-deep: #e9e3d3;
+  --surface: #fffdf6;
+  --surface-sunk: #ebe5d6;
+
+  /* inchiostro */
+  --ink: #17150f;
+  --ink-soft: #3b382d;
+  --muted: #6d6858;
+  --line: #d6cfbc;
+  --line-ink: #17150f;
+
+  /* accenti identitari */
+  --vermilion: #d1402a;
+  --cobalt: #2c46a8;
+  --ochre: #e0a327;
+  --forest: #3c7a52;
+  --plum: #7b3f8f;
+  /* la tinta piena in ombra, per lo stato hover delle campiture piene */
+  --vermilion-deep: #b93622;
+  --cobalt-deep: #243a8c;
+  --ochre-deep: #cf9418;
+  --forest-deep: #336946;
+  --plum-deep: #66347a;
+
+  /* palette estesa: 12 tinte per 12 radure */
+  --p1: #d1402a;  /* vermiglio */
+  --p2: #d97a26;  /* arancio */
+  --p3: #e0a327;  /* ocra */
+  --p4: #8a9a2b;  /* oliva */
+  --p5: #3c7a52;  /* bosco */
+  --p6: #1f7a7a;  /* turchese */
+  --p7: #3f7fb0;  /* cielo */
+  --p8: #2c46a8;  /* cobalto */
+  --p9: #4a3f8f;  /* indaco */
+  --p10: #7b3f8f; /* prugna */
+  --p11: #c2506f; /* rosa */
+  --p12: #8a5a3c; /* argilla */
+
+  /* riga d'accento: tinta piena, oppure tre tinte in sequenza */
+  --accent-grad: linear-gradient(to right,
+    var(--p7) 0 33.33%, var(--p3) 33.33% 66.66%, var(--p1) 66.66% 100%);
+  --accent-grad-swap: linear-gradient(to right,
+    var(--p1) 0 33.33%, var(--p3) 33.33% 66.66%, var(--p7) 66.66% 100%);
+
+  /* rail */
+  --rail: #14130e;
+  --rail-2: #211f16;
+  --rail-ink: #efe9da;
+  --rail-muted: #8d8776;
+  --rail-line: #35321f;
+
+  /* semantica */
+  --ok: #3c7a52;
+  --warn: #b07a12;
+  --danger: #b3311d;
+
+  /* tipografia */
+  --serif: "Newsreader", "Iowan Old Style", Georgia, serif;
+  --sans: "IBM Plex Sans", system-ui, -apple-system, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", monospace;
+
+  /* spazio */
+  --gutter: clamp(1.25rem, 3vw, 3rem);
+  --rail-w: 276px;
+  --rail-mark: 40px;
+  --rail-mark-band: 13px;
+  --rail-mark-phone: 30px;
+  --rail-drawer-w: min(268px, 74vw);
+  --navitem-mark: 18px;
+  --navitem-mark-sub: 14px;
+  --measure: 68ch;
+  /* The container's top padding is also the band the page-level save indicator
+     overlays, so it never pushes the content down. */
+  --container-pad-top: clamp(1.75rem, 3.4vw, 3.5rem);
+
+  /* forma */
+  --radius: 3px;
+  --rule: 1px solid var(--line);
+  --rule-ink: 1px solid var(--line-ink);
+
+  /* icone: la scala di common.Icon. Le --button-icon-* restano la taglia
+     dell'icona per taglia di bottone (M3); questa è la scala generale. */
+  --icon-xs: 16px;
+  --icon-sm: 18px;
+  --icon-md: 20px;
+  --icon-lg: 24px;
+  --icon-xl: 32px;
+  --icon-2xl: 40px;
+  --icon-3xl: 48px;
+}
+
+/* ---------- 2. Reset ---------- */
+*,
+*::before,
+*::after { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; max-width: 100%; overflow-x: clip; }
+
+body {
+  margin: 0;
+  max-width: 100%;
+  overflow-x: clip;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 1rem;
+  line-height: 1.6;
+  font-feature-settings: "kern" 1, "liga" 1;
+  text-rendering: optimizeLegibility;
+}
+
+img { display: block; max-width: 100%; }
+a { color: inherit; }
+button { font: inherit; color: inherit; }
+
+/* vince sulle regole di display dei componenti: un campo nascosto con
+   l'attributo hidden non deve restare visibile */
+[hidden] { display: none !important; }
+
+h1, h2, h3, h4, p, figure, blockquote { margin: 0; }
+ul, ol { margin: 0; padding: 0; }
+
+:focus-visible {
+  outline: 3px solid var(--cobalt);
+  outline-offset: 2px;
+}
+
+::selection { background: var(--ochre); color: var(--ink); }
+
+/* ---------- 3. Tipografia ---------- */
+.display {
+  font-family: var(--serif);
+  font-weight: 500;
+  font-size: clamp(2.1rem, 4.4vw, 3.4rem);
+  line-height: 1.02;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+
+.display--sm {
+  font-size: clamp(1.5rem, 2.6vw, 2.05rem);
+  line-height: 1.08;
+}
+
+.display--xl {
+  font-size: clamp(2.6rem, 6vw, 4.6rem);
+  line-height: 0.98;
+}
+
+.eyebrow {
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.lede {
+  font-family: var(--serif);
+  font-size: clamp(1.1rem, 1.6vw, 1.32rem);
+  line-height: 1.5;
+  color: var(--ink-soft);
+  max-width: 56ch;
+}
+
+.mono {
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  letter-spacing: 0.02em;
+}
+
+.muted { color: var(--muted); }
+
+/* ---------- 4. Reading measure ---------- */
+/* The shell itself (rail, topbar, drawer, scrim) lives with its owning layout
+   component. .container stays here: it is the one genuinely global document
+   default, the measure every page renders through layout.Page. */
+.container {
+  position: relative;
+  width: 100%;
+  max-width: 1220px;
+  margin: 0 auto;
+  padding: var(--container-pad-top) var(--gutter) 5rem;
+}
+
+.container--wide { max-width: 1440px; }
+
+/* ---------- 5. Accent rule (identity atom) ----------
+   The short rule under a page title. It is a preference-driven atom shared by
+   editorial.Masthead and the Login cover, so it is owned here. The accent
+   attribute arrives from the user's preference, written on <html> at first
+   server render (docs/features-request/frontend.md). */
+.rule-accent {
+  height: 6px;
+  width: 76px;
+  background: var(--vermilion);
+  margin: 0.2rem 0 0.1rem;
+}
+html[data-accent="gradiente"] .rule-accent { background: var(--accent-grad); }
+
+/* i link in prosa: barra sotto il testo che si inverte al passaggio */
+html[data-accent="gradiente"] .prose a {
+  text-decoration: none;
+  border-bottom: 0;
+  background-image: var(--accent-grad);
+  background-position: 0 100%;
+  background-size: 100% 3px;
+  background-repeat: no-repeat;
+  padding-bottom: 2px;
+}
+html[data-accent="gradiente"] .prose a:hover {
+  color: inherit;
+  background-image: var(--accent-grad-swap);
+}
+
+/* ---------- 6. Prosa (pagine statiche) ---------- */
+.prose {
+  font-family: var(--serif);
+  font-size: 1.16rem;
+  line-height: 1.68;
+  color: var(--ink-soft);
+  max-width: var(--measure);
+}
+/* Il ritmo verticale dei blocchi. Vale per l'HTML che arriva dal server
+   (blocchi figli diretti di .prose). */
+.prose > * + * { margin-top: 1.15rem; }
+.prose h2 {
+  font-family: var(--serif);
+  font-size: 1.7rem;
+  font-weight: 500;
+  color: var(--ink);
+  line-height: 1.15;
+  margin-top: 2.6rem;
+  padding-top: 0.9rem;
+  border-top: var(--rule-ink);
+}
+.prose h1 {
+  font-family: var(--serif);
+  font-size: 2.1rem;
+  font-weight: 500;
+  color: var(--ink);
+  line-height: 1.1;
+  margin-top: 2.6rem;
+}
+.prose h3 {
+  font-family: var(--sans);
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink);
+  margin-top: 2rem;
+}
+.prose p { max-width: var(--measure); }
+.prose a { color: var(--ink); text-decoration: underline; text-decoration-color: var(--vermilion); text-underline-offset: 3px; }
+.prose a:hover { color: var(--vermilion); }
+.prose ul, .prose ol { padding-left: 1.3rem; max-width: var(--measure); }
+.prose li + li { margin-top: 0.4rem; }
+.prose strong { color: var(--ink); font-weight: 600; }
+.prose code {
+  font-family: var(--mono);
+  font-size: 0.86em;
+  background: var(--surface-sunk);
+  padding: 0.1em 0.35em;
+  border: 1px solid var(--line);
+}
+.prose blockquote {
+  border-left: 3px solid var(--vermilion);
+  padding: 0.2rem 0 0.2rem 1.1rem;
+  font-style: italic;
+  color: var(--ink);
+  max-width: var(--measure);
+}
+.prose hr { border: 0; border-top: var(--rule-ink); margin: 2.4rem 0; }
+
+/* Secondary helper text under a control or a control group. The Field's own
+   supporting text is `.field__supporting` in common/Field.css; this is the
+   global default for the hints a page writes by hand. */
+.hint { font-size: 0.82rem; color: var(--muted); }
+
+/* ---------- 7. Utility ---------- */
+.spread { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+.hr { border: 0; border-top: var(--rule-ink); margin: 2.5rem 0; }
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ---------- 8. Responsive ---------- */
+@media (max-width: 700px) {
+  .container { min-width: 0; padding-bottom: 3.5rem; }
+  .display { font-size: clamp(1.9rem, 8vw, 2.6rem); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation: none !important; }
+}
+
+/* ============================================================
+   M3 / component compatibility tokens
+   ------------------------------------------------------------
+   The component library under src/frontend/components predates
+   this stylesheet and reads its own token names (--clr-*,
+   --status-*, --sp-*, --radius-*, --font-*). Map those onto the
+   editorial tokens above so every component reskins without a
+   rewrite. New editorial components read the tokens directly.
+   ============================================================ */
+:root {
+  /* typography */
+  --font-sans: var(--sans);
+  --font-mono: var(--mono);
+
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.375rem;
+  --text-2xl: 1.75rem;
+  --text-3xl: 2.25rem;
+
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-bold: 700;
+
+  --leading-tight: 1.25;
+  --leading-normal: 1.6;
+
+  /* space */
+  --sp-1: 0.25rem;  --sp-2: 0.5rem;   --sp-3: 0.75rem;
+  --sp-4: 1rem;     --sp-5: 1.25rem;  --sp-6: 1.5rem;
+  --sp-8: 2rem;     --sp-10: 2.5rem;  --sp-12: 3rem;
+  --sp-16: 4rem;    --sp-20: 5rem;
+
+  /* shape: minimal radius, hard offset shadows */
+  --radius-sm: 2px;
+  --radius-md: var(--radius);
+  --radius-lg: 4px;
+  --radius-full: 999px;
+
+  --shadow-sm: 3px 3px 0 rgba(23, 21, 15, 0.9);
+  --shadow-md: 5px 5px 0 rgba(23, 21, 15, 0.9);
+  --shadow-lg: 6px 6px 0 rgba(23, 21, 15, 0.85);
+  --shadow-focus: 0 0 0 3px rgba(44, 70, 168, 0.25);
+
+  /* motion */
+  --dur-fast: 100ms;
+  --dur-base: 180ms;
+  --dur-slow: 280ms;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+
+  /* M3 Expressive buttons and button groups (Google-generated values) */
+  --button-height-xs: 32px;
+  --button-height-sm: 40px;
+  --button-height-md: 56px;
+  --button-height-lg: 96px;
+  --button-height-xl: 136px;
+  --button-padding-xs: 12px;
+  --button-padding-sm: 16px;
+  --button-padding-md: 24px;
+  --button-padding-lg: 48px;
+  --button-padding-xl: 64px;
+  --button-icon-xs: 20px;
+  --button-icon-sm: 20px;
+  --button-icon-md: 24px;
+  --button-icon-lg: 32px;
+  --button-icon-xl: 40px;
+  --button-icon-gap: 8px;
+  --button-group-gap-xs: 18px;
+  --button-group-gap-sm: 12px;
+  --button-group-gap-md: 8px;
+  --button-group-gap-lg: 8px;
+  --button-group-gap-xl: 8px;
+  --button-group-connected-gap: 2px;
+  --button-group-inner-xs: 8px;
+  --button-group-inner-sm: 8px;
+  --button-group-inner-md: 8px;
+  --button-group-inner-lg: 16px;
+  --button-group-inner-xl: 20px;
+  --button-group-square-outer-xs: 4px;
+  --button-group-square-outer-sm: 8px;
+  --button-group-square-outer-md: 8px;
+  --button-group-square-outer-lg: 16px;
+  --button-group-square-outer-xl: 20px;
+
+  /* role tokens */
+  --clr-bg: var(--paper);
+  --clr-surface: var(--surface);
+  --clr-surface-raised: var(--surface);
+
+  --clr-border: var(--line);
+  --clr-border-light: #e2dcc9;
+  --clr-border-strong: var(--muted);
+
+  --clr-text: var(--ink);
+  --clr-text-secondary: var(--ink-soft);
+  --clr-text-muted: var(--muted);
+  --clr-text-on-accent: var(--surface);
+
+  --clr-accent: var(--vermilion);
+  --clr-accent-hover: #b3311d;
+  --clr-accent-bg: #f6e2dd;
+
+  --clr-nav: var(--rail);
+  --clr-nav-text: var(--rail-ink);
+  --clr-nav-link: var(--rail-muted);
+  --clr-nav-accent: var(--ochre);
+
+  /* status tokens */
+  --status-success: var(--forest);
+  --status-success-bg: #e4efe7;
+  --status-danger: var(--danger);
+  --status-danger-bg: #f6e2dd;
+  --status-warning: var(--warn);
+  --status-warning-bg: #f6ecd4;
+  --status-info: var(--cobalt);
+  --status-info-bg: #e2e6f4;
+  --status-neutral: var(--muted);
+  --status-neutral-bg: var(--paper-deep);
+
+  /* permission role tokens */
+  --role-admin: var(--warn);
+  --role-admin-bg: #f6ecd4;
+  --role-dev: var(--cobalt);
+  --role-dev-bg: #e2e6f4;
+  --role-member: var(--forest);
+  --role-member-bg: #e4efe7;
+
+  /* identity categories (avatars) */
+  --cat-0: var(--p5);
+  --cat-1: var(--p1);
+  --cat-2: var(--p8);
+  --cat-3: var(--p10);
+  --cat-4: var(--p2);
+  --cat-5: var(--p11);
+  --cat-6: var(--p12);
+  --cat-7: var(--p6);
+
+  /* layout */
+  --content-max: 960px;
+  --content-max-wide: 1200px;
+  --dialog-max: 480px;
+  /* The command palette is a wider search surface than a dialog. */
+  --palette-max: 560px;
+  --touch-target: 44px;
+  --rule-width: 1px;
+  --rule-width-strong: 2px;
+  --z-tooltip: 1000;
+  --grid-gap: var(--sp-6);
+  --stack-gap: var(--sp-4);
+  /* Minimum column widths for auto-fit grids. */
+  --grid-min-card: 240px;
+  --grid-min-cover: 310px;
+  --grid-min-story: 330px;
+  --grid-min-quick: 190px;
+  /* The creation card in a collection grid (editorial.CollectionCreate). */
+  --collection-create-plus: 56px;
+  /* The masthead command cell keeps one width so the vertical rule sits in the
+     same place whether it holds one command or two. */
+  --masthead-aside-min: 5rem;
+  /* The hard ink offset an openable surface lifts onto. */
+  --lift-shift: -3px;
+  --lift-shadow: 6px 6px 0 var(--ink);
+  /* The backlinks column of a document layout (common.Grid `document`). */
+  --grid-aside: 16rem;
+  --grid-document-gap: clamp(1.5rem, 4vw, 3rem);
+  /* Aspect ratios owned by common.MediaFrame. */
+  --media-ratio-portrait: 4 / 5;
+  --media-ratio-landscape: 16 / 7;
+  --media-ratio-square: 1 / 1;
+  /* The drawing workspace (editorial.DrawingEditor): the two fixed rails around
+     the artboard, its proportion, the vertex handle, the layer checkbox and the
+     colour swatch. */
+  --drawing-tool-rail: 11rem;
+  --drawing-side-rail: 17rem;
+  --drawing-swatch: 1.5rem;
+  --drawing-chip: 1.5rem;
+  --drawing-layers-height: 20rem;
+  /* Field geometry, transcribed from the M3 text-field spec (see
+     design-tokens/material3/text-fields.yaml). The corner is the atlas
+     --radius, recorded as a web adaptation in the inventory. */
+  --field-height: 56px;
+  --field-padding-inline: 16px;
+  --field-label-size: 16px;
+  --field-label-size-float: 12px;
+  --field-outline-width: 1px;
+  --field-outline-width-focus: 2px;
+  --field-notch-padding: 4px;
+  --field-supporting-gap: 4px;
+  --field-radius: var(--radius);
+  /* Switch geometry, transcribed from the M3 spec (see design-tokens). */
+  --switch-track-width: 52px;
+  --switch-track-height: 32px;
+  --switch-track-outline: 2px;
+  --switch-thumb-size: 16px;
+  --switch-thumb-size-checked: 24px;
+  --switch-radius: var(--radius-sm);
+  /* Reference (mention) weight: one source for the rendered prose and the
+     live-preview decoration, so the reading and writing states cannot drift.
+     The tinted values are computed in the component stylesheet from `--c`. */
+  --mention-pad: 0.02em 0.25em;
+  --mention-gap: 0.25em;
+  --mention-icon: 0.8em;
+  --mention-radius: var(--radius-sm);
+  --mention-weight: var(--weight-regular);
+  --mention-bg: rgba(23, 21, 15, 0.06);
+  --mention-bg-hover: rgba(23, 21, 15, 0.11);
+  --mention-ring: inset 0 0 0 1px rgba(23, 21, 15, 0.08);
+  /* The `@` suggestion menu (CodeMirror's autocomplete). */
+  --mention-menu-min: 240px;
+  --mention-menu-max: 340px;
+  --mention-menu-height: 340px;
+  --mention-menu-column: 12px;
+  --mention-menu-dot: 12px;
+}
+
+
+
 /*
 Tailwind mapping. `@theme inline` keeps utilities pointing at the runtime
 custom properties above, so tint selection via html[data-tint] and other

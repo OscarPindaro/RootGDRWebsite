@@ -1,0 +1,200 @@
+/* Ported 1:1 from src/frontend/components/common/Field.css. The module scope
+   replaces the .field namespace; every geometry token comes from the copied
+   token layers in styles/tokens.css. */
+
+.root {
+  display: flex;
+  flex-direction: column;
+  gap: var(--field-supporting-gap);
+  min-width: 0;
+}
+
+.box {
+  position: relative;
+  display: flex;
+  min-width: 0;
+}
+
+.input {
+  width: 100%;
+  height: var(--field-height);
+  box-sizing: border-box;
+  padding: 0 var(--field-padding-inline);
+  border: 0;
+  border-radius: var(--field-radius);
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: var(--text-base);
+  line-height: var(--leading-tight);
+  margin: 0;
+}
+
+.input:focus { outline: none; }
+
+/* M3 keeps the label as the resting placeholder and only shows the real
+   placeholder once the label has floated up, i.e. on focus. */
+.input::placeholder { color: transparent; }
+.input:focus::placeholder { color: var(--clr-text-muted); }
+
+/* The label floats with the geometry, so it never leaves a separate top row. */
+.label {
+  position: absolute;
+  left: var(--field-padding-inline);
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--clr-text-muted);
+  font-size: var(--field-label-size);
+  font-weight: var(--weight-medium);
+  line-height: 1;
+  pointer-events: none;
+  transition: top var(--dur-base) var(--ease-out),
+    font-size var(--dur-base) var(--ease-out),
+    color var(--dur-base) var(--ease-out);
+}
+
+/* ---------- Filled ---------- */
+.filled .box {
+  background: var(--surface-sunk);
+  border-bottom: var(--field-outline-width) solid var(--clr-border-strong);
+  border-radius: var(--field-radius) var(--field-radius) 0 0;
+}
+
+.filled .input { padding-block: var(--sp-4) var(--sp-2); }
+
+/* The filled label sits on --surface-sunk, where --clr-text-muted is 4.43:1
+   at the floating label size; derive a text-safe ink from the same role. */
+.filled .label {
+  color: color-mix(in srgb, var(--clr-text-muted) 70%, var(--ink));
+}
+
+.filled:not(.error):not(:focus-within) .box:hover {
+  border-bottom-color: var(--ink);
+}
+
+.filled:focus-within .box {
+  border-bottom-color: var(--clr-accent);
+  /* extend the 1px rule to the 2px active indicator without moving anything */
+  box-shadow: 0 var(--field-outline-width) 0 0 var(--clr-accent);
+}
+
+.filled:focus-within .label,
+.filled .input:not(:placeholder-shown) ~ .label {
+  top: var(--sp-1);
+  transform: none;
+  font-size: var(--field-label-size-float);
+}
+
+/* ---------- Outlined ---------- */
+/* The legend decides where the browser paints the fieldset's top rule; the
+   outline is shifted up by half the notch so the rule lands exactly on the
+   box's top edge, where the floating label is centered. */
+.outlined {
+  --field-notch-height: calc(var(--field-label-size-float) + var(--sp-1));
+}
+
+.outline {
+  position: absolute;
+  inset: 0;
+  top: calc(var(--field-notch-height) / -2);
+  margin: 0;
+  padding: 0;
+  border: var(--field-outline-width) solid var(--clr-border-strong);
+  border-radius: var(--field-radius);
+  pointer-events: none;
+}
+
+/* The legend is the notch: hidden text, but its width carves the gap. */
+.notch {
+  height: var(--field-notch-height);
+  margin-left: calc(var(--field-padding-inline) - var(--field-notch-padding));
+  max-width: 0;
+  padding: 0;
+  overflow: hidden;
+  visibility: hidden;
+  white-space: nowrap;
+  transition: max-width var(--dur-base) var(--ease-out);
+}
+
+.notch span {
+  display: inline-block;
+  line-height: var(--field-notch-height);
+  padding-inline: var(--field-notch-padding);
+  font-size: var(--field-label-size-float);
+}
+
+.outlined:not(.error):not(:focus-within) .box:hover .outline {
+  border-color: var(--ink);
+}
+
+.outlined:focus-within .outline {
+  border-color: var(--clr-accent);
+  border-width: var(--field-outline-width-focus);
+}
+
+.outlined:focus-within .label,
+.outlined .input:not(:placeholder-shown) ~ .label {
+  top: 0;
+  font-size: var(--field-label-size-float);
+}
+
+.outlined:focus-within .notch,
+.outlined .input:not(:placeholder-shown) ~ .outline .notch {
+  max-width: 100%;
+}
+
+/* ---------- Select: the label is always floating, a select always has a value ---------- */
+.filled.select .label {
+  top: var(--sp-1);
+  transform: none;
+  font-size: var(--field-label-size-float);
+}
+
+.outlined.select .label {
+  top: 0;
+  font-size: var(--field-label-size-float);
+}
+
+.outlined.select .notch { max-width: 100%; }
+
+/* ---------- Textarea ---------- */
+.textarea .input {
+  height: auto;
+  min-height: var(--field-height);
+  padding-block: var(--sp-3);
+  resize: vertical;
+}
+
+/* ---------- Disabled / Error / Supporting ---------- */
+.disabled .box { opacity: 0.45; }
+.disabled .input { cursor: not-allowed; }
+.disabled .label { color: var(--clr-text-muted); }
+
+.error .label,
+.supporting { color: var(--status-danger); }
+.error.outlined .outline { border-color: var(--status-danger); }
+.error.outlined:focus-within .outline { border-color: var(--status-danger); }
+.error.filled .box { border-bottom-color: var(--status-danger); }
+.error.filled:focus-within .box {
+  border-bottom-color: var(--status-danger);
+  box-shadow: 0 var(--field-outline-width) 0 0 var(--status-danger);
+}
+
+.supporting {
+  font-size: var(--text-xs);
+}
+
+/* ---------- Select ---------- */
+.select .input {
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2317150f' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right var(--field-padding-inline) center;
+  padding-right: var(--sp-8);
+  cursor: pointer;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .label,
+  .notch { transition-duration: 0s; }
+}

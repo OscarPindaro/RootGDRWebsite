@@ -1,0 +1,131 @@
+/* ported 1:1 from src/frontend/components/common/Button.css; the component
+   keeps the same geometry, variants and states. The module scope replaces the
+   .btn global namespace. */
+
+.root {
+  --btn-height: var(--button-height-md);
+  --btn-padding: var(--button-padding-md);
+  --btn-icon-size: var(--button-icon-md);
+  position: relative;
+  display: inline-flex;
+  min-width: var(--btn-height);
+  height: var(--btn-height);
+  align-items: center;
+  justify-content: center;
+  gap: var(--button-icon-gap);
+  box-sizing: border-box;
+  padding-inline: var(--btn-padding);
+  border: var(--rule-ink);
+  border-radius: var(--radius);
+  font-family: var(--font-sans);
+  font-weight: var(--weight-medium);
+  line-height: var(--leading-tight);
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background var(--dur-base) var(--ease-out), color var(--dur-base) var(--ease-out), border-color var(--dur-base) var(--ease-out), opacity var(--dur-base) var(--ease-out);
+}
+
+.root:focus-visible {
+  outline: var(--rule-width) solid currentColor;
+  outline-offset: var(--sp-1);
+}
+
+.root:disabled,
+.root[aria-disabled="true"] {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* A request in flight: the control keeps its box and its label, and an ink
+   rule reads along the bottom edge. No spinner — the feedback is text and a
+   rule. */
+.busy:not(.text)::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  border-bottom: 2px solid var(--clr-accent);
+}
+
+/* Sizes: generated Material values. */
+.xs { --btn-height: var(--button-height-xs); --btn-padding: var(--button-padding-xs); --btn-icon-size: var(--button-icon-xs); font-size: var(--text-sm); }
+.sm { --btn-height: var(--button-height-sm); --btn-padding: var(--button-padding-sm); --btn-icon-size: var(--button-icon-sm); font-size: var(--text-sm); }
+.md { --btn-height: var(--button-height-md); --btn-padding: var(--button-padding-md); --btn-icon-size: var(--button-icon-md); font-size: var(--text-base); }
+.lg { --btn-height: var(--button-height-lg); --btn-padding: var(--button-padding-lg); --btn-icon-size: var(--button-icon-lg); font-size: var(--text-xl); font-weight: var(--weight-regular); }
+.xl { --btn-height: var(--button-height-xl); --btn-padding: var(--button-padding-xl); --btn-icon-size: var(--button-icon-xl); font-size: var(--text-3xl); font-weight: var(--weight-regular); }
+
+.block { width: 100%; }
+
+.icon,
+.icon svg {
+  display: block;
+  width: var(--btn-icon-size);
+  height: var(--btn-icon-size);
+  flex: 0 0 var(--btn-icon-size);
+}
+
+/* The touch target survives the atlas skin on phones. */
+@media (max-width: 700px) {
+  .root { min-height: var(--touch-target); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .root { transition-duration: 0s; }
+}
+
+/* Variants. */
+.primary {
+  background: var(--clr-accent);
+  color: var(--clr-text-on-accent);
+  border-color: var(--clr-accent);
+}
+.primary:hover:not(:disabled) {
+  background: var(--clr-accent-hover);
+  border-color: var(--clr-accent-hover);
+}
+.secondary {
+  background: transparent;
+  color: var(--clr-text);
+  border-color: var(--clr-border);
+}
+.secondary:hover:not(:disabled) { border-color: var(--clr-border-strong); }
+
+/* The editorial text action: a mono, uppercase link with an ink underline. */
+.text {
+  min-width: 0;
+  height: auto;
+  padding: var(--sp-1) 0;
+  border: 0;
+  border-bottom: 1px solid currentColor;
+  border-radius: 0;
+  background: transparent;
+  color: var(--clr-text);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.text:hover:not(:disabled) {
+  color: var(--vermilion);
+  background: transparent;
+}
+:global(html[data-accent="gradiente"]) .text {
+  border-bottom: 0;
+  background-image: var(--accent-grad);
+  background-position: 0 100%;
+  background-size: 100% 0.25em;
+  background-repeat: no-repeat;
+  padding-bottom: 0.15rem;
+}
+:global(html[data-accent="gradiente"]) .text:hover {
+  color: inherit;
+  background-image: var(--accent-grad-swap);
+}
+
+.danger {
+  background: var(--status-danger);
+  color: var(--clr-text-on-accent);
+  border-color: var(--status-danger);
+}
+.danger:hover:not(:disabled) { opacity: 0.85; }

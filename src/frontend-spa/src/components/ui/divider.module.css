@@ -1,0 +1,27 @@
+.divider {
+  border: none;
+  border-top: 1px solid var(--clr-border);
+  margin: 0;
+}
+
+/* Labeled — line with centered text */
+.labeled {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  border: none;
+  color: var(--clr-text-muted);
+  font-size: var(--text-xs);
+}
+
+.labeled::before,
+.labeled::after {
+  content: "";
+  flex: 1;
+  height: var(--rule-width);
+  background: var(--clr-border);
+}
+
+.label {
+  white-space: nowrap;
+}

@@ -1,0 +1,11 @@
+.root {
+  padding: var(--sp-2) var(--sp-3);
+  border-radius: var(--radius-md);
+  font-size: var(--text-sm);
+  line-height: var(--leading-normal);
+}
+
+.danger  { background: var(--status-danger-bg);  color: var(--status-danger); }
+.warning { background: var(--status-warning-bg); color: var(--status-warning); }
+.info    { background: var(--status-info-bg);    color: var(--status-info); }
+.success { background: var(--status-success-bg); color: var(--status-success); }
