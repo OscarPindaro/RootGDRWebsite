@@ -31,9 +31,19 @@ so working and showing do not take turns.
   `.env.example` if it is missing.
 - The dev databases are reached from the host for migrations and seeding by
   pointing the app's own config at them (`DATABASE__DB`, `DATABASE__PORT`).
+- `harness status [--json]` (in `commands/status.py`) reads the state files of
+  both stacks and probes their ports with `test/ports.py`; it is the cheap read
+  for tooling, not a replacement for `harness dev status` or `harness doctor`.
+  The JSON form is what `.pi/extensions/harness-status.ts` renders in Pi's
+  footer: `work`, `show` and the test `backend` port are OSC 8 links to
+  `localhost`, refreshed at session start, after an agent run settles, and on
+  `/harness-status` or `ctrl+shift+h`.
 
 ## Notes and limits
 
+- The footer shows this worktree only, and Pi truncates the line at the
+  terminal width. Terminal link support is also required for the ports to be
+  clickable.
 - The harness compose calls pass `--env-file` explicitly: without it,
   `podman-compose` auto-loads the repository `.env` and the test database got
   created with the dev name.

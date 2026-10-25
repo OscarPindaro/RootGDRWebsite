@@ -252,6 +252,7 @@ uv run harness test frontend              # component tests: real JinjaX in Chro
 uv run harness env up --mode docker       # database + backend container
 uv run harness test e2e --fresh           # reset only the E2E DB/uploads, then run E2E
 uv run harness doctor                     # environment, ports, DB, browser, replay checks
+uv run harness status [--json]            # recorded stacks + port liveness, no container calls
 uv run harness artifacts list             # artifact runs; `show <id>`, `clean --keep-latest N [--apply]`
 uv run harness material check             # offline: M3 token inventory vs main.css
 uv run harness smoke                      # authenticated main-page checks
@@ -311,6 +312,11 @@ uv run harness env teardown
   `localhost` for the database).
 - `dev login` (`POST /auth/dev-login`) sets the same cookies as a real login;
   browser contexts are authenticated through it.
+- `.pi/extensions/harness-status.ts` puts `harness status` in Pi's footer, with
+  the work, showcase and test backend ports as clickable links. Refresh it with
+  `/harness-status` or `ctrl+shift+h`; it also refreshes at session start and
+  after an agent run settles. It never blocks a turn, and a failed read shows
+  `harness unavailable`.
 - **Removing a worktree removes its environments with it.** Tear them down
   first — `harness dev down` and `harness env teardown` — because the harness
   state is keyed to the worktree path: once the directory is gone the CLI can no
