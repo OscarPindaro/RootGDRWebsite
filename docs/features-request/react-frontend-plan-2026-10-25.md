@@ -166,6 +166,95 @@ from the same origin during migration) and avoids a frozen development period;
 recommended over a big-bang, at the cost of keeping both stacks alive for the
 migration's duration.
 
+## Scaffold execution plan — slices c–e (written 2026-10-25, before execution)
+
+Slicing c into three, because the shell is the largest surface in this ticket
+and each part carries its own verification.
+
+### Slice c1 — identity and route protection
+
+Backend (small, testable standalone):
+
+- `GET /auth/me` — `user: User = Depends(get_current_user)`, returns the User
+  schema. Session already self-heals: `get_current_user` re-mints the access
+  token from the refresh cookie and sets both cookies on the response, so the
+  SPA needs no client-side refresh logic (verified in
+  `auth/dependencies.py:88`). No other endpoint change is expected; if a
+  verification contradicts this, stop and reconsider.
+- Integration test: anonymous → 401; overridden user → 200 with the user
+  payload; cookie self-heal asserted by checking `set-cookie` on an expired
+  access cookie.
+
+SPA:
+
+- `src/lib/session.ts` — `me` query (`["me"]`) via getJson; export
+  `useCurrentUser`.
+- `src/routes/RequireAuth.tsx` — layout route: on `me` error with 401 →
+  redirect `/login`; loading state renders the boot screen (paper background
+  only); `/login` gains the inverse: if `me` resolves, redirect `/worlds`.
+- `src/components/ui/avatar.tsx` + module (port of common/Avatar.css).
+- `src/components/ui/dropdown-menu.tsx` — the first Radix-based primitive via
+  `npx shadcn add dropdown-menu`, restyled through the user-menu module CSS
+  (ported from common/Menu.css + layout/UserMenu.css); this is also the shadcn
+  initialization step: components.json + `cn` already exist.
+- `src/components/layout/user-menu.tsx` + module — identity trigger (Avatar,
+  name/email, chevron), items: Impostazioni, Esci (POST /auth/logout then
+  redirect /login), dev-only replay toggle stub.
+- `src/components/layout/topbar.tsx` + module — menu toggle (opens the Rail
+  drawer in c2), title, Cerca (palette trigger, visual only until c3), report
+  button (visual only until c3).
+- Verification: build; live: anonymous `/worlds` redirects to `/login`,
+  dev-login lands on `/worlds`, user menu opens, Esci returns to `/login` and
+  the cookies are gone (asserted via `/auth/me` → 401).
+
+### Slice c2 — Rail and the phone drawer
+
+- `src/components/layout/rail.tsx` + module (port of layout/Rail.css, 197
+  lines), `rail-item.tsx`; the logo cell; the platform nav via the same
+  `NavItem` shape as `navigation.py`; the world sections rendered when a world
+  context exists — **without counts** (those arrive with the overview
+  aggregate in the next main phase); settings link; user menu at the bottom.
+- Phone: drawer + scrim behavior (port of the shell's JS-driven toggle),
+  focus trap via Radix Dialog if needed.
+- Verification: screenshots desktop + phone compared against the 8001 app's
+  `/worlds` page side by side.
+
+### Slice c3 — palette and report panel
+
+- Decide then: whether the command palette (Palette.js, ~11 KB) ports via
+  `cmdk` (Radix-based, the ecosystem's tool for command palettes) or stays
+  deferred behind a disabled Cerca control while areas migrate. The report
+  panel depends on the reports JSON already present. Record the decision in
+  the plan before implementing either.
+
+### Slice d — FastAPI serves the built bundle
+
+- `config.frontend.spa_dir: str | None` — when set, the app mounts the bundle:
+  `/assets` via StaticFiles and one catch-all route returning
+  `dist/index.html` (must be registered **after** every API and view router,
+  excluding `/api`, `/static`, `/auth`, `/health`; the JinjaX view router must
+  keep precedence while both stacks run).
+- Integration tests: SPA on → client route returns the root HTML, `/api/...`
+  still returns JSON, unknown `/api/...` still 404s; SPA off → unchanged.
+- Manual live check on the scratch app: build, point the config, confirm
+  `/login` and `/worlds` over 8001.
+- Docker image: node stage added to the image build (locate the image recipe;
+  risk: build time and cache), verified in `harness env up --mode docker` + e2e.
+
+### Slice e — DESIGN.md
+
+- Impeccable scan mode against prototypes + tokens; the two qualitative
+  questions (creative north star, descriptive language) are put to the owner
+  in two short rounds, since the format's process requires them.
+- Token drift guard: a unit test comparing DESIGN.md frontmatter values with
+  `tokens.css` custom properties, mirroring the `harness material check`
+  pattern; keeps the machine-readable layer honest.
+
+Risks worth their note: Radix peers with React 19 (verify at install); the
+Rail's mark geometry uses phone/desktop variants that must match Rail.css,
+not approximate it; catch-all must never shadow the auth callback
+(`GET /auth/callback`) or Google's `/auth/google`.
+
 ## Open questions
 
 1. Astra meaning — informational only: Astro is ruled out on use-case grounds
