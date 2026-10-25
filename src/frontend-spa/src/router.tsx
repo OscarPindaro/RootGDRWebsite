@@ -11,6 +11,8 @@ import { SessionsPage } from "./pages/sessions/SessionsPage";
 import { StoriesPage } from "./pages/stories/StoriesPage";
 import { PagesPage } from "./pages/pages/PagesPage";
 import { SessionDocumentPage, StoryDocumentPage, PageDocumentPage } from "./pages/content/Documents";
+import { SettingsPage } from "./pages/settings/SettingsPage";
+import { AdminPage } from "./pages/admin/AdminPage";
 import { CharactersPage } from "./pages/characters/CharactersPage";
 import { NpcsPage } from "./pages/npcs/NpcsPage";
 import { PlacesPage } from "./pages/places/PlacesPage";
@@ -42,6 +44,8 @@ export const router = createBrowserRouter([
         children: [
           { path: "/worlds", element: <WorldsPage />, handle: { title: "I tuoi mondi" } },
           { path: "/worlds/new", element: <WorldsNewPage />, handle: { title: "Nuovo mondo" } },
+          { path: "/settings", element: <SettingsPage />, handle: { title: "Impostazioni" } },
+          { path: "/admin/users", element: <AdminPage />, handle: { title: "Utenti" } },
         ],
       },
       {
