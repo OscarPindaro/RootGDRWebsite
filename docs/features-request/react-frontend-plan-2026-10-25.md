@@ -153,9 +153,19 @@ guessing a library's theme knobs.
    was caught by screenshot and fixed. Deviation recorded: the Radix
    primitive is used directly instead of through the shadcn recipe, because
    the recipe would inject its default palette over the ported tokens;
-   behavior stays Radix, the skin stays the ported CSS. Still in this
-   ticket: the FastAPI catch-all serving `dist/`, and the `DESIGN.md`
-   extraction, whose qualitative round needs the owner — queue at return.
+   behavior stays Radix, the skin stays the ported CSS.
+
+   **Slice d done 2026-10-25:** `frontend.spa_dir` config + catch-all in
+   `server.py` (registered last; backend prefixes excluded; trailing-slash
+   redirects mirrored for every method); five integration tests; a live
+   cutover check with views off (client routes serve the shell, `/version`
+   stays JSON); multi-stage Dockerfile (throwaway node stage, verified with
+   `podman build --target spa`) and `spa_dir` enabled in `config.docker.yaml`
+   (safe: the JinjaX views keep precedence for all their routes).
+
+   **DESIGN.md:** the extraction draft is written at `/DESIGN.md` (uncommitted,
+   north star "the printed atlas" chosen by the owner); it commits after the
+   owner confirms the descriptive language.
 3. **Common primitives on the chosen base** (Button, Field, Dialog with Radix,
    Menu, Combobox, DatePicker, Tooltip…), each checked against the prototype.
 4. **Editorial layer** (Masthead, Crumbs, Cover, EntityCard, StoryCard,
