@@ -313,7 +313,19 @@ not approximate it; catch-all must never shadow the auth callback
    yes — new UI work pauses until the SPA reaches the current feature set;
    backend tickets unaffected).
 
-## Document-page slice plan (written 2026-10-25, before execution)
+## Document-page slice plan (written 2026-10-25; E1 executed 2026-10-25)
+
+**E1 done** (`0eeb780` + `3e2f2ce`): the character document page renders the
+read surface — docbar (facts + edit/lock/publish commands + the menu with the
+destructive action), face, name/title blocks, summary and body as rendered
+prose via the new `GET .../characters/{id}/render` endpoint, backlinks aside.
+Name/title/summary edit in place (click-to-edit, Enter/⌘+Enter commits, Esc
+cancels) with the version as precondition, asserted end-to-end in the browser
+(name → version 2, summary → version 3, publish/unpublish → both directions
+verified through the API). Body editing, the keyboard navigator and CodeMirror
+are E2; the empty-block placeholder treatment is in (`:empty::after`).
+The docbar's confirm dialogs (cancel-draft / delete) act directly for now;
+E4 introduces the styled confirm step.
 
 Scope correction applied: the deferred editor is the drawings canvas only;
 the character/NPC/place document surfaces (identity editing, markdown body,
