@@ -1,3 +1,4 @@
+/// <reference types="vitest/config" />
 import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
@@ -13,6 +14,14 @@ export default defineConfig({
       "/api": "http://localhost:8001",
       "/auth": "http://localhost:8001",
       "/static": "http://localhost:8001",
+      "/version": "http://localhost:8001",
     },
+  },
+  test: {
+    environment: "jsdom",
+    globals: true,
+    setupFiles: "./src/testing/setup.ts",
+    include: ["src/**/*.test.{ts,tsx}"],
+    css: true,
   },
 });
