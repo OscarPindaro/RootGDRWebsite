@@ -157,7 +157,8 @@ def register_commands(app: typer.Typer) -> None:
         model: Annotated[
             str | None, typer.Option(help="Override the configured model.")
         ] = None,
-        temperature: Annotated[float, typer.Option(min=0.0, max=2.0)] = 0.0,
+        temperature: Annotated[float, typer.Option(min=0.0, max=2.0)] = 1.0,
+        top_p: Annotated[float, typer.Option("--top-p", min=0.0, max=1.0)] = 0.95,
         live: Annotated[
             bool,
             typer.Option(

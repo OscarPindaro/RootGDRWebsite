@@ -12,6 +12,8 @@ provider before conversations, tools and permissions exist.
 - A deployment without `agents.ollama` answers `503` with a clear refusal. An
   unreachable or slow provider is `503`; a provider refusal or an unusable
   answer is `502`.
+- Replies carry `usage` tokens when the provider reports them. Structured
+  output exists in the client, not yet as a route.
 
 ## How it is built
 
@@ -29,8 +31,17 @@ provider before conversations, tools and permissions exist.
 - Configuration is `agents.ollama` with `base_url`, `model`,
   `timeout_seconds` and `api_key`. The key comes from
   `AGENTS__OLLAMA__API_KEY`; it is not written to YAML, logs or responses.
+- `structured_chat` sends the schema as `response_format`. The cloud ignores
+  it, so an answer that does not validate is a `502`; the local daemon enforces
+  it.
+- `structured_chat_best_effort` is the cloud workaround: the schema sits in a
+  byte-stable system prefix, one markdown fence is stripped, Pydantic validates
+  the body, and one retry appends the validation error. Each attempt keeps its
+  failure kind, tokens, start time and duration.
 - Dependencies: `haystack-ai` and `openai` (the generator's client).
   `ollama-haystack` is not used.
+- `harness/agent/pricing.py` holds a dated rate table with cached-input and
+  off-peak rules; the benchmark computes cost from reported tokens.
 
 ## Verification
 
@@ -43,13 +54,23 @@ provider before conversations, tools and permissions exist.
 - Unit tests cover message mapping, address validation, key/config handoff and
   error mapping. Integration tests cover admin-only access, the `503` refusal,
   request validation and the reply shape.
+- `harness agent bench --live` measures structured output: first-attempt
+  validity, recovery after retry, request success, tokens and estimated cost.
+  It refuses to call the provider without `--live`.
 - Live checks on 2026-10-25 against `https://ollama.com/v1` with `gemma4:31b`
   returned answers; the chat retained the previous turn and `/reset` cleared it.
+- On 2026-10-25, 36 structured requests at temperature 1.0 and top_p 0.95 were
+  valid on the first attempt (4503 input tokens, 3360 cached, 922 output,
+  estimated $0.000697 total).
 
 ## Limits
 
-- No conversation persistence, tools, world permissions, streaming, token
-  accounting, rate limits or spending budgets.
+- No conversation persistence, tools, world permissions, streaming, per-run
+  cost storage, rate limits or spending budgets.
+- The cloud does not enforce the schema; correctness depends on the best-effort
+  validation. 36 samples bound the failure rate at roughly 8% with 95%
+  confidence, not lower.
+- The price table is a manual snapshot and is not billing authority.
 - One provider profile. There is no admin configuration screen and the model
   name is not checked against a catalog.
 - The generator is built and closed per request. That is fine for a smoke call,

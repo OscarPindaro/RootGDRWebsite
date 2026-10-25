@@ -16,7 +16,7 @@ from decimal import Decimal
 from enum import StrEnum
 from typing import Any, Protocol
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 from backend.agents.exceptions import StructuredOutputError
 from backend.agents.schemas import AgentUsage, ChatMessage, StructuredResult
@@ -24,11 +24,13 @@ from harness.agent.pricing import PRICE_AS_OF, PRICE_SOURCE, estimate_cost
 
 
 class Book(BaseModel):
+    model_config = ConfigDict(extra="forbid")
     title: str
     year: int
 
 
 class Encounter(BaseModel):
+    model_config = ConfigDict(extra="forbid")
     name: str
     level: int
     creatures: list[str]
@@ -42,6 +44,7 @@ class Reaction(StrEnum):
 
 
 class Npc(BaseModel):
+    model_config = ConfigDict(extra="forbid")
     name: str
     reaction: Reaction
     faction: str | None = None
