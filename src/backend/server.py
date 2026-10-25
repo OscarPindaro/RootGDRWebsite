@@ -106,16 +106,20 @@ def create_app(config: AppConfig | None = None) -> FastAPI:
         allow_headers=config.cors_allow_headers,
     )
 
-    if config.frontend and config.frontend.enabled:
-        # JinjaX generates asset URLs like /static/components/common/button.css.
-        # Mount the components directory BEFORE the generic /static mount so
-        # the more specific prefix takes priority. The mount holds the .jinja
-        # sources too, so only the declared asset extensions are served.
-        app.mount(
-            "/static/components",
-            ComponentAssetFiles(directory=config.frontend.components_dir),
-            name="components-static",
-        )
+    if config.frontend:
+        if config.frontend.enabled:
+            # JinjaX generates asset URLs like /static/components/common/button.css.
+            # Mount the components directory BEFORE the generic /static mount so
+            # the more specific prefix takes priority. The mount holds the .jinja
+            # sources too, so only the declared asset extensions are served.
+            app.mount(
+                "/static/components",
+                ComponentAssetFiles(directory=config.frontend.components_dir),
+                name="components-static",
+            )
+        # The shared asset root (fonts, images) is not the JinjaX view layer:
+        # the SPA reads /static/fonts/* and /static/img/* with the view layer
+        # off, so this mount stays outside the `enabled` switch.
         app.mount(
             "/static", StaticFiles(directory=config.frontend.static_dir), name="static"
         )
