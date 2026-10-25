@@ -252,6 +252,40 @@ class BoardConfig(BaseModel):
     )
 
 
+class OllamaConfig(BaseModel):
+    """One Ollama endpoint the assistant may use.
+
+    ``api_key`` is only needed for the hosted service; a local daemon ignores
+    it. ``model`` is the API name, which for cloud models differs from the
+    ``:cloud`` spelling used by the command line.
+    """
+
+    base_url: str = Field(
+        default="http://127.0.0.1:11434",
+        description="Ollama API base URL, reached from the application host.",
+    )
+    model: str = Field(min_length=1, description="Model ID sent to the provider.")
+    timeout_seconds: float = Field(
+        default=120.0,
+        gt=0,
+        le=600,
+        description="Whole-answer timeout; loading a model can take a minute.",
+    )
+    api_key: SecretValue | None = Field(
+        default=None, description="Hosted Ollama key, from AGENTS__OLLAMA__API_KEY."
+    )
+
+
+class AgentsConfig(BaseModel):
+    """Model providers available to the in-app assistant.
+
+    Absent provider configuration means the assistant is disabled: the API
+    refuses the call instead of guessing an endpoint.
+    """
+
+    ollama: Optional[OllamaConfig] = None
+
+
 class AppConfig(BaseConfig):
     app_name: str = Field(default="fastapi-template", min_length=1)
     env: str = Field(default="dev")
@@ -263,6 +297,7 @@ class AppConfig(BaseConfig):
     auth: Optional[AuthConfig] = Field(default=None)
     storage: StorageConfig = Field(default_factory=StorageConfig)
     board: BoardConfig = Field(default_factory=BoardConfig)
+    agents: AgentsConfig = Field(default_factory=AgentsConfig)
 
     # Server configuration
     backend_host: str = Field(

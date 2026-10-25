@@ -26,6 +26,8 @@ dependencies = [
     "aiofiles>=25.1.0",
     "python-dotenv>=1.1.1",
     "markdown-it-py>=4.2.0",
+    "haystack-ai>=3.4.1",
+    "openai>=3.37.0",
 ]
 
 [project.scripts]

@@ -19,3 +19,8 @@ frontend:
   enabled: true
   components_dir: src/frontend/components
   static_dir: src/frontend/static
+
+agents:
+  ollama:
+    base_url: https://ollama.com
+    model: gpt-oss:20b
