@@ -14,7 +14,10 @@ from ..auth.models import (  # noqa: F401
     UserAuthProviderModel,
     UserPasswordModel,
 )
-from ..characters.models import CharacterModel  # noqa: F401
+from ..characters.models import (  # noqa: F401
+    CharacterModel,
+    CharacterTracksModel,
+)
 from ..content.models import ReferenceModel  # noqa: F401
 from ..drawings.models import DrawingModel  # noqa: F401
 from ..files.models import FileModel  # noqa: F401
@@ -46,6 +49,7 @@ from ..worlds.models import (  # noqa: F401
 
 __all__ = [
     "CharacterModel",
+    "CharacterTracksModel",
     "DrawingModel",
     "FileModel",
     "ImageRevisionModel",

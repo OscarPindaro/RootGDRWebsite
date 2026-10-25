@@ -1,6 +1,6 @@
 import uuid
 
-from sqlalchemy import ForeignKey, String, Text
+from sqlalchemy import CheckConstraint, ForeignKey, Integer, String, Text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from ..content.constants import DEFAULT_ANIMAL
@@ -44,3 +44,61 @@ class CharacterModel(
         if not self.image_file_id:
             return None
         return f"/api/worlds/{self.world_id}/characters/{self.id}/image"
+
+
+CHARACTER_TRACK_CAPACITY = 4
+
+
+class CharacterTracksModel(Base, TimestampMixin, OptimisticLockMixin):
+    """Optional play tracks for one player character.
+
+    The manual prints three tracks on a character sheet: ferite (wounds),
+    fatica (fatigue) and consumo (wear), four boxes each. A row exists for every
+    character, with the printed capacities and no marks: the empty sheet is the
+    character's starting state, not invented play. The marks carry their own
+    optimistic version.
+    """
+
+    __tablename__ = "character_tracks"
+    __table_args__ = (
+        CheckConstraint(
+            f"wounds_capacity BETWEEN 0 AND {CHARACTER_TRACK_CAPACITY} AND "
+            "wounds_marked BETWEEN 0 AND wounds_capacity AND "
+            f"fatigue_capacity BETWEEN 0 AND {CHARACTER_TRACK_CAPACITY} AND "
+            "fatigue_marked BETWEEN 0 AND fatigue_capacity AND "
+            f"wear_capacity BETWEEN 0 AND {CHARACTER_TRACK_CAPACITY} AND "
+            "wear_marked BETWEEN 0 AND wear_capacity",
+            name="ck_character_tracks_counts",
+        ),
+    )
+
+    character_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("characters.id", ondelete="CASCADE"), primary_key=True
+    )
+    wounds_capacity: Mapped[int] = mapped_column(
+        Integer,
+        nullable=False,
+        default=CHARACTER_TRACK_CAPACITY,
+        server_default=str(CHARACTER_TRACK_CAPACITY),
+    )
+    wounds_marked: Mapped[int] = mapped_column(
+        Integer, nullable=False, default=0, server_default="0"
+    )
+    fatigue_capacity: Mapped[int] = mapped_column(
+        Integer,
+        nullable=False,
+        default=CHARACTER_TRACK_CAPACITY,
+        server_default=str(CHARACTER_TRACK_CAPACITY),
+    )
+    fatigue_marked: Mapped[int] = mapped_column(
+        Integer, nullable=False, default=0, server_default="0"
+    )
+    wear_capacity: Mapped[int] = mapped_column(
+        Integer,
+        nullable=False,
+        default=CHARACTER_TRACK_CAPACITY,
+        server_default=str(CHARACTER_TRACK_CAPACITY),
+    )
+    wear_marked: Mapped[int] = mapped_column(
+        Integer, nullable=False, default=0, server_default="0"
+    )

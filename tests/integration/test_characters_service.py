@@ -9,13 +9,21 @@ from src.backend.characters.exceptions import (
     CharacterAccessDeniedException,
     CharacterNotFoundException,
 )
-from src.backend.characters.schemas import CharacterCreate, CharacterUpdate
+from src.backend.characters.schemas import (
+    CharacterCreate,
+    CharacterTrack,
+    CharacterTracks,
+    CharacterTracksUpdate,
+    CharacterUpdate,
+)
 from src.backend.characters.service import (
     create_character,
     delete_character,
     get_character,
+    get_character_tracks,
     list_characters,
     update_character,
+    update_character_tracks,
     upload_character_image,
 )
 from src.backend.db.enums import UserRole, WorldRole
@@ -163,3 +171,62 @@ async def test_delete_requires_ownership_or_master(db_session: AsyncSession) -> 
     await delete_character(db_session, world.id, character.id, owner)
     with pytest.raises(CharacterNotFoundException):
         await get_character(db_session, world.id, character.id, owner)
+
+
+async def test_character_tracks_start_printed_and_the_owner_writes_them(
+    db_session: AsyncSession,
+) -> None:
+    owner = await _user(db_session, "master")
+    player = await _user(db_session, "player")
+    other = await _user(db_session, "other")
+    world = await _world_with(db_session, owner, player, other)
+    character = await create_character(
+        db_session,
+        world.id,
+        CharacterCreate(name="Rugginosa", owner_id=player.id),
+        player,
+    )
+
+    tracks = await get_character_tracks(db_session, world.id, character.id, other)
+    # The sheet starts printed, not empty: four boxes per track, no marks.
+    assert (tracks.wounds_capacity, tracks.fatigue_capacity, tracks.wear_capacity) == (
+        4,
+        4,
+        4,
+    )
+    assert (tracks.wounds_marked, tracks.fatigue_marked, tracks.wear_marked) == (
+        0,
+        0,
+        0,
+    )
+    initial_version = tracks.version
+
+    marked = await update_character_tracks(
+        db_session,
+        world.id,
+        character.id,
+        CharacterTracksUpdate(
+            tracks=CharacterTracks(
+                wounds=CharacterTrack(capacity=4, marked=2),
+                fatigue=CharacterTrack(capacity=3, marked=1),
+                wear=CharacterTrack(capacity=2, marked=0),
+            )
+        ),
+        player,
+    )
+    assert (marked.wounds_capacity, marked.wounds_marked) == (4, 2)
+    assert marked.version == initial_version + 1
+
+    reread = await get_character_tracks(db_session, world.id, character.id, other)
+    assert (reread.fatigue_capacity, reread.fatigue_marked) == (3, 1)
+
+    with pytest.raises(CharacterAccessDeniedException):
+        await update_character_tracks(
+            db_session,
+            world.id,
+            character.id,
+            CharacterTracksUpdate(
+                tracks=CharacterTracks(wounds=CharacterTrack(capacity=4, marked=4))
+            ),
+            other,
+        )

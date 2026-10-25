@@ -3,7 +3,7 @@ from typing import Annotated, Literal
 from pydantic import Field, field_validator, model_validator
 
 from ..concurrency import VersionedResponse, VersionedUpdate
-from ..content.constants import ANIMALS, DEFAULT_ANIMAL, DEFAULT_TINT, Tint
+from ..content.constants import DEFAULT_ANIMAL, DEFAULT_TINT, Tint, is_emoji
 from ..content.policy import ContentUpdate
 from ..schemas import AppBaseModel, TimestampMixin, UUIDField
 from ..users.schemas import UserResponse
@@ -21,8 +21,8 @@ class NpcCreate(AppBaseModel):
 
     @field_validator("animal")
     @classmethod
-    def _known_animal(cls, value: str) -> str:
-        if value not in ANIMALS:
+    def _emoji_animal(cls, value: str) -> str:
+        if not is_emoji(value):
             raise ValueError("Unknown animal")
         return value
 
@@ -37,8 +37,8 @@ class NpcUpdate(ContentUpdate):
 
     @field_validator("animal")
     @classmethod
-    def _known_animal(cls, value: str | None) -> str | None:
-        if value is not None and value not in ANIMALS:
+    def _emoji_animal(cls, value: str | None) -> str | None:
+        if value is not None and not is_emoji(value):
             raise ValueError("Unknown animal")
         return value
 

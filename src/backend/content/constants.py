@@ -61,6 +61,18 @@ ANIMALS: tuple[str, ...] = (
     "🐁",
 )
 
+
+def is_emoji(value: str) -> bool:
+    """A face glyph: one to four emoji code points and their joiners, with no
+    letters, digits or spaces. The twelve campaign animals are suggestions, not
+    the only allowed identities."""
+    if not value or len(value) > 32:
+        return False
+    return all(
+        char in ("\u200d", "\ufe0f", "\u20e3") or ord(char) >= 0x2190 for char in value
+    )
+
+
 DEFAULT_TINT: Tint = "p1"
 DEFAULT_SHAPE: Shape = "cerchio"
 DEFAULT_ANIMAL: str = "🐈"

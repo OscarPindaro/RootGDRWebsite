@@ -6,12 +6,13 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
 from ..access import is_admin, readable_world
+from ..concurrency import require_expected_version
 from ..files.models import FileModel
 from ..filesystem.base import FileSystem
 from ..images import ImageNotFoundError, read_image
 from ..images.service import purge_owner_revisions, owner_reference, upload_revision
 from ..content.constants import ContentKind
-from ..content.policy import require_content_update
+from ..content.policy import ContentLockedException, require_content_update
 from ..content.references import refresh_references
 from ..log import get_logger
 from ..users.models import UserModel
@@ -19,8 +20,15 @@ from ..users.schemas import User
 from ..worlds.models import WorldModel
 from ..worlds.service import is_master
 from .exceptions import CharacterAccessDeniedException, CharacterNotFoundException
-from .models import CharacterModel
-from .schemas import CharacterCreate, CharacterUpdate
+from .models import CharacterModel, CharacterTracksModel
+from .schemas import (
+    CharacterCreate,
+    CharacterTrack,
+    CharacterTracks,
+    CharacterTracksResponse,
+    CharacterTracksUpdate,
+    CharacterUpdate,
+)
 
 logger = get_logger(__name__)
 
@@ -76,6 +84,7 @@ async def create_character(
     )
     db.add(character)
     await db.flush()
+    db.add(CharacterTracksModel(character_id=character.id))
     logger.info(
         "Character created",
         world_id=world_id,
@@ -238,3 +247,69 @@ async def count_characters(db: AsyncSession, world_id: uuid.UUID) -> int:
             )
         )
     ) or 0
+
+
+def character_tracks_response(row: CharacterTracksModel) -> CharacterTracksResponse:
+    return CharacterTracksResponse(
+        version=row.version,
+        character_id=row.character_id,
+        tracks=CharacterTracks(
+            wounds=CharacterTrack(
+                capacity=row.wounds_capacity, marked=row.wounds_marked
+            ),
+            fatigue=CharacterTrack(
+                capacity=row.fatigue_capacity, marked=row.fatigue_marked
+            ),
+            wear=CharacterTrack(capacity=row.wear_capacity, marked=row.wear_marked),
+        ),
+    )
+
+
+async def _tracks_row(
+    db: AsyncSession, character_id: uuid.UUID
+) -> CharacterTracksModel:
+    row = await db.get(CharacterTracksModel, character_id)
+    if row is not None:
+        return row
+    # The migration and create_character keep a row for every character. This
+    # lazy path covers rows created directly in tests or by an older import.
+    row = CharacterTracksModel(character_id=character_id)
+    db.add(row)
+    await db.flush()
+    return row
+
+
+async def get_character_tracks(
+    db: AsyncSession, world_id: uuid.UUID, character_id: uuid.UUID, user: User
+) -> CharacterTracksModel:
+    character = await get_character(db, world_id, character_id, user)
+    return await _tracks_row(db, character.id)
+
+
+async def update_character_tracks(
+    db: AsyncSession,
+    world_id: uuid.UUID,
+    character_id: uuid.UUID,
+    data: CharacterTracksUpdate,
+    user: User,
+) -> CharacterTracksModel:
+    """Write the tracks. The sheet's owner writes them, the master always can;
+    this mirrors the prose permissions of the character itself."""
+    world = await readable_world(db, world_id, user)
+    character = await _get(db, world_id, character_id)
+    if character is None or (character.is_draft and character.owner_id != user.id):
+        raise CharacterNotFoundException(character_id)
+    await _require_manage(db, world, character, user)
+    if character.locked:
+        raise ContentLockedException()
+    row = await _tracks_row(db, character.id)
+    require_expected_version(row, data.expected_version)
+    row.wounds_capacity = data.tracks.wounds.capacity
+    row.wounds_marked = data.tracks.wounds.marked
+    row.fatigue_capacity = data.tracks.fatigue.capacity
+    row.fatigue_marked = data.tracks.fatigue.marked
+    row.wear_capacity = data.tracks.wear.capacity
+    row.wear_marked = data.tracks.wear.marked
+    await db.flush()
+    await db.refresh(row, ["updated_at"])
+    return row

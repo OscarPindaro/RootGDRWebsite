@@ -19,15 +19,20 @@ from .schemas import (
     CharacterCreate,
     CharacterResponse,
     CharacterSummary,
+    CharacterTracksResponse,
+    CharacterTracksUpdate,
     CharacterUpdate,
 )
 from .service import (
+    character_tracks_response,
     create_character,
     delete_character,
     get_character,
+    get_character_tracks,
     list_characters,
     read_character_image,
     update_character,
+    update_character_tracks,
     upload_character_image,
 )
 
@@ -120,6 +125,33 @@ async def update_character_route(
 ) -> CharacterResponse:
     """Update a character (owner or master)."""
     return _to_response(await update_character(db, world_id, character_id, data, user))
+
+
+@router.get("/{character_id}/tracks", response_model=CharacterTracksResponse)
+async def get_character_tracks_route(
+    world_id: uuid.UUID,
+    character_id: uuid.UUID,
+    user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db_session, scope="function"),
+) -> CharacterTracksResponse:
+    """Return a character's play tracks."""
+    return character_tracks_response(
+        await get_character_tracks(db, world_id, character_id, user)
+    )
+
+
+@router.patch("/{character_id}/tracks", response_model=CharacterTracksResponse)
+async def update_character_tracks_route(
+    world_id: uuid.UUID,
+    character_id: uuid.UUID,
+    data: CharacterTracksUpdate,
+    user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db_session, scope="function"),
+) -> CharacterTracksResponse:
+    """Replace a character's tracks (the sheet's owner or the master)."""
+    return character_tracks_response(
+        await update_character_tracks(db, world_id, character_id, data, user)
+    )
 
 
 @router.delete("/{character_id}", status_code=status.HTTP_204_NO_CONTENT)
