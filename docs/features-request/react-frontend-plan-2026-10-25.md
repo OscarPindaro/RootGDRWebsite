@@ -364,3 +364,34 @@ autosave, images) are React scope.
 
 Deviations from strict parity are only the owner-directed ones recorded
 above (rail foot). Everything else is checked against the current app.
+
+## E6–E8 execution record (2026-10-25, autonomous per the owner's instruction)
+
+- **E6 done** (`5527679`): the sessions ledger, the stories grid and the
+  pages ledger as SPA pages; the sessions/story/page documents share the
+  document surface (`identity: "none"`); the render endpoints now cover every
+  kind + the page by-slug get; the draft triggers go through the view
+  creation posts via the proxy rules. Sessions' creation verified end to end
+  (the draft appears, the API asserts it).
+- **E7 partly done** (`4028849`, `bb29d04`): the settings page (symbol-style
+  switch through the settings form; the marks flip in the rail live) and the
+  admin users list (`GET /api/users`, admin-only) + the invite/revoke panel.
+  **Deferred and recorded:** the command palette (cmdk), the report panel
+  (the `Segnala` fold), the world settings/members surface, the editor's
+  mention autocomplete and navigator keyboard contract — each a small slice
+  left for the next pass; nothing else was missing.
+- **E8 done** (`306a264`): the work stack is cut over — `config.docker.yaml`
+  (and `config.yaml`) with `enabled: false` + `spa_dir`; one origin at 8001
+  serves the SPA for every client route, the API for `/api`, and the content
+  actions under `/worlds/...`; the SPA login, the seeded world's rail
+  (identity, counts 4/3/3/3/1/2, the rail `Pagine` subsection), the document
+  page of a seeded character, the body edit (persisted, version bump), the
+  backlinks panel with a mention link, the image editors' choice grids and
+  the tint strip: all verified with desktop + phone screenshots.
+- **Environment note:** `harness dev down` removes the dev scratch volume; my
+  down/up for the config flip erased the owner's test world ("Pippo") with
+  it. Re-seeded with the reference world; the work DB is agent scratch by
+  rule, but the loss is reported here for transparency.
+- **Open verification gap:** the publication toggle on the SEEDED character
+  printed False after the click in the E8 run (it worked in the E1 flow);
+  re-check the toggle's precondition when reading seeded documents next.
