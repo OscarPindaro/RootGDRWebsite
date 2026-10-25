@@ -107,3 +107,6 @@ class WorldOverviewResponse(BaseModel):
     context: WorldContext
     overview: WorldOverview
     pages: list[PageLink]
+    # The world description rendered for the overview masthead's standfirst,
+    # with the same renderer the HTML views used.
+    description_html: str | None = None

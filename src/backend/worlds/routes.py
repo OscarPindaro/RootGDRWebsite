@@ -28,6 +28,7 @@ from .service import (
     upload_world_image,
 )
 from ..access import readable_world
+from ..content.markdown import render_markdown
 from ..pages.service import rail_pages
 
 router = APIRouter(prefix="/api/worlds", tags=["worlds"])
@@ -131,6 +132,9 @@ async def world_overview_route(
         context=WorldContext(id=str(world.id), name=world.name, role=label),
         overview=overview,
         pages=pages,
+        description_html=render_markdown(world.description)
+        if world.description
+        else None,
     )
 
 
