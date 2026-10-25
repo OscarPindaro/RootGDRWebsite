@@ -120,3 +120,14 @@ async def delete_user_endpoint(
     deleted = await delete_user(db, user_id)
     if not deleted:
         raise UserNotFound(user_id)
+
+
+@router.get("/api/users", response_model=ListResponse[UserResponse])
+async def list_users_route(
+    user: User = Depends(get_current_admin_user),
+    db: AsyncSession = Depends(get_db_session, scope="function"),
+) -> ListResponse[UserResponse]:
+    """The administration users list (admin only)."""
+    return ListResponse(
+        data=[UserResponse.model_validate(u) for u in await get_all_users(db)]
+    )
