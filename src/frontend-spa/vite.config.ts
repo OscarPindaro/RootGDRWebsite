@@ -11,6 +11,11 @@ export default defineConfig({
   server: {
     port: 5173,
     proxy: {
+      // Document pages stay on the JinjaX stack while the editor is
+      // deferred: anything one path level deeper than a SPA list goes to the
+      // backend, which owns those URLs (production needs no rule: one origin).
+      "^/worlds/[^/]+/(characters|npcs|places|pages|sessions|stories)/[^/]+":
+        "http://localhost:8001",
       "/api": "http://localhost:8001",
       "/auth": "http://localhost:8001",
       "/static": "http://localhost:8001",

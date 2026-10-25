@@ -50,12 +50,11 @@ export function CharactersPage() {
             const created = await createCharacterDraft(worldId);
             queryClient.removeQueries({ queryKey: ["world", worldId, "characters"] });
             // The document surface is the JinjaX page while the editor is
-            // deferred: a full page load, same origin and session. The wait
-            // matters: FastAPI commits the transaction after the response is
-            // sent, and aborting the connection by navigating immediately
-            // would roll the creation back. (A backend change — commit before
-            // send — is a recorded possible follow-up; then this beat goes.)
-            await new Promise((resolve) => setTimeout(resolve, 250));
+            // deferred: a full page load, same origin and session. Safe to
+            // navigate immediately: every database dependency is declared
+            // scope="function", and FastAPI closes that stack when the route
+            // returns, before the response is sent — the commit has already
+            // happened when the 201 arrives.
             window.location.assign(`/worlds/${worldId}/characters/${created.id}`);
           }}
           label="Nuovo personaggio"

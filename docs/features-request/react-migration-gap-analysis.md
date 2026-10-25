@@ -95,12 +95,25 @@ No backend work.
 
 ## Discovered while implementing
 
-- **Commit-after-send:** `get_db_session` commits after the response is sent.
-  An SPA mutation followed by an immediate full-page navigation aborts the
-  connection before the commit and loses the write (observed with the
-  character create-card flow). The SPA hands off with a short settle beat;
-  the durable fix — commit before send for mutations — is a backend decision
-  for a separate ticket, to be taken before the edit-heavy screens migrate.
+- **Commit timing (corrected, 2026-10-25):** an initial note claimed
+  `get_db_session` commits after the response is sent, inferring data loss
+  from an observation. The database check disproved it: every write of the
+  session persisted. In FastAPI 0.135.1 a yield-dependency declared with
+  `scope="function"` — which this app uses on every database dependency —
+  is closed when the route function returns, BEFORE the response is sent
+  (`fastapi/routing.py`, the `function_stack`); a commit failure therefore
+  cannot coexist with a delivered payload. The constructible
+  commit-fails-payload-delivered case exists only for default (request)
+  scope, which the app never uses. No settle beat is needed on the SPA
+  hand-off.
+- **The mixed-stage hand-off through the Vite dev server:** the dev server's
+  history fallback serves the SPA shell for every `/worlds/...` path, so a
+  full page load onto a JinjaX document page lands on the SPA's 404 while
+  the dev proxy is prefix-based. The Vite config carries regex proxy rules
+  that send document URLs (one path level deeper than the SPA's lists) to
+  the backend during the mixed stage; production has this naturally, since
+  the SPA and the views share one origin and the views keep precedence over
+  the catch-all.
 - **Entity-card navigation during the mixed stage:** list cards keep plain
   `href` navigation because the document pages (with the editor) remain on
   the JinjaX stack; they become client Links when document pages migrate.
