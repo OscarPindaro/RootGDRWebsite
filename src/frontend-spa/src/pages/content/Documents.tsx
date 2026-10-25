@@ -16,11 +16,10 @@ import type { CharacterRender, DocumentDetail } from "../../components/editorial
 export function SessionDocumentPage() {
   const { worldId = "", sessionId = "" } = useParams();
   const api: MutationApi = {
-    update: async (fields, expectedVersion) =>
+    update: async (fields) =>
       updateDocument(
         `/api/worlds/${worldId}/sessions/${sessionId}`,
         fields,
-        expectedVersion,
       ),
     toggle: (field, value) => toggleInUrl(`/worlds/${worldId}/sessions/${sessionId}`, field, value),
     remove: () => deleteDocument(`/api/worlds/${worldId}/sessions/${sessionId}`),
@@ -43,8 +42,8 @@ export function SessionDocumentPage() {
 export function StoryDocumentPage() {
   const { worldId = "", storyId = "" } = useParams();
   const api: MutationApi = {
-    update: async (fields, expectedVersion) =>
-      updateDocument(`/api/worlds/${worldId}/stories/${storyId}`, fields, expectedVersion),
+    update: async (fields) =>
+      updateDocument(`/api/worlds/${worldId}/stories/${storyId}`, fields),
     toggle: (field, value) => toggleInUrl(`/worlds/${worldId}/stories/${storyId}`, field, value),
     remove: () => deleteDocument(`/api/worlds/${worldId}/stories/${storyId}`),
   };
@@ -66,8 +65,8 @@ export function StoryDocumentPage() {
 export function PageDocumentPage() {
   const { worldId = "", slug = "" } = useParams();
   const api: MutationApi = {
-    update: async (fields, expectedVersion) =>
-      updateDocument(`/api/worlds/${worldId}/pages/by-slug/${slug}`, fields, expectedVersion),
+    update: async (fields) =>
+      updateDocument(`/api/worlds/${worldId}/pages/by-slug/${slug}`, fields),
     toggle: (field, value) => toggleInUrl(`/worlds/${worldId}/pages/by-slug/${slug}`, field, value),
     remove: () => deleteDocument(`/api/worlds/${worldId}/pages/by-slug/${slug}`),
   };

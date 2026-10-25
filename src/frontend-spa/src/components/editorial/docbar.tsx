@@ -1,22 +1,30 @@
 import type React from "react";
-import { EllipsisVertical, List, Lock, LockOpen, Pencil, Trash2, Undo2, Upload } from "lucide-react";
+import {
+  EllipsisVertical,
+  FileCheck2,
+  FileX2,
+  List,
+  Pencil,
+  Trash2,
+} from "lucide-react";
 import { IconButton } from "../ui/icon-button";
 import { Menu, MenuItem } from "../ui/menu";
 import { Pill } from "../ui/pill";
 import { PublicationStatus } from "./publication-status";
 
 /** The document bar: facts on the left, commands on the right, never mixed.
- * Destructive actions stay behind the labelled menu (the confirmation
- * dialogs are E4 scope; for now the menu item confirms with the styled
- * inline state). Ported from editorial/Docbar. */
+ * The pencil toggles editing (the page is readonly at rest, every change
+ * autosaves); publication is a command, not a lock; the destructive actions
+ * stay behind the labelled menu, "Scorciatoie" first and the destructive item
+ * last, behind its confirm bar. Ported from editorial/Docbar. */
 export function Docbar({
   eyebrow,
   isDraft,
-  locked,
   canManage,
   ownerLabel,
   badge,
-  onLockToggle,
+  editMode,
+  onEditToggle,
   onPublishToggle,
   onCancelDraft,
   onDelete,
@@ -24,15 +32,14 @@ export function Docbar({
 }: {
   eyebrow: string;
   isDraft: boolean;
-  locked: boolean;
   canManage: boolean;
   ownerLabel?: string | null;
   badge?: string | null;
-  onLockToggle: () => Promise<void>;
+  editMode?: boolean;
+  onEditToggle?: () => Promise<void> | void;
   onPublishToggle: () => Promise<void>;
   onCancelDraft: () => Promise<void>;
   onDelete: () => Promise<void>;
-  /** The caller's document-specific command slot, after the shared commands. */
   extraCommand?: React.ReactNode;
 }) {
   return (
@@ -47,27 +54,21 @@ export function Docbar({
         <div className="docbarCommands">
           <IconButton
             icon={<Pencil />}
-            label="Modifica"
+            label={editMode ? "Fine modifica" : "Modifica"}
             variant="primary"
+            selected={editMode}
             data-testid="document-edit"
+            onClick={onEditToggle}
           />
           <IconButton
-            icon={locked ? <Lock /> : <LockOpen />}
-            label={locked ? "Sblocca" : "Blocca"}
-            variant="secondary"
-            data-testid="document-lock"
-            onClick={onLockToggle}
-          />
-          <IconButton
-            icon={isDraft ? <Upload /> : <Undo2 />}
+            icon={isDraft ? <FileCheck2 /> : <FileX2 />}
             label={isDraft ? "Pubblica" : "Riporta a bozza"}
             variant="secondary"
-            data-testid="document-publication"
+            data-testid="document-publish"
             onClick={onPublishToggle}
           />
           {extraCommand ?? null}
-          {extraCommand ?? null}
-        <Menu
+          <Menu
             variant="rail"
             trigger={
               <IconButton
@@ -78,6 +79,7 @@ export function Docbar({
               />
             }
           >
+            <MenuItem icon={<List size={18} />} label="Scorciatoie" onSelect={() => {}} />
             {isDraft ? (
               <MenuItem
                 icon={<Trash2 size={18} />}
@@ -95,7 +97,6 @@ export function Docbar({
                 onSelect={onDelete}
               />
             )}
-            <MenuItem icon={<List size={18} />} label="Scorciatoie" onSelect={() => {}} />
           </Menu>
         </div>
       ) : null}

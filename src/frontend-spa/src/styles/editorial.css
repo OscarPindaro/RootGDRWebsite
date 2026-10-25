@@ -640,17 +640,34 @@ html[data-accent="gradiente"] .tlLink:hover {
   .documentGrid > * { grid-column: 1 / -1; }
 }
 .documentSized { container: document-column / inline-size; }
-.documentHead {
+/* The page's two movements: the identity column on the left (the face and its
+   play tracks), the text on the right. The prose takes the whole of its
+   column; the citations close the page under both. */
+.documentLayout {
   display: grid;
   grid-template-columns: minmax(11.25rem, 15rem) minmax(0, 1fr);
   gap: clamp(1.25rem, 3vw, 2.5rem);
   align-items: start;
   margin-bottom: 2.75rem;
 }
+.documentLayout > .documentId:only-child { grid-column: 1 / -1; }
+.documentFaceColumn {
+  display: grid;
+  align-content: start;
+  gap: 0.85rem;
+  min-width: 0;
+}
+@container document-column (max-width: 34rem) {
+  .documentLayout { grid-template-columns: minmax(0, 1fr); }
+  /* One column on a phone: the face keeps a plate's size instead of taking
+     the whole width. */
+  .documentFaceColumn { max-width: 13rem; }
+}
 .documentFace {
   aspect-ratio: 4 / 5;
   border: var(--rule-ink);
   overflow: hidden;
+  background: var(--paper-deep);
 }
 .documentId {
   padding-top: 0.4rem;
@@ -662,6 +679,79 @@ html[data-accent="gradiente"] .tlLink:hover {
 }
 .documentId > * { min-width: 0; }
 .documentPage > .eyebrow { display: block; margin-bottom: 0.75rem; }
+
+/* The play tracks: the manual's framed card, boxes left and the track name
+   right, the frame notched at the corners. */
+.tracksCard {
+  margin-top: 0.75rem;
+  border: var(--rule-ink);
+  border-radius: var(--radius-sm);
+  background: var(--paper-deep);
+  padding: 0.85rem 0.9rem;
+  display: grid;
+  gap: 0.55rem;
+}
+.tracksRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.3rem;
+}
+.tracksMarks { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem; min-height: 1.1rem; }
+.tracksMark {
+  width: 1.15rem;
+  height: 1.15rem;
+  padding: 0;
+  border: var(--rule-ink);
+  border-radius: 2px;
+  background: transparent;
+  cursor: pointer;
+}
+.tracksMark[data-filled] { background: var(--ink); }
+.tracksMark:disabled { cursor: inherit; opacity: 0.55; }
+.tracksMark[data-filled]:disabled { opacity: 1; }
+.tracksCount {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  color: var(--muted);
+  background: none;
+  border: none;
+  padding: 0 0.1rem;
+  cursor: pointer;
+}
+.tracksStepper { display: inline-flex; gap: 0.15rem; margin-left: 0.15rem; }
+.tracksStepper button {
+  width: 1.15rem;
+  height: 1.15rem;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  line-height: 1;
+  cursor: pointer;
+}
+.tracksStepper button:disabled { opacity: 0.35; cursor: inherit; }
+.tracksLabel {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.4rem;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+.tracksHint {
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  color: var(--muted);
+  line-height: 1.5;
+  margin: 0;
+}
 
 /* Editable blocks: the cursor and the focused treatment of the navigator. */
 .editableBlock {
@@ -784,4 +874,90 @@ html[data-accent="gradiente"] .tlLink:hover {
   color: var(--muted);
   min-height: 1.5rem;
   display: block;
+}
+
+/* ---------- The document's identity fields (DocIdentity.css ports) ---------- */
+/* The subtitle visual role: serif italic, the stored field is `title` for
+   story/session/page and the display role for the rest. */
+.docSubtitle {
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: clamp(1.4rem, 2.3vw, 1.75rem);
+  line-height: 1.2;
+}
+
+/* The editable blocks: the hover hint and the red bar of the one being
+   written (inset vermilion rule on paper-deep); the click target survives an
+   empty body. */
+.editableBlock:hover { border-left-color: var(--line); background: var(--paper-deep); }
+.editableBlockActive {
+  background: var(--paper-deep);
+  box-shadow: inset var(--rule-width-strong) 0 0 var(--vermilion);
+}
+/* The editors are blocks of their own, under their label, and the red bar
+   replaces the browser's focus ring. */
+input.editableBlock,
+textarea.editableBlock {
+  display: block;
+  width: 100%;
+  border: none;
+  background: var(--paper-deep);
+  color: inherit;
+  /* The role's typography stays: the editor inherits the family, weight and
+     rhythm but never the shorthand, which would reset the display size. */
+  font-family: inherit;
+  font-weight: inherit;
+  letter-spacing: inherit;
+  line-height: inherit;
+  resize: vertical;
+}
+input.editableBlock:focus,
+textarea.editableBlock:focus {
+  outline: none;
+}
+
+/* ---------- Citations (the page's backlinks, as a row of cards) ---------- */
+.citations {
+  border-top: 3px solid var(--ink);
+  padding-top: var(--sp-3);
+  margin-top: var(--sp-10);
+}
+.citationsHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  margin-bottom: var(--sp-3);
+}
+.citationsRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+.citationCard {
+  display: grid;
+  gap: 0.15rem;
+  min-width: 9rem;
+  max-width: 16rem;
+  padding: 0.6rem 0.8rem;
+  border: var(--rule);
+  border-left: 3px solid var(--c, var(--vermilion));
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  text-decoration: none;
+  color: inherit;
+  transition: transform 140ms ease, box-shadow 140ms ease;
+}
+.citationCard:hover { transform: translateY(-1px); box-shadow: var(--shadow-lift); }
+.citationKind {
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.citationName {
+  font-family: var(--serif);
+  font-size: 1.05rem;
+  line-height: 1.2;
 }

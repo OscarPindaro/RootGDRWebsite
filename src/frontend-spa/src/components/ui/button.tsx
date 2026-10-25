@@ -14,6 +14,8 @@ type BaseProps = {
   icon?: ReactNode;
   /** Fixed square width, for the icon-only command. */
   iconOnly?: boolean;
+  /** The selected state of a toggle command (stable geometry). */
+  btnSelected?: boolean;
 };
 
 const variantClass = {
@@ -26,7 +28,7 @@ const variantClass = {
 const sizeClass = { xs: styles.xs, sm: styles.sm, md: styles.md, lg: styles.lg, xl: styles.xl } as const;
 
 function compose(
-  { variant = "primary", size = "md", block, busy, iconOnly }: BaseProps,
+  { variant = "primary", size = "md", block, busy, iconOnly, btnSelected }: BaseProps,
   extra: string | undefined,
 ): string {
   return [
@@ -36,6 +38,7 @@ function compose(
     block ? styles.block : "",
     busy ? styles.busy : "",
     iconOnly ? styles.iconOnly : "",
+    btnSelected ? styles.btnSelected : "",
     extra,
   ]
     .filter(Boolean)
@@ -50,13 +53,14 @@ export function Button({
   block,
   busy,
   iconOnly,
+  btnSelected,
   icon,
   className,
   children,
   ...rest
 }: ButtonProps) {
   return (
-    <button className={compose({ variant, size, block, busy, iconOnly }, className)} {...rest}>
+    <button className={compose({ variant, size, block, busy, iconOnly, btnSelected }, className)} {...rest}>
       {icon ? <span className={styles.icon}>{icon}</span> : null}
       {children}
     </button>

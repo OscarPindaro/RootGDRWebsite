@@ -39,3 +39,9 @@
   background: rgba(23, 21, 15, 0.55);
 }
 .scrimOpen { display: block; }
+
+/* The rail leaves the flow on phones and becomes the drawer: the content
+   takes the full width. */
+@media (max-width: 900px) {
+  .main { margin-left: 0; }
+}

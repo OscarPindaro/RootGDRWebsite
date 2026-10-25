@@ -16,17 +16,18 @@ change it.
   shown to every reader, is never focusable, and keeps the same height in both
   states so the bar does not move when a document is published.
 - the **command region** (`docbar__commands`) holds the commands in one order:
-  `Modifica`, the lock toggle, the publish toggle, the caller's
+  `Modifica` (a mode toggle, not a focus), the publication toggle, the caller's
   document-specific command (only the place has one, the current scene), and
   finally the destructive one (`Elimina`, or `Annulla bozza` on a draft). It is
-  shown only when the reader can manage the document.
+  shown only when the reader can manage the document. There is no lock command:
+  publication carries the same intent without blocking a second writer.
 
 No status pill is a child of the command region, so a command is never read as
-a fact. The commands are icon-only `common.IconButton`s — edit, lock/unlock,
-publication, the caller's document-specific command and the secondary-actions
-trigger — and each carries an Italian `aria-label` and tooltip that name the
-action available now (`Blocca`/`Sblocca`, `Pubblica`/`Riporta a bozza`). The
-facts keep their readable text: icon-only never applies to the status region.
+a fact. The commands are icon-only `common.IconButton`s — edit, publication, the
+caller's document-specific command and the secondary-actions trigger — and each
+carries an Italian `aria-label` and tooltip that name the action available now
+(`Modifica`/`Fine modifica`, `Pubblica`/`Riporta a bozza`). The facts keep their
+readable text: icon-only never applies to the status region.
 
 The destructive command is a labelled item in the `Altre azioni` menu
 (`common.MenuTrigger` + `common.Menu`), still `variant="danger"`, and it opens

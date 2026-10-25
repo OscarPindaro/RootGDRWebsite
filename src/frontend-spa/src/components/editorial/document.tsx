@@ -1,33 +1,20 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import CodeMirror from "@uiw/react-codemirror";
 import { markdown } from "@codemirror/lang-markdown";
-import { ShapeMark } from "../ui/mark";
-import { Button } from "../ui/button";
+import { TracksPanel, type TracksConfig } from "./Tracks";
 import { IconButton } from "../ui/icon-button";
-import { Face } from "./face";
+import { FacePanel } from "./image-panel";
 import { Crumbs, type Crumb } from "./masthead";
 import { Docbar } from "./docbar";
 import { Links } from "./links";
-import {
-  ANIMALS,
-  TINT_LABELS,
-  SHAPES,
-  imageUrl,
-  imageRevisions,
-  restoreImageRevision,
-  uploadImage,
-  previewText,
-  type CharacterDetail,
-  type ImageRevision,
-} from "../../lib/characters";
+import { type CharacterDetail } from "../../lib/characters";
 import type { CharacterRender } from "../../lib/characters";
 
 export type { CharacterRender };
 import { useWorldPayload } from "../../routes/world-scope";
 import { useSessionStatus } from "../../lib/session";
 import { BootScreen } from "../../routes/boot";
-import styles from "./document.module.css";
 
 export const KIND_LABELS: Record<string, string> = {
   character: "Personaggio",
@@ -57,7 +44,9 @@ export type DocumentDetail = Omit<CharacterDetail, "owner"> & {
 };
 
 export type MutationApi = {
-  update: (fields: Record<string, unknown>, expectedVersion: number) => Promise<Detail>;
+  /** Last write wins: the document is patched with the fields the writer
+   * touched, without an optimistic precondition. */
+  update: (fields: Record<string, unknown>) => Promise<Detail>;
   toggle: (field: "locked" | "is_draft", value: boolean) => Promise<void>;
   remove: () => Promise<void>;
   markCurrentPlace?: () => Promise<void>;
@@ -74,6 +63,9 @@ export type DocumentPageProps = {
   load: () => Promise<{ detail: DocumentDetail; render: CharacterRender }>;
   api: MutationApi;
   identity: "animal" | "shape" | "none";
+  /** The kind's play tracks: the rows and their API. Characters show three,
+   * NPC four; the panel is the same control. */
+  tracks?: TracksConfig;
 };
 
 export function DocumentPage({
@@ -83,13 +75,16 @@ export function DocumentPage({
   load,
   api,
   identity,
+  tracks,
 }: DocumentPageProps) {
   const queryClient = useQueryClient();
   const payload = useWorldPayload();
   const { user } = useSessionStatus();
   const [editing, setEditing] = useState<string | null>(null);
+  // The document's edit mode: readonly at rest, the pencil opens it. The
+  // active block carries the red bar; every change autosaves.
+  const [editMode, setEditMode] = useState(false);
   const [bodyEditing, setBodyEditing] = useState(false);
-  const [previewHtml, setPreviewHtml] = useState<string | null>(null);
   const [saveError, setSaveError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [confirm, setConfirm] = useState<"remove" | null>(null);
@@ -110,7 +105,7 @@ export function DocumentPage({
     setSaveError(null);
     setSaving(true);
     try {
-      const updated = await api.update(fields, detail.version);
+      const updated = await api.update(fields);
       queryClient.setQueryData(documentKey, (current: { detail: Detail } | null) =>
         current ? { ...current, detail: updated } : current,
       );
@@ -122,9 +117,8 @@ export function DocumentPage({
     }
   };
 
-  const toggle = async (field: "locked" | "is_draft") => {
-    const current = field === "locked" ? detail.locked : detail.isDraft;
-    await api.toggle(field, !current);
+  const publish = async () => {
+    await api.toggle("is_draft", !detail.isDraft);
     await queryClient.invalidateQueries({ queryKey: documentKey });
   };
 
@@ -136,12 +130,11 @@ export function DocumentPage({
   ];
 
   return (
-    <main>
+    <main data-editing={editMode ? "true" : undefined}>
       <Crumbs items={crumbs} />
       <Docbar
         eyebrow={kindLabel}
         isDraft={detail.isDraft}
-        locked={detail.locked}
         canManage={Boolean(canManage)}
         ownerLabel={
           identity === "shape"
@@ -151,8 +144,14 @@ export function DocumentPage({
               : `Giocato da ${detail.owner?.name ?? "il Master"}`
         }
         badge={api.isCurrentPlace ? "Scena corrente" : null}
-        onLockToggle={() => toggle("locked")}
-        onPublishToggle={() => toggle("is_draft")}
+        editMode={editMode}
+        onEditToggle={() => {
+          // The pencil is a mode, not a focus: which block is written is
+          // decided by clicking it.
+          setEditMode((was) => !was);
+          setEditing(null);
+        }}
+        onPublishToggle={publish}
         onCancelDraft={async () => setConfirm("remove")}
         onDelete={async () => setConfirm("remove")}
         extraCommand={
@@ -199,10 +198,10 @@ export function DocumentPage({
         </p>
       ) : null}
 
-      <div className="documentGrid">
-        <div>
-          <div className="documentSized">
-            <div className={identity === "none" ? "documentHead documentHeadPlain" : "documentHead"}>
+      <div className="documentSized">
+        <div className="documentLayout">
+          {identity !== "none" || tracks ? (
+            <div className="documentFaceColumn">
               {identity !== "none" ? (
                 <FacePanel
                   detail={detail}
@@ -215,74 +214,67 @@ export function DocumentPage({
                   onField={save}
                 />
               ) : null}
-              <div className="documentId">
-                <IdentityField
-                  label="Nome"
-                  displayClass="display"
-                  value={detail.name}
-                  editing={editing === "name"}
-                  onEdit={() => setEditing("name")}
-                  onClose={() => setEditing(null)}
-                  onSave={async (value) => save({ name: value.trim() })}
+              {tracks ? (
+                <TracksPanel
+                  config={tracks}
+                  documentKey={documentKey}
                   canManage={Boolean(canManage) && !detail.locked}
+                  editable={editMode && Boolean(canManage) && !detail.locked}
                 />
-                <IdentityField
-                  label="Titolo"
-                  displayClass="display-sm"
-                  value={detail.title ?? ""}
-                  editing={editing === "title"}
-                  onEdit={() => setEditing("title")}
-                  onClose={() => setEditing(null)}
-                  onSave={(value) => save({ title: value || null })}
-                  canManage={Boolean(canManage) && !detail.locked}
-                />
-                <EditableProse
-                  label="Sintesi"
-                  html={render.shortHtml}
-                  emptyLabel="Aggiungi una sintesi…"
-                  editing={editing === "summary"}
-                  onEdit={() => setEditing("summary")}
-                  onClose={() => setEditing(null)}
-                  onSave={(value) => save({ short_description: value })}
-                  canManage={Boolean(canManage) && !detail.locked}
-                />
-                <div className="documentPage">
-                  <BodyEditor
-                    value={detail.body}
-                    html={previewHtml ?? render.bodyHtml}
-                    editing={bodyEditing}
-                    canManage={Boolean(canManage) && !detail.locked}
-                    onEdit={() => {
-                      setBodyEditing(true);
-                      setPreviewHtml(null);
-                    }}
-                    onResult={() => {
-                      setBodyEditing(false);
-                      setPreviewHtml(null);
-                      void queryClient.invalidateQueries({ queryKey: documentKey });
-                    }}
-                    onPreview={async (text) => setPreviewHtml(await previewText(world.id, text))}
-                    onSave={async (text) => {
-                      // Autosave keeps the editor open; closing is the
-                      // explicit Ctrl+Enter/Esc/"Mostra il risultato".
-                      await save({ body: text });
-                    }}
-                    onCancel={() => {
-                      setBodyEditing(false);
-                      setPreviewHtml(null);
-                    }}
-                  />
-                </div>
-              </div>
+              ) : null}
+            </div>
+          ) : null}
+          <div className="documentId">
+            <IdentityField
+              label="Nome"
+              displayClass="display"
+              value={detail.name}
+              editing={editing === "name"}
+              onEdit={() => setEditing("name")}
+              onClose={() => setEditing(null)}
+              onSave={(value) => save({ name: value.trim() })}
+              canManage={editMode && Boolean(canManage) && !detail.locked}
+              typography="display"
+            />
+            <IdentityField
+              label="Titolo"
+              displayClass="display-sm"
+              value={detail.title ?? ""}
+              editing={editing === "title"}
+              onEdit={() => setEditing("title")}
+              onClose={() => setEditing(null)}
+              onSave={(value) => save({ title: value || null })}
+              canManage={editMode && Boolean(canManage) && !detail.locked}
+              typography="subtitle"
+            />
+            <EditableProse
+              label="Sintesi"
+              html={render.shortHtml}
+              emptyLabel="Aggiungi una sintesi…"
+              editing={editing === "summary"}
+              onEdit={() => setEditing("summary")}
+              onClose={() => setEditing(null)}
+              onSave={(value) => save({ short_description: value })}
+              canManage={editMode && Boolean(canManage) && !detail.locked}
+            />
+            <div className="documentPage">
+              <BodyEditor
+                value={detail.body}
+                html={render.bodyHtml}
+                editing={bodyEditing}
+                canManage={Boolean(canManage) && !detail.locked}
+                onEdit={() => setBodyEditing(true)}
+                onSave={async (text) => {
+                  // The body autosaves: no explicit save anywhere.
+                  await save({ body: text });
+                }}
+                onCancel={() => setBodyEditing(false)}
+              />
             </div>
           </div>
         </div>
-        {Object.keys(render.links).length > 0 ? (
-          <aside aria-label="Materiale collegato">
-            <Links groups={render.links} kindLabels={KIND_LABELS} />
-          </aside>
-        ) : null}
       </div>
+      <Links groups={render.links} kindLabels={KIND_LABELS} />
     </main>
   );
 }
@@ -360,6 +352,7 @@ export function IdentityField({
   onClose,
   onSave,
   canManage,
+  typography,
 }: {
   label: string;
   displayClass: string;
@@ -369,33 +362,43 @@ export function IdentityField({
   onClose: () => void;
   onSave: (value: string) => Promise<void>;
   canManage: boolean;
+  typography?: "display" | "subtitle";
 }) {
   return (
     <div>
       <span className="eyebrow">{label}</span>
       {editing ? (
         <input
-          className="editableBlock"
+          className={`editableBlock editableBlockActive ${displayClass}`}
           defaultValue={value}
+          data-testid={`${label}-input`}
           autoFocus
           onBlur={async (event) => {
             const next = event.currentTarget.value;
             onClose();
             if (next !== value) await onSave(next);
           }}
-          onKeyDown={async (event) => {
+          onKeyDown={(event) => {
             if (event.key === "Enter") (event.target as HTMLInputElement).blur();
             if (event.key === "Escape") onClose();
           }}
         />
       ) : (
         <div
-          className={`editableBlock ${displayClass}`}
+          data-testid={`field-${label.toLowerCase()}`}
+          className={`editableBlock ${displayClass} ${typography === "subtitle" ? "docSubtitle" : ""}`}
           data-empty-label={value ? undefined : "—"}
-          onClick={canManage && !editing ? onEdit : undefined}
+          onPointerDown={
+            canManage && !editing
+              ? (event) => {
+                  event.preventDefault();
+                  onEdit();
+                }
+              : undefined
+          }
           style={{ cursor: canManage && !editing ? "text" : "inherit" }}
         >
-          {value}
+          {value || ""}
         </div>
       )}
     </div>
@@ -428,7 +431,7 @@ export function EditableProse({
       <span className="eyebrow">{label}</span>
       {editing ? (
         <textarea
-          className="editableBlock"
+          className="prose editableBlock editableBlockActive"
           autoFocus
           rows={3}
           onBlur={async (event) => {
@@ -447,7 +450,14 @@ export function EditableProse({
         <div
           className="prose editableBlock"
           data-empty-label={emptyLabel}
-          onClick={canManage ? onEdit : undefined}
+          onPointerDown={
+            canManage
+              ? (event) => {
+                  event.preventDefault();
+                  onEdit();
+                }
+              : undefined
+          }
           style={{ cursor: canManage ? "text" : "inherit" }}
           dangerouslySetInnerHTML={html ? { __html: html } : undefined}
         />
@@ -464,8 +474,6 @@ function BodyEditor({
   editing,
   canManage,
   onEdit,
-  onResult,
-  onPreview,
   onSave,
   onCancel,
 }: {
@@ -474,28 +482,26 @@ function BodyEditor({
   editing: boolean;
   canManage: boolean;
   onEdit: () => void;
-  onResult: () => void;
-  onPreview: (text: string) => Promise<void>;
   onSave: (text: string) => Promise<void>;
   onCancel: () => void;
 }) {
-  onResult;
   return (
     <div>
       <span className="eyebrow">Descrizione</span>
       {editing ? (
-        <BodyEditorPanel
-          initial={value}
-          onSave={onSave}
-          onCancel={onCancel}
-          onPreview={onPreview}
-          onResult={onResult}
-        />
+        <BodyEditorPanel initial={value} onSave={onSave} onCancel={onCancel} />
       ) : (
         <div
           className="prose editableBlock"
           data-empty-label="Aggiungi una descrizione…"
-          onClick={canManage ? onEdit : undefined}
+          onPointerDown={
+            canManage
+              ? (event) => {
+                  event.preventDefault();
+                  onEdit();
+                }
+              : undefined
+          }
           style={{ cursor: canManage ? "text" : "inherit" }}
           dangerouslySetInnerHTML={html ? { __html: html } : undefined}
         />
@@ -508,231 +514,55 @@ function BodyEditorPanel({
   initial,
   onSave,
   onCancel,
-  onPreview,
-  onResult,
 }: {
   initial: string;
   onSave: (text: string) => Promise<void>;
   onCancel: () => void;
-  onPreview: (text: string) => Promise<void>;
-  onResult: () => void;
 }) {
   const [text, setText] = useState(initial);
   const [busy, setBusy] = useState(false);
+  const timer = useRef<number | undefined>(undefined);
 
-  const saveAndClose = async () => {
-    setBusy(true);
-    try {
-      await onSave(text);
-      onResult();
-    } finally {
-      setBusy(false);
-    }
+  useEffect(() => {
+    return () => window.clearTimeout(timer.current);
+  }, []);
+
+  const autosave = (next: string) => {
+    window.clearTimeout(timer.current);
+    timer.current = window.setTimeout(async () => {
+      setBusy(true);
+      try {
+        await onSave(next);
+      } finally {
+        setBusy(false);
+      }
+    }, 700);
   };
 
   return (
     <div
-      data-testid="body-editor"
-      onKeyDown={(event) => {
-        if (event.key === "Escape") {
-          event.preventDefault();
-          onCancel();
-        }
+      style={{ position: "relative" }}
+      data-busy={busy ? "true" : undefined}
+      onKeyDown={(wrapperEvent) => {
+        if (wrapperEvent.key === "Escape") onCancel();
       }}
     >
       <CodeMirror
         value={text}
         height="18rem"
-        extensions={[markdown()]
-        }
+        extensions={[markdown()]}
         basicSetup={{ lineNumbers: false }}
         theme="light"
-        onChange={(next) => setText(next)}
-      />
-      <div className="docbarCommands" style={{ marginTop: "0.5rem" }}>
-        <Button variant="secondary" size="sm" busy={busy} onClick={() => void saveAndClose()}>
-          Salva e chiudi
-        </Button>
-        <Button
-          variant="secondary"
-          size="sm"
-          onClick={async () => {
-            await onPreview(text);
-          }}
-        >
-          Mostra il risultato
-        </Button>
-        <span className="eyebrow">Ctrl/⌘+Invio: salva e chiudi · Esc: esci senza salvare</span>
-      </div>
-    </div>
-  );
-}
-
-/** The face column: identity image, its upload, the animal/shape grid, the
- * tint strip, the revision history. */
-function FacePanel({
-  detail,
-  kind,
-  canManage,
-  worldId,
-  onChanged,
-  onField,
-}: {
-  detail: Detail;
-  kind: "animal" | "shape";
-  canManage: boolean;
-  worldId: string;
-  onChanged: () => Promise<void> | void;
-  onField: (fields: Record<string, unknown>) => Promise<void>;
-}) {
-  const [revisions, setRevisions] = useState<ImageRevision[] | null>(null);
-  const [open, setOpen] = useState(false);
-  const fileInput = useRef<HTMLInputElement>(null);
-  const isPlace = kind === "shape";
-  const ownerKind = isPlace ? "places" : "characters";
-  const currentImage = imageUrl(worldId, ownerKind, detail.id);
-
-  return (
-    <div style={{ minWidth: 0 }}>
-      <div
-        className="documentFace"
-        data-testid="document-face"
-        onClick={() => canManage && fileInput.current?.click()}
-        style={{ cursor: canManage ? "pointer" : "inherit", marginBottom: "0.6rem" }}
-      >
-        <Face
-          tint={detail.tint}
-          animal={isPlace ? undefined : detail.animal}
-          shape={isPlace ? (detail as unknown as { shape: string }).shape : undefined}
-          imageUrl={detail.imageUrl ?? currentImage}
-        />
-      </div>
-      <input
-        ref={fileInput}
-        type="file"
-        accept="image/*"
-        hidden
-        onChange={async (event) => {
-          const file = event.target.files?.[0];
-          if (!file) return;
-          await uploadImage(worldId, ownerKind, detail.id, file);
-          await onChanged();
+        onChange={(next) => {
+          setText(next);
+          autosave(next);
         }}
       />
-      {canManage ? (
-        <>
-          {isPlace ? (
-            <div>
-              <span className="eyebrow" style={{ display: "block", margin: "0.4rem 0 0.3rem" }}>
-                Forma
-              </span>
-              <div className="grid grid-cols-6 gap-1">
-                {SHAPES.map((shape) => (
-                  <button
-                    key={shape}
-                    type="button"
-                    className={styles.faceOption}
-                    style={
-                      shape === (detail as unknown as { shape: string }).shape
-                        ? { borderColor: "var(--ink)", background: "var(--paper-deep)" }
-                        : undefined
-                    }
-                    onClick={async () => {
-                      await onField({ shape });
-                      await onChanged();
-                    }}
-                  >
-                    <ShapeMark shape={shape} />
-                  </button>
-                ))}
-              </div>
-            </div>
-          ) : (
-            <div>
-              <span className="eyebrow" style={{ display: "block", margin: "0.4rem 0 0.3rem" }}>
-                Animale
-              </span>
-              <div className="grid grid-cols-4 gap-1">
-                {ANIMALS.map((animal) => (
-                  <button
-                    key={animal}
-                    type="button"
-                    className={styles.faceOption}
-                    style={
-                      animal === detail.animal
-                        ? { borderColor: "var(--ink)", background: "var(--paper-deep)" }
-                        : undefined
-                    }
-                    onClick={async () => {
-                      await onField({ animal });
-                      await onChanged();
-                    }}
-                  >
-                    {animal}
-                  </button>
-                ))}
-              </div>
-            </div>
-          )}
-          <div>
-            <span className="eyebrow" style={{ display: "block", margin: "0.4rem 0 0.3rem" }}>
-              Tinta della scheda
-            </span>
-            <div className="grid grid-cols-4 gap-1">
-              {Object.keys(TINT_LABELS).map((tint) => (
-                <button
-                  key={tint}
-                  type="button"
-                  className={styles.faceSwatch}
-                  aria-label={TINT_LABELS[tint]}
-                  aria-pressed={tint === detail.tint}
-                  style={{
-                    background: `var(--${tint})`,
-                    outline: tint === detail.tint ? "2px solid var(--ink)" : undefined,
-                  }}
-                  onClick={async () => {
-                    await onField({ tint });
-                    await onChanged();
-                  }}
-                />
-              ))}
-            </div>
-          </div>
-          <div className="docbarCommands" style={{ marginTop: "0.6rem" }}>
-            <Button
-              variant="secondary"
-              size="sm"
-              onClick={async () => {
-                if (!revisions) setRevisions(await imageRevisions(worldId, ownerKind, detail.id));
-                setOpen((was) => !was);
-              }}
-            >
-              Cronologia immagini
-            </Button>
-          </div>
-          {open && revisions ? (
-            <div>
-              {revisions.length === 0 ? (
-                <span className="eyebrow">Nessuna revisione</span>
-              ) : (
-                revisions.map((revision) => (
-                  <button
-                    key={revision.id}
-                    type="button"
-                    className="linksItem"
-                    onClick={async () => {
-                      await restoreImageRevision(worldId, ownerKind, detail.id, revision.id);
-                      await onChanged();
-                    }}
-                  >
-                    <span className="linksDot" /> {revision.filename}
-                  </button>
-                ))
-              )}
-            </div>
-          ) : null}
-        </>
-      ) : null}
+      {/* The autosa­ved write needs no buttons: the block keeps its red bar
+          while it is the one being written, and Esc leaves the writing. */}
+      <span className="eyebrow" style={{ position: "absolute", right: "0.5rem", top: "0.5rem" }}>
+        {busy ? "salvataggio…" : ""}
+      </span>
     </div>
   );
 }

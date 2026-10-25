@@ -11,6 +11,8 @@ export type IconButtonProps = Omit<
 > & {
   icon: ReactNode;
   label: string;
+  /** The selected treatment of a toggle command. */
+  selected?: boolean;
 };
 
 export function IconButton({
@@ -19,11 +21,13 @@ export function IconButton({
   variant = "secondary",
   size = "md",
   className,
+  selected,
   ...rest
 }: IconButtonProps) {
   return (
     <Button
       iconOnly
+      btnSelected={selected}
       icon={icon}
       variant={variant}
       size={size}

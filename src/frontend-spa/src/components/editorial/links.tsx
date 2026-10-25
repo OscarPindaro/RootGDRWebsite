@@ -1,33 +1,41 @@
 import { Link } from "react-router";
 import type { CharacterRender } from "../../lib/characters";
 
-/** The backlinks panel: what references the document, grouped by kind. Ported
- * from editorial/Links; the kind labels arrive as the group keys. */
-export function Links({ groups, kindLabels }: { groups: CharacterRender["links"]; kindLabels: Record<string, string> }) {
-  const entries = Object.entries(groups);
-  const total = entries.reduce((sum, [, items]) => sum + items.length, 0);
-  if (total === 0) return null;
+/** The citations: everything that references the document, as a row of cards
+ * under the page. Each card carries the kind it comes from and the tint of the
+ * item, so the row stays scannable without a second grouping level. */
+export function Links({
+  groups,
+  kindLabels,
+  title = "Citazioni",
+}: {
+  groups: CharacterRender["links"];
+  kindLabels: Record<string, string>;
+  title?: string;
+}) {
+  const cards = Object.entries(groups).flatMap(([kind, items]) =>
+    items.map((item) => ({ kind, item })),
+  );
+  if (cards.length === 0) return null;
   return (
-    <div className="links">
-      <div className="linksHead">
-        <span className="eyebrow">Collegamenti</span>
-        <span className="mono muted">{total}</span>
+    <section className="citations" aria-label={title}>
+      <div className="citationsHead">
+        <span className="eyebrow">{title}</span>
+        <span className="mono muted">{cards.length}</span>
       </div>
-      {entries.map(([kind, items]) => (
-        <div className="linksGroup" key={kind}>
-          <span className="linksLabel">{kindLabels[kind] ?? kind}</span>
-          {items.map((item) => (
-            <Link
-              key={item.href}
-              className="linksItem"
-              to={item.href}
-              style={{ ["--c" as string]: `var(--${item.tint})` }}
-            >
-              <span className="linksDot" /> {item.name}
-            </Link>
-          ))}
-        </div>
-      ))}
-    </div>
+      <div className="citationsRow">
+        {cards.map(({ kind, item }) => (
+          <Link
+            key={item.href}
+            className="citationCard"
+            to={item.href}
+            style={{ ["--c" as string]: `var(--${item.tint})` }}
+          >
+            <span className="citationKind">{kindLabels[kind] ?? kind}</span>
+            <span className="citationName">{item.name}</span>
+          </Link>
+        ))}
+      </div>
+    </section>
   );
 }

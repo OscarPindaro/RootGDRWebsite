@@ -8,7 +8,7 @@ export function PlaceDetailPage() {
   const { worldId = "", placeId = "" } = useParams();
 
   const api: MutationApi = {
-    update: async (fields, expectedVersion) => (await updatePlace(worldId, placeId, fields, expectedVersion)) as unknown as DocumentDetail,
+    update: async (fields) => (await updatePlace(worldId, placeId, fields)) as unknown as DocumentDetail,
     toggle: (field, value) => togglePlaceDocument(worldId, placeId, field, value),
     remove: () => deletePlace(worldId, placeId),
     markCurrentPlace: () => setCurrentPlace(worldId, placeId),
