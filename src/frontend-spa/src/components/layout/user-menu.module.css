@@ -15,7 +15,7 @@
   background: none;
   border: none;
   color: var(--clr-nav-text);
-  padding: var(--sp-2) var(--sp-4);
+  padding: var(--sp-2) 1.25rem;
   border-radius: var(--radius-md);
   cursor: pointer;
   text-align: left;

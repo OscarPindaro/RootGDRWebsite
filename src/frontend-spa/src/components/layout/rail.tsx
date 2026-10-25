@@ -185,10 +185,8 @@ export function Rail({
             disabled
             aria-keyshortcuts="Alt+Space Control+K Meta+K"
           >
-            <span className={styles.btnLabel}>
-              <span className="mono">Cerca</span>
-              <span className="mono muted">Alt+Spazio · Ctrl K</span>
-            </span>
+            <span className="mono">Cerca</span>
+            <span className="mono muted">Alt+Spazio · Ctrl K</span>
           </Button>
           <Button
             variant="text"
