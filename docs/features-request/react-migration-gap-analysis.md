@@ -64,6 +64,11 @@ No backend work.
 5. **Page detail by slug.** `GET /api/.../pages` supports id lookup only; the
    URL scheme is slug-based. Add a by-slug GET or resolve client-side — one
    small decision.
+6. **Login options — added 2026-10-25.** `GET /auth/options` now returns the
+   public login-page flags (app name, Google SSO, dev login and the bootstrat
+   admin email) that the HTML login view computes; the SPA login reads it
+   instead of guessing. Implemented with an integration test mirroring the
+   login view's flag logic.
 
 ## Page inventory → migration areas
 

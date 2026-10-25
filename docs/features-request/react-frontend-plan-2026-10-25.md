@@ -72,13 +72,19 @@ React has three patterns for components ("how people create React components"):
   write the editorial look with CSS Modules on the existing tokens. Closest to
   current habits; the wheel-invention stops at behavior, not at markup.
 
-Settled: **shadcn with Tailwind** — Radix behavior and Tailwind styling copied
-into the repository by the shadcn generator, then owned and edited there. The
-existing design tokens move into the Tailwind variable layer (colors, radii,
-fonts from `design-tokens/`), so parity work happens on files the project owns.
-Tailwind follows from the shadcn choice: its copied sources are written in
-Tailwind, which closes the Tailwind-vs-CSS-Modules question. Acceptance for
-scaffold and primitives remains visual parity with `prototypes/devin-prototype/`.
+Settled: **shadcn-style ownership, two styling vehicles.** Components that need
+real behavior (Dialog, Menu, Combobox, DatePicker, Tooltip) come from the
+shadcn recipe — Radix behavior copied into the repository — restyled to the
+atlas skin. Ported presentational primitives (Button, Field, Alert, Divider,
+MediaFrame) keep their CSS as **CSS Modules** copied 1:1: transcribing the
+tuned M3/atlas CSS (notch fields, busy rules, reduced-motion states) into
+Tailwind utilities would risk the parity this migration protects. Tailwind is
+the page/composition layer. The design tokens live in
+`src/frontend-spa/src/styles/tokens.css` — verbatim copies of both `:root`
+layers of `main.css` — so parity work happens on files the project owns.
+Acceptance for scaffold and primitives remains visual parity with
+`prototypes/devin-prototype/` (and, where no prototype page exists, with the
+current JinjaX page).
 
 ## Owner's operating mode
 
@@ -128,11 +134,19 @@ guessing a library's theme knobs.
    per module; page inventory from the 34 page components; Astra clarified.
    Done 2026-10-25: results in `react-migration-gap-analysis.md` (102 JSON
    endpoints, 78 HTML views, five small API gaps, six phase areas).
-2. **Scaffold.** Produce `DESIGN.md` from the prototypes and tokens (the
-   impeccable scan-mode pass), Vite app (worktree), tokens ported into the
-   Tailwind theme layer, fonts, login page, layout shell (Rail/Topbar/UserMenu),
-   Vite proxy to the dev stack on 8001, production build + serving in the e2e
-   docker mode.
+2. **Scaffold — slices a–b done 2026-10-25.** `src/frontend-spa/`: Vite app
+   with React 19, Router 8, Query 5, Tailwind 4; both `:root` token layers
+   ported verbatim into `src/styles/tokens.css`; fonts served from the shared
+   `/static` mount; dev proxy to the work stack on 8001; production build
+   verified. Login page live and verified: desktop and phone screenshots
+   compared against the current app's login, real dev-login flow driven in
+   the browser with the session asserted through `GET /api/worlds` (200); a
+   public `GET /auth/options` endpoint added for it. The first primitives were
+   ported as CSS Modules (Button, Field, Alert, Divider, MediaFrame) with the
+   editorial type atoms in `styles/editorial.css`. Remaining in this ticket:
+   shell + route protection, then the FastAPI catch-all serving `dist/`, and
+   the `DESIGN.md` extraction (impeccable scan-mode pass) which is still
+   pending.
 3. **Common primitives on the chosen base** (Button, Field, Dialog with Radix,
    Menu, Combobox, DatePicker, Tooltip…), each checked against the prototype.
 4. **Editorial layer** (Masthead, Crumbs, Cover, EntityCard, StoryCard,
