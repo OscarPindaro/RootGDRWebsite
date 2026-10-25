@@ -1,0 +1,11 @@
+.card {
+  display: flex;
+  flex-direction: column;
+  background: var(--clr-surface);
+  border-radius: var(--radius-lg);
+  padding: var(--sp-8);
+}
+
+.elevated { box-shadow: var(--shadow-md); }
+.outlined { border: 1px solid var(--clr-border); }
+.filled { background: var(--clr-bg); }

@@ -17,6 +17,7 @@ export type FieldProps = {
   minLength?: number;
   /** Uncontrolled initial value (mirrors the Jinja `value` attribute). */
   value?: string;
+  maxLength?: number;
   options?: Option[];
   variant?: FieldVariant;
   error?: string;
@@ -39,6 +40,7 @@ export function Field({
   required,
   autoComplete,
   minLength,
+  maxLength,
   value,
   options,
   variant = "outlined",
@@ -115,6 +117,7 @@ export function Field({
             disabled={disabled}
             autoComplete={autoComplete}
             minLength={minLength}
+            maxLength={maxLength}
             defaultValue={value}
             onChange={onChange}
             {...aria}

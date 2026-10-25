@@ -116,3 +116,25 @@ html[data-accent="gradiente"] .rule-accent { background: var(--accent-grad); }
 }
 
 .container--wide { max-width: 1440px; }
+
+/* ---------- Collection language (editorial/Collection.css) ---------- */
+/* The rules every collection representation shares: the openable hover lift
+   and the mono muted metadata line. Density stays with each component. */
+.collection-surface {
+  transition: transform 140ms ease, box-shadow 140ms ease;
+}
+.collection-surface:hover {
+  transform: translate(var(--lift-shift), var(--lift-shift));
+  box-shadow: var(--lift-shadow);
+}
+.collection-surface:active {
+  transform: translate(0, 0);
+  box-shadow: none;
+}
+.collection-meta {
+  font-family: var(--font-mono);
+  color: var(--muted);
+}
+@media (prefers-reduced-motion: reduce) {
+  .collection-surface { transition-duration: 0s; }
+}

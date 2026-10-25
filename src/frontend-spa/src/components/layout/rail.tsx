@@ -1,4 +1,4 @@
-import { useLocation } from "react-router";
+import { Link, useLocation } from "react-router";
 import type { CurrentUser } from "../../lib/session";
 import type { NavItem, PageLink, WorldContextValue, SymbolStyle } from "../../lib/navigation";
 import { Button } from "../ui/button";
@@ -21,9 +21,9 @@ function RailItem({
   onNavigate?: () => void;
 }) {
   return (
-    <a
+    <Link
       className={styles.navitem}
-      href={item.href}
+      to={item.href}
       aria-current={active ? "page" : undefined}
       onClick={onNavigate}
     >
@@ -36,7 +36,7 @@ function RailItem({
       {item.count !== undefined && item.count !== null ? (
         <span className={styles.navitemCount}>{item.count}</span>
       ) : null}
-    </a>
+    </Link>
   );
 }
 
@@ -58,16 +58,16 @@ function GlobalRailBody({
   return (
     <>
       <div className={styles.top}>
-        <a className={styles.back} href="/">
+        <Link className={styles.back} to="/">
           Root GDR
-        </a>
+        </Link>
       </div>
       <div className={styles.identity}>
         <span className={styles.swatch} aria-hidden="true" />
         <div>
-          <a className={styles.world} href="/">
+          <Link className={styles.world} to="/">
             Archivio
-          </a>
+          </Link>
           <div className={styles.role}>Root GDR</div>
         </div>
       </div>
@@ -105,16 +105,16 @@ export function WorldRailBody({
   return (
     <>
       <div className={styles.top}>
-        <a className={styles.back} href="/worlds">
+        <Link className={styles.back} to="/worlds">
           ← Tutti i mondi
-        </a>
+        </Link>
       </div>
       <div className={styles.identity}>
         <span className={styles.swatch} aria-hidden="true" />
         <div>
-          <a className={styles.world} href={`/worlds/${world.id}`}>
+          <Link className={styles.world} to={`/worlds/${world.id}`}>
             {world.name}
-          </a>
+          </Link>
           <div className={styles.role}>{world.role}</div>
         </div>
       </div>
@@ -134,14 +134,14 @@ export function WorldRailBody({
           <div className={styles.sectionLabel}>Pagine</div>
           <nav className={styles.nav} aria-label="Pagine statiche">
             {pageLinks.map((page) => (
-              <a className={styles.navitem} href={page.href} key={page.href} onClick={onNavigate}>
+              <Link className={styles.navitem} to={page.href} key={page.href} onClick={onNavigate}>
                 <Mark
                   role="pagina"
                   style={symbolStyle}
                   className={[styles.navItemMark, styles.navItemMarkSub].join(" ")}
                 />
                 <span className={styles.navitemText}>{page.label}</span>
-              </a>
+              </Link>
             ))}
           </nav>
         </>

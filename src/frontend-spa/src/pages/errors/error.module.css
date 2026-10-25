@@ -1,0 +1,42 @@
+/* Ported 1:1 from pages/errors/ErrorPage.css. */
+
+.page {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--sp-10) var(--gutter);
+  background: var(--paper);
+}
+
+.inner {
+  width: 100%;
+  max-width: 32rem;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+}
+
+.code {
+  font-family: var(--serif);
+  color: var(--vermilion);
+}
+
+.title {
+  font-family: var(--serif);
+  font-size: var(--text-2xl);
+  font-weight: var(--weight-medium);
+  line-height: var(--leading-tight);
+}
+
+.message {
+  color: var(--clr-text-secondary);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-3);
+  margin-top: var(--sp-4);
+}

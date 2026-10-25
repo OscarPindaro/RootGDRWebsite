@@ -1,0 +1,52 @@
+/* Ported 1:1 from editorial/Masthead.css. */
+
+.masthead {
+  border-top: 3px solid var(--ink);
+  border-bottom: var(--rule-ink);
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: stretch;
+  margin-bottom: 2.25rem;
+}
+
+.body {
+  padding: 1.5rem 0 1.6rem;
+  display: grid;
+  gap: 0.7rem;
+  min-width: 0;
+}
+
+.aside {
+  border-left: var(--rule-ink);
+  padding: 1.5rem clamp(1.25rem, 3vw, 2.5rem) 1.6rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  justify-content: center;
+  align-items: center;
+  min-width: var(--masthead-aside-min);
+}
+
+.crumbs {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+  flex-wrap: wrap;
+}
+.crumbs a { text-decoration: none; }
+.crumbs a:hover { color: var(--ink); text-decoration: underline; }
+.sep { color: var(--line-ink); }
+
+@media (max-width: 900px) {
+  .masthead { grid-template-columns: 1fr; }
+  .aside {
+    border-left: 0;
+    border-top: var(--rule-ink);
+    padding: 1.25rem 0;
+  }
+}

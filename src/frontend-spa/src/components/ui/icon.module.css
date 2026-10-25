@@ -1,0 +1,14 @@
+/* Ported from common/Icon.css's size classes; the pixel contract is shared:
+   sizes map to the --icon-* tokens. */
+.icon,
+.icon svg {
+  display: block;
+}
+
+.xs { width: var(--icon-xs); height: var(--icon-xs); }
+.sm { width: var(--icon-sm); height: var(--icon-sm); }
+.md { width: var(--icon-md); height: var(--icon-md); }
+.lg { width: var(--icon-lg); height: var(--icon-lg); }
+.xl { width: var(--icon-xl); height: var(--icon-xl); }
+.xl2 { width: var(--icon-2xl); height: var(--icon-2xl); }
+.xl3 { width: var(--icon-3xl); height: var(--icon-3xl); }
