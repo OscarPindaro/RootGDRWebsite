@@ -1,0 +1,15 @@
+.faceOption {
+  height: 2.75rem;
+  display: grid;
+  place-items: center;
+  border: var(--rule);
+  border-radius: var(--radius);
+  background: var(--surface);
+  cursor: pointer;
+  font-size: 1.1rem;
+}
+.faceSwatch {
+  height: 2rem;
+  border: var(--rule);
+  cursor: pointer;
+}

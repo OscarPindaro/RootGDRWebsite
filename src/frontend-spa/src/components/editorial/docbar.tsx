@@ -1,3 +1,4 @@
+import type React from "react";
 import { EllipsisVertical, List, Lock, LockOpen, Pencil, Trash2, Undo2, Upload } from "lucide-react";
 import { IconButton } from "../ui/icon-button";
 import { Menu, MenuItem } from "../ui/menu";
@@ -19,6 +20,7 @@ export function Docbar({
   onPublishToggle,
   onCancelDraft,
   onDelete,
+  extraCommand,
 }: {
   eyebrow: string;
   isDraft: boolean;
@@ -30,6 +32,8 @@ export function Docbar({
   onPublishToggle: () => Promise<void>;
   onCancelDraft: () => Promise<void>;
   onDelete: () => Promise<void>;
+  /** The caller's document-specific command slot, after the shared commands. */
+  extraCommand?: React.ReactNode;
 }) {
   return (
     <div className="docbar">
@@ -61,7 +65,9 @@ export function Docbar({
             data-testid="document-publication"
             onClick={onPublishToggle}
           />
-          <Menu
+          {extraCommand ?? null}
+          {extraCommand ?? null}
+        <Menu
             variant="rail"
             trigger={
               <IconButton
