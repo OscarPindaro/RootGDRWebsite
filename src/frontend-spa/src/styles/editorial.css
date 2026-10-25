@@ -410,3 +410,167 @@ html[data-accent="gradiente"] .tlLink:hover {
     padding-top: 0.6rem;
   }
 }
+
+/* ---------- Face (editorial/Face.css) ---------- */
+.face {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  background: var(--c, var(--cobalt));
+  position: relative;
+  overflow: hidden;
+}
+.faceEmoji {
+  font-size: clamp(3.4rem, 9vw, 5.2rem);
+  line-height: 1;
+  filter: saturate(0.92);
+}
+.faceTag {
+  position: absolute;
+  inset: auto 0 0 0;
+  background: var(--paper);
+  border-top: var(--rule-ink);
+  padding: 0.35rem 0.6rem;
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink);
+  text-align: center;
+}
+.faceShape {
+  width: 42%;
+  max-width: 6rem;
+  aspect-ratio: 1;
+  color: var(--ink);
+}
+.faceShape .mark__svg {
+  fill: var(--surface);
+  stroke: var(--ink);
+  stroke-width: 1.4;
+}
+.facePhoto {
+  background-size: cover;
+  background-position: center;
+}
+.facePhoto .faceEmoji,
+.facePhoto .faceShape { visibility: hidden; }
+
+/* ---------- Entity card (editorial/EntityCard.css) ---------- */
+.entityCard {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  border: var(--rule-ink);
+  background: var(--surface);
+  text-decoration: none;
+  color: var(--ink);
+}
+.entityCardMedia {
+  aspect-ratio: var(--media-ratio-portrait);
+  position: relative;
+  border-bottom: var(--rule-ink);
+  overflow: hidden;
+}
+.entityCardMedia img { width: 100%; height: 100%; object-fit: cover; }
+.entityCardBody {
+  padding: 0.9rem 0.95rem 1rem;
+  display: grid;
+  gap: 0.4rem;
+  align-content: start;
+}
+.entityCardName { font-family: var(--serif); font-size: 1.24rem; line-height: 1.1; }
+.entityCardTitle { font-size: 0.86rem; color: var(--muted); }
+.entityCardOwner {
+  font-size: 0.66rem;
+  border-top: var(--rule);
+  padding-top: 0.5rem;
+  margin-top: 0.3rem;
+}
+.entityCardNpc .entityCardName::after {
+  content: "NPC";
+  font-family: var(--font-mono);
+  font-size: 0.56rem;
+  letter-spacing: 0.1em;
+  border: 1px dashed var(--ink);
+  padding: 0.05rem 0.3rem;
+  margin-left: 0.5rem;
+  vertical-align: 0.25em;
+}
+.entityCardNpc .entityCardOwner { border-top-style: dashed; }
+
+/* ---------- Collection create (editorial/CollectionCreate.css) ---------- */
+.collectionCreate {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  border: var(--rule-ink);
+  border-style: dashed;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  padding: 0;
+}
+.collectionCreate:disabled,
+.collectionCreate:disabled:hover,
+.collectionCreate:disabled:active {
+  transform: none;
+  box-shadow: none;
+  color: var(--muted);
+  cursor: not-allowed;
+}
+.collectionCreateMedia {
+  aspect-ratio: var(--media-ratio-portrait);
+  display: grid;
+  place-items: center;
+  border-bottom: var(--rule-ink);
+  border-bottom-style: dashed;
+}
+.collectionCreateBody {
+  display: grid;
+  gap: 0.4rem;
+  align-content: start;
+  padding: 0.9rem 0.95rem 1rem;
+}
+.collectionCreatePlus {
+  font-size: var(--collection-create-plus);
+  line-height: 1;
+  color: var(--muted);
+}
+.collectionCreateLabel {
+  color: var(--ink);
+  font-family: var(--serif);
+  font-size: 1.24rem;
+  line-height: 1.1;
+}
+.collectionCreateHint {
+  color: var(--muted);
+  font-size: 0.86rem;
+}
+/* The phone action row: a labelled action instead of a cell, set through the
+   isActionRow state (the Jinja colocated script moved the node; the React
+   component re-renders). */
+.isActionRow {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  width: 100%;
+  margin-bottom: var(--sp-5);
+  padding: var(--sp-3) var(--sp-4);
+  background: var(--paper-deep);
+}
+.isActionRow .collectionCreateMedia {
+  aspect-ratio: auto;
+  border-bottom: none;
+  border-right: none;
+  width: var(--collection-create-plus);
+  height: var(--collection-create-plus);
+  flex: 0 0 var(--collection-create-plus);
+}
+.isActionRow .collectionCreateBody {
+  display: flex;
+  align-items: baseline;
+  gap: var(--sp-3);
+  padding: 0;
+}

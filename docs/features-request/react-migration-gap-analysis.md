@@ -91,3 +91,16 @@ No backend work.
 - **Deferred with the editor:** DrawingList, DrawingDetail (they embed the
   canvas engine).
 - **Retires:** Showcase.
+
+
+## Discovered while implementing
+
+- **Commit-after-send:** `get_db_session` commits after the response is sent.
+  An SPA mutation followed by an immediate full-page navigation aborts the
+  connection before the commit and loses the write (observed with the
+  character create-card flow). The SPA hands off with a short settle beat;
+  the durable fix — commit before send for mutations — is a backend decision
+  for a separate ticket, to be taken before the edit-heavy screens migrate.
+- **Entity-card navigation during the mixed stage:** list cards keep plain
+  `href` navigation because the document pages (with the editor) remain on
+  the JinjaX stack; they become client Links when document pages migrate.

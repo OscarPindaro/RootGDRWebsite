@@ -4,6 +4,7 @@ import { WorldsNewPage } from "./pages/worlds/WorldsNewPage";
 import { WorldOverviewPage } from "./pages/worlds/WorldOverviewPage";
 import { WorldScope } from "./routes/world-scope";
 import { WorldsPage } from "./pages/worlds/WorldsPage";
+import { CharactersPage } from "./pages/characters/CharactersPage";
 import { ErrorPage } from "./pages/errors/ErrorPage";
 import { RequireGuest } from "./routes/guards";
 import { RequireAuth } from "./routes/guards";
@@ -43,6 +44,11 @@ export const router = createBrowserRouter([
           {
             index: true,
             element: <WorldOverviewPage />,
+          },
+          {
+            path: "characters",
+            element: <CharactersPage />,
+            handle: { title: "Personaggi" },
           },
         ],
       },
