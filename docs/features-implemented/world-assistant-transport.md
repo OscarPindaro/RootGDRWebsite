@@ -36,12 +36,15 @@ provider before conversations, tools and permissions exist.
 
 - `harness agent ask "..."` sends one question through the same client and
   prints the answer; `--system` adds an instruction and `--json` prints model
-  and content. It is the manual check that does not need a browser or login.
+  and content.
+- `harness agent chat` keeps an in-memory conversation and sends each turn with
+  the previous ones; `exit` ends it, `/reset` clears the history. It is the
+  manual check that does not need a browser or login.
 - Unit tests cover message mapping, address validation, key/config handoff and
   error mapping. Integration tests cover admin-only access, the `503` refusal,
   request validation and the reply shape.
-- A live hosted call to `https://ollama.com/v1` with `gemma4:31b` returned an
-  answer on 2026-10-25.
+- Live checks on 2026-10-25 against `https://ollama.com/v1` with `gemma4:31b`
+  returned answers; the chat retained the previous turn and `/reset` cleared it.
 
 ## Limits
 
