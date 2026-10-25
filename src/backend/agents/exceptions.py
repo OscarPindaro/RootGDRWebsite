@@ -1,5 +1,7 @@
 from fastapi import HTTPException, status
 
+from .schemas import AgentUsage, StructuredAttempt
+
 
 class AssistantNotConfiguredError(HTTPException):
     """No provider is configured, so the application must not guess one."""
@@ -32,3 +34,22 @@ class AssistantProtocolError(HTTPException):
             status_code=status.HTTP_502_BAD_GATEWAY,
             detail=detail,
         )
+
+
+class StructuredOutputError(AssistantProtocolError):
+    """The model exhausted its attempts without producing the requested object.
+
+    The attempts are kept so a measurement can report what each call cost and
+    why it failed, instead of only the final message.
+    """
+
+    def __init__(
+        self,
+        detail: str,
+        *,
+        attempts: list[StructuredAttempt],
+        usage: AgentUsage,
+    ) -> None:
+        super().__init__(detail)
+        self.attempts = attempts
+        self.usage = usage

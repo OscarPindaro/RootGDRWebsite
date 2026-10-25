@@ -7,6 +7,7 @@ future adapter does not inherit Ollama's best-effort workaround.
 
 from __future__ import annotations
 
+from datetime import datetime
 from enum import StrEnum
 from typing import Generic, Literal, TypeVar
 
@@ -78,6 +79,8 @@ class StructuredAttempt(BaseModel, Generic[T]):
     detail: str | None = None
     raw: str = ""
     usage: AgentUsage | None = None
+    started_at: datetime | None = None
+    duration_ms: int | None = Field(default=None, ge=0)
 
 
 class StructuredResult(BaseModel, Generic[T]):
@@ -88,3 +91,4 @@ class StructuredResult(BaseModel, Generic[T]):
     value: T
     attempts: int = Field(ge=1)
     usage: AgentUsage
+    attempts_detail: list[StructuredAttempt[T]] = Field(default_factory=list)

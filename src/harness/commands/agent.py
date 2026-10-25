@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import asyncio
 import sys
+from collections.abc import Callable
 from typing import Annotated
 
 import typer
@@ -18,6 +19,8 @@ from rich.console import Console
 from backend.agents.client import OllamaAssistant
 from backend.agents.schemas import AgentReply, ChatMessage
 from backend.config import OllamaConfig, get_app_config
+from harness.agent.bench import BenchReport, RequestRow, run_bench
+from harness.artifacts import ArtifactKind, create_run
 
 console = Console(stderr=True)
 agent_app = typer.Typer(no_args_is_help=True, help="Ask the configured assistant.")
@@ -84,6 +87,28 @@ async def _chat(ollama: OllamaConfig, system: str | None, as_json: bool) -> None
         await assistant.close()
 
 
+async def _bench(
+    ollama: OllamaConfig,
+    *,
+    temperature: float,
+    attempts: int,
+    runs: int,
+    on_progress: Callable[[RequestRow], None] | None,
+) -> BenchReport:
+    assistant = OllamaAssistant(ollama)
+    try:
+        return await run_bench(
+            assistant,
+            ollama.model,
+            temperature=temperature,
+            attempts=attempts,
+            runs=runs,
+            on_progress=on_progress,
+        )
+    finally:
+        await assistant.close()
+
+
 def register_commands(app: typer.Typer) -> None:
     @agent_app.command(name="ask")
     def ask(
@@ -118,5 +143,87 @@ def register_commands(app: typer.Typer) -> None:
         """Talk to the assistant. 'exit' ends it; '/reset' clears the history."""
         ollama = _configured()
         asyncio.run(_chat(ollama, system, as_json))
+
+    @agent_app.command(name="bench")
+    def bench(
+        runs: Annotated[
+            int, typer.Option(min=1, max=10, help="Repetitions of the whole suite.")
+        ] = 3,
+        attempts: Annotated[
+            int, typer.Option(min=1, max=5, help="Attempts per request.")
+        ] = 2,
+        model: Annotated[
+            str | None, typer.Option(help="Override the configured model.")
+        ] = None,
+        temperature: Annotated[float, typer.Option(min=0.0, max=2.0)] = 0.0,
+        live: Annotated[
+            bool,
+            typer.Option(
+                "--live", help="Actually call the provider and spend credits."
+            ),
+        ] = False,
+    ) -> None:
+        """Measure structured-output failures, retries and estimated cost."""
+        if not live:
+            console.print(
+                "[bold red]Refusing to call the provider without --live.[/bold red]"
+            )
+            raise typer.Exit(code=1)
+        ollama = _configured()
+        if model is not None:
+            ollama = ollama.model_copy(update={"model": model})
+
+        run = create_run("agent", command="harness agent bench")
+        try:
+            report = asyncio.run(
+                _bench(
+                    ollama,
+                    temperature=temperature,
+                    attempts=attempts,
+                    runs=runs,
+                    on_progress=lambda row: console.print(
+                        f"  {row.case}: {'ok' if row.success else 'failed'} "
+                        f"({row.attempts} attempt{'s' if row.attempts > 1 else ''}) "
+                        f"${row.cost_usd:.6f}"
+                    ),
+                )
+            )
+        except Exception:
+            run.mark_failed()
+            raise
+        report_path = run.path_for(ArtifactKind.AGENT, "report.json")
+        report_path.write_text(report.model_dump_json(indent=2) + "\n")
+        run.register(ArtifactKind.AGENT, report_path)
+        run.mark_passed()
+
+        summary = report.summary
+        print(
+            f"{report.model}: {summary.requests} requests, "
+            f"{summary.attempts} attempts, {report.runs} runs"
+        )
+        print(
+            f"first attempt valid {summary.first_attempt_valid}/{summary.requests} "
+            f"({summary.first_attempt_valid_rate:.1%})"
+        )
+        if summary.recovery_rate is not None:
+            print(
+                f"recovered after retry {summary.recovered} "
+                f"({summary.recovery_rate:.1%})"
+            )
+        print(
+            f"request success {summary.request_success}/{summary.requests} "
+            f"({summary.request_success_rate:.1%})"
+        )
+        print(
+            f"cost ${summary.total_cost_usd:.6f} total, "
+            f"${summary.avg_cost_per_request_usd:.6f}/request, "
+            f"${summary.avg_cost_per_attempt_usd:.6f}/attempt, "
+            f"${summary.avg_cost_per_success_usd or 0:.6f}/success"
+        )
+        print(
+            f"tokens in {summary.input_tokens} (cached {summary.cached_input_tokens}), "
+            f"out {summary.output_tokens}"
+        )
+        print(f"artifact: {report_path}")
 
     app.add_typer(agent_app, name="agent")

@@ -17,6 +17,8 @@ from __future__ import annotations
 
 import json
 import re
+from datetime import UTC, datetime
+from time import perf_counter
 from collections.abc import Sequence
 from typing import Any, Protocol, TypeVar
 from urllib.parse import urlparse
@@ -29,7 +31,11 @@ from pydantic import BaseModel, ValidationError
 
 from ..config import OllamaConfig
 from ..log import get_logger
-from .exceptions import AssistantProtocolError, AssistantUnavailableError
+from .exceptions import (
+    AssistantProtocolError,
+    AssistantUnavailableError,
+    StructuredOutputError,
+)
 from .schemas import (
     AgentReply,
     AgentUsage,
@@ -198,13 +204,19 @@ class OllamaAssistant:
         )
 
     async def structured_chat(
-        self, model: type[T], messages: Sequence[ChatMessage]
+        self,
+        model: type[T],
+        messages: Sequence[ChatMessage],
+        *,
+        generation_kwargs: dict[str, Any] | None = None,
     ) -> StructuredResult[T]:
         """Ask the provider to enforce a schema and refuse anything else."""
+        started_at = datetime.now(UTC)
+        started = perf_counter()
         try:
             reply = await self._generate(
                 [_to_haystack(message) for message in messages],
-                {"response_format": model},
+                {"response_format": model, **(generation_kwargs or {})},
             )
         except ValidationError as error:
             raise AssistantProtocolError(
@@ -216,32 +228,55 @@ class OllamaAssistant:
             raise AssistantProtocolError(
                 f"Ollama did not return {model.__name__}: {error.errors()[0]['msg']}"
             ) from None
+        usage = _usage_from_meta(reply.meta) or AgentUsage()
         return StructuredResult(
             value=value,
             attempts=1,
-            usage=_usage_from_meta(reply.meta) or AgentUsage(),
+            usage=usage,
+            attempts_detail=[
+                StructuredAttempt(
+                    value=value,
+                    usage=usage,
+                    started_at=started_at,
+                    duration_ms=int((perf_counter() - started) * 1000),
+                )
+            ],
         )
 
     async def structured_attempt(
-        self, model: type[T], messages: Sequence[ChatMessage]
+        self,
+        model: type[T],
+        messages: Sequence[ChatMessage],
+        *,
+        generation_kwargs: dict[str, Any] | None = None,
     ) -> StructuredAttempt[T]:
         """One best-effort attempt, for the retry loop and the benchmark."""
-        reply = await self._generate([_to_haystack(message) for message in messages])
+        started_at = datetime.now(UTC)
+        started = perf_counter()
+        reply = await self._generate(
+            [_to_haystack(message) for message in messages], generation_kwargs
+        )
         usage = _usage_from_meta(reply.meta)
         raw = reply.text
-        if reply.meta.get("finish_reason") == "length":
+
+        def finish(**kwargs: Any) -> StructuredAttempt[T]:
             return StructuredAttempt(
+                raw=raw,
+                usage=usage,
+                started_at=started_at,
+                duration_ms=int((perf_counter() - started) * 1000),
+                **kwargs,
+            )
+
+        if reply.meta.get("finish_reason") == "length":
+            return finish(
                 failure=StructuredFailure.TRUNCATED,
                 detail="the provider stopped at the token limit",
-                raw=raw,
-                usage=usage,
             )
         if not raw.strip():
-            return StructuredAttempt(
+            return finish(
                 failure=StructuredFailure.EMPTY,
                 detail="the provider returned no text",
-                raw=raw,
-                usage=usage,
             )
         body = _strip_fence(raw)
         try:
@@ -253,13 +288,8 @@ class OllamaAssistant:
                 if first["type"] == "json_invalid"
                 else StructuredFailure.SCHEMA
             )
-            return StructuredAttempt(
-                failure=failure,
-                detail=str(first["msg"]),
-                raw=raw,
-                usage=usage,
-            )
-        return StructuredAttempt(value=value, raw=raw, usage=usage)
+            return finish(failure=failure, detail=str(first["msg"]))
+        return finish(value=value)
 
     async def structured_chat_best_effort(
         self,
@@ -267,17 +297,25 @@ class OllamaAssistant:
         messages: Sequence[ChatMessage],
         *,
         attempts: int = 2,
+        generation_kwargs: dict[str, Any] | None = None,
     ) -> StructuredResult[T]:
         """Ask for a schema-shaped answer, validate it and retry with feedback."""
         conversation = _schema_messages(model, messages)
         usage = AgentUsage()
+        details: list[StructuredAttempt[T]] = []
         detail = "no attempt was made"
         for attempt in range(1, max(1, attempts) + 1):
-            outcome = await self.structured_attempt(model, conversation)
+            outcome = await self.structured_attempt(
+                model, conversation, generation_kwargs=generation_kwargs
+            )
+            details.append(outcome)
             usage = usage.plus(outcome.usage or AgentUsage())
             if outcome.value is not None:
                 return StructuredResult(
-                    value=outcome.value, attempts=attempt, usage=usage
+                    value=outcome.value,
+                    attempts=attempt,
+                    usage=usage,
+                    attempts_detail=details,
                 )
             detail = outcome.detail or str(outcome.failure)
             conversation = [
@@ -292,7 +330,9 @@ class OllamaAssistant:
                     ),
                 ),
             ]
-        raise AssistantProtocolError(
+        raise StructuredOutputError(
             f"Ollama did not return a valid {model.__name__} after "
-            f"{max(1, attempts)} attempt(s): {detail}"
+            f"{max(1, attempts)} attempt(s): {detail}",
+            attempts=details,
+            usage=usage,
         )

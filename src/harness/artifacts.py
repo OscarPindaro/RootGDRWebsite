@@ -31,6 +31,7 @@ class ArtifactError(RuntimeError):
 
 
 class ArtifactKind(str, Enum):
+    AGENT = "agent"
     SCREENSHOTS = "screenshots"
     COMPARE = "compare"
     REPLAY = "replay"
