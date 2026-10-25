@@ -203,6 +203,25 @@ def test_restore_repairs_only_a_legacy_worktree_copy(tmp_path) -> None:
     assert config_file.read_text() == "edited"
 
 
+def test_clear_keeps_the_dev_stack_state(
+    monkeypatch: pytest.MonkeyPatch, tmp_path
+) -> None:
+    directory = tmp_path / "state"
+    directory.mkdir()
+    (directory / "state.yaml").write_text("test")
+    (directory / "dev.yaml").write_text("dev")
+    monkeypatch.setattr(state, "state_dir", lambda root=None: directory)
+
+    state.clear()
+
+    assert not (directory / "state.yaml").exists()
+    assert (directory / "dev.yaml").exists()
+
+    (directory / "dev.yaml").unlink()
+    state.clear()
+    assert not directory.exists()
+
+
 def test_environment_sets_the_reload_flag(tmp_path) -> None:
     env_file = tmp_path / ".env.test"
     env_file.write_text("")

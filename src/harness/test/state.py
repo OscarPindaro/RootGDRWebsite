@@ -1,5 +1,4 @@
 import hashlib
-import shutil
 import subprocess
 import tempfile
 from datetime import datetime
@@ -86,6 +85,26 @@ def write(environment_state: EnvironmentState, root: Path | None = None) -> None
 
 
 def clear(root: Path | None = None) -> None:
+    """Remove this worktree's test environment state.
+
+    The state directory also holds ``dev.yaml`` for the development stack, so
+    only the files owned by the test environment are removed; the directory
+    itself goes away only when nothing else is left in it.
+    """
     directory = state_dir(root)
-    if directory.exists():
-        shutil.rmtree(directory)
+    for name in (
+        "state.yaml",
+        "config.test.yaml.backup",
+        "config.test.integration.local.yaml",
+        "config.test.e2e.docker.yaml",
+        "config.test.e2e.local.yaml",
+        "test.integration.env",
+        "test.e2e.env",
+    ):
+        path = directory / name
+        if path.exists():
+            path.unlink()
+    try:
+        directory.rmdir()
+    except OSError:
+        pass
