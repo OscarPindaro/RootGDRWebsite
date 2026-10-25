@@ -9,11 +9,12 @@ from __future__ import annotations
 
 from fastapi import APIRouter, Depends
 
+from agents.client import Assistant
+from agents.schemas import AgentReply, ChatRequest
+
 from ..auth.dependencies import get_current_admin_user
 from ..users.schemas import User
-from .client import Assistant
 from .dependencies import get_assistant
-from .schemas import AgentReply, ChatRequest
 
 router = APIRouter(prefix="/api/agents", tags=["agents"])
 

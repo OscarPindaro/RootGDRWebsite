@@ -16,9 +16,10 @@ import typer
 from fastapi import HTTPException
 from rich.console import Console
 
-from backend.agents.client import OllamaAssistant
-from backend.agents.schemas import AgentReply, ChatMessage
-from backend.config import OllamaConfig, get_app_config
+from agents.client import OllamaAssistant
+from agents.schemas import AgentReply, ChatMessage
+from agents.config import OllamaConfig
+from backend.config import get_app_config
 from harness.agent.bench import BenchReport, RequestRow, run_bench
 from harness.artifacts import ArtifactKind, create_run
 

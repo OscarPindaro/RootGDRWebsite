@@ -20,6 +20,8 @@ from pydantic_settings import (
     YamlConfigSettingsSource,
 )
 
+from agents.config import AgentsConfig
+
 
 class ConfigError(RuntimeError):
     """Raised when application configuration cannot be parsed or validated."""
@@ -250,40 +252,6 @@ class BoardConfig(BaseModel):
     token: SecretStr | None = Field(
         default=None, description="Scoped board token, from BOARD__TOKEN."
     )
-
-
-class OllamaConfig(BaseModel):
-    """One Ollama endpoint the assistant may use.
-
-    ``api_key`` is only needed for the hosted service; a local daemon ignores
-    it. ``model`` is the API name, which for cloud models differs from the
-    ``:cloud`` spelling used by the command line.
-    """
-
-    base_url: str = Field(
-        default="http://127.0.0.1:11434",
-        description="Ollama API base URL, reached from the application host.",
-    )
-    model: str = Field(min_length=1, description="Model ID sent to the provider.")
-    timeout_seconds: float = Field(
-        default=120.0,
-        gt=0,
-        le=600,
-        description="Whole-answer timeout; loading a model can take a minute.",
-    )
-    api_key: SecretValue | None = Field(
-        default=None, description="Hosted Ollama key, from AGENTS__OLLAMA__API_KEY."
-    )
-
-
-class AgentsConfig(BaseModel):
-    """Model providers available to the in-app assistant.
-
-    Absent provider configuration means the assistant is disabled: the API
-    refuses the call instead of guessing an endpoint.
-    """
-
-    ollama: Optional[OllamaConfig] = None
 
 
 class AppConfig(BaseConfig):

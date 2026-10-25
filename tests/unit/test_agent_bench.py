@@ -8,8 +8,8 @@ from typing import Any
 
 import pytest
 
-from backend.agents.exceptions import StructuredOutputError
-from backend.agents.schemas import (
+from agents.exceptions import StructuredOutputError
+from agents.schemas import (
     AgentUsage,
     ChatMessage,
     StructuredAttempt,

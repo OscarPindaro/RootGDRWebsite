@@ -7,7 +7,7 @@ from decimal import Decimal
 
 import pytest
 
-from backend.agents.schemas import AgentUsage
+from agents.schemas import AgentUsage
 from harness.agent.pricing import estimate_cost, is_off_peak, price_at
 
 pytestmark = pytest.mark.unit

@@ -15,6 +15,7 @@ from .content.actions import router as content_actions_router
 from .drawings.routes import router as drawings_router
 from .libraries.routes import router as libraries_router
 from .images.routes import router as images_router
+from .agents.handlers import register_agent_error_handlers
 from .agents.routes import router as agents_router
 from .npcs.routes import router as npcs_router
 from .palette import router as palette_router
@@ -94,6 +95,7 @@ def create_app(config: AppConfig | None = None) -> FastAPI:
 
     # Designed HTML error pages for browser navigation; JSON for API clients.
     register_error_handlers(app)
+    register_agent_error_handlers(app)
 
     app.add_middleware(
         CORSMiddleware,

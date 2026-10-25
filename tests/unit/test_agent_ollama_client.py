@@ -10,13 +10,13 @@ from haystack.dataclasses import ChatMessage as HaystackMessage
 from ollama import ResponseError
 from pydantic import BaseModel, SecretStr
 
-from src.backend.agents.client import CachedChatResponse, OllamaAssistant
-from src.backend.agents.exceptions import (
+from agents.client import CachedChatResponse, OllamaAssistant
+from agents.exceptions import (
     AssistantProtocolError,
     AssistantUnavailableError,
 )
-from src.backend.agents.schemas import ChatMessage, StructuredFailure
-from src.backend.config import OllamaConfig
+from agents.schemas import ChatMessage, StructuredFailure
+from agents.config import OllamaConfig
 
 pytestmark = pytest.mark.unit
 

@@ -1,39 +1,46 @@
-from fastapi import HTTPException, status
+"""Domain errors raised by the agents package.
+
+These carry no HTTP dependency. The backend maps ``status_code`` onto its JSON
+error response, so an agent failure looks the same as any other API failure.
+"""
+
+from __future__ import annotations
 
 from .schemas import AgentUsage, StructuredAttempt
 
 
-class AssistantNotConfiguredError(HTTPException):
+class AssistantError(Exception):
+    """Base for failures the caller can show to a reader."""
+
+    status_code = 500
+
+    def __init__(self, detail: str) -> None:
+        super().__init__(detail)
+        self.detail = detail
+
+
+class AssistantNotConfiguredError(AssistantError):
     """No provider is configured, so the application must not guess one."""
 
+    status_code = 503
+
     def __init__(self) -> None:
-        super().__init__(
-            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-            detail="This instance has no assistant configured",
-        )
+        super().__init__("This instance has no assistant configured")
 
 
-class AssistantUnavailableError(HTTPException):
+class AssistantUnavailableError(AssistantError):
     """The provider could not be reached in time.
 
     A 503, not a 500: nothing in this application is broken.
     """
 
-    def __init__(self, detail: str) -> None:
-        super().__init__(
-            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-            detail=detail,
-        )
+    status_code = 503
 
 
-class AssistantProtocolError(HTTPException):
+class AssistantProtocolError(AssistantError):
     """The provider answered something this application cannot use."""
 
-    def __init__(self, detail: str) -> None:
-        super().__init__(
-            status_code=status.HTTP_502_BAD_GATEWAY,
-            detail=detail,
-        )
+    status_code = 502
 
 
 class StructuredOutputError(AssistantProtocolError):

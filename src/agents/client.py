@@ -28,8 +28,7 @@ from haystack_integrations.components.generators.ollama import OllamaChatGenerat
 from ollama import AsyncClient, ChatResponse, Client, ResponseError
 from pydantic import BaseModel, SecretStr, ValidationError
 
-from ..config import OllamaConfig
-from ..log import get_logger
+from .config import OllamaConfig
 from .exceptions import (
     AssistantProtocolError,
     AssistantUnavailableError,
@@ -43,8 +42,6 @@ from .schemas import (
     StructuredFailure,
     StructuredResult,
 )
-
-logger = get_logger(__name__)
 
 FENCE = re.compile(r"^\s*```(?:json)?\s*(.*?)\s*```\s*$", re.DOTALL)
 

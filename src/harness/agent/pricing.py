@@ -15,7 +15,7 @@ from decimal import Decimal
 
 from pydantic import BaseModel, Field
 
-from backend.agents.schemas import AgentUsage
+from agents.schemas import AgentUsage
 
 PER_MILLION = Decimal(1_000_000)
 

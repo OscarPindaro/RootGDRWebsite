@@ -11,9 +11,10 @@ from collections.abc import AsyncGenerator
 
 from fastapi import Depends
 
+from agents.client import Assistant, OllamaAssistant
+from agents.exceptions import AssistantNotConfiguredError
+
 from ..config import AppConfig, get_app_config
-from .client import Assistant, OllamaAssistant
-from .exceptions import AssistantNotConfiguredError
 
 
 async def get_assistant(

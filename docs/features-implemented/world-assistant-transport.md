@@ -17,7 +17,9 @@ provider before conversations, tools and permissions exist.
 
 ## How it is built
 
-- `src/backend/agents/client.py` wraps Haystack's `OllamaChatGenerator` from
+- `src/agents/` is the standalone agents package: provider client, schemas,
+  configuration and domain errors. It does not import the backend.
+- `src/agents/client.py` wraps Haystack's `OllamaChatGenerator` from
   `ollama-haystack` on the native Ollama API.
 - The integration takes no credential and its SDK reads `OLLAMA_API_KEY` from
   the process environment. A small subclass overrides the warm-up methods to
@@ -33,8 +35,12 @@ provider before conversations, tools and permissions exist.
   afterwards. Message roles are mapped to Haystack `ChatMessage` objects;
   OpenAI connection errors and status errors map to the HTTP errors above.
 - Configuration is `agents.ollama` with `base_url`, `model`,
-  `timeout_seconds` and `api_key`. The key comes from
-  `AGENTS__OLLAMA__API_KEY`; it is not written to YAML, logs or responses.
+  `timeout_seconds` and `api_key`, owned by `src/agents/config.py` and embedded
+  in the backend's `AppConfig`. The key comes from `AGENTS__OLLAMA__API_KEY`;
+  it is not written to YAML, logs or responses.
+- `src/backend/agents/` keeps only the HTTP adapter: the admin route, the
+  configured-assistant dependency and the handler that maps agent errors onto
+  the API's JSON error shape.
 - `structured_chat` sends the schema as the native `format`, which the
   integration accepts only at construction, so a strict call builds a one-off
   generator. The cloud ignores it, so an answer that does not validate is a

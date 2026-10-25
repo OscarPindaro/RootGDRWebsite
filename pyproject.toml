@@ -39,6 +39,7 @@ build-backend = "uv_build"
 
 [tool.uv_build]
 packages = [
+  { include = "agents", from = "src" },
   { include = "backend", from = "src" },
   { include = "harness", from = "src" },
 ]

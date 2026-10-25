@@ -11,9 +11,9 @@ import pytest_asyncio
 from fastapi import FastAPI
 from httpx import ASGITransport, AsyncClient
 
-from src.backend.agents.client import Assistant
+from agents.client import Assistant
 from src.backend.agents.dependencies import get_assistant
-from src.backend.agents.schemas import AgentReply, AgentUsage, ChatMessage
+from agents.schemas import AgentReply, AgentUsage, ChatMessage
 from src.backend.auth.dependencies import get_current_user
 from src.backend.config import AppConfig
 from src.backend.db.enums import UserRole

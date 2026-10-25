@@ -18,8 +18,8 @@ from typing import Any, Protocol
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from backend.agents.exceptions import StructuredOutputError
-from backend.agents.schemas import AgentUsage, ChatMessage, StructuredResult
+from agents.exceptions import StructuredOutputError
+from agents.schemas import AgentUsage, ChatMessage, StructuredResult
 from harness.agent.pricing import PRICE_AS_OF, PRICE_SOURCE, estimate_cost
 
 
