@@ -372,3 +372,12 @@ async def preview_document(
     text = body.text or ""
     mentions = await resolve_text(db, world_id, text or "")
     return {"html": str(render_markdown(text or "", mentions))}
+
+
+class DocumentRender(BaseModel):
+    """The rendered prose of one content document, plus its backlinks. The
+    client-rendered read view needs it; every kind serves the same shape."""
+
+    short_html: str = Field(default="")
+    body_html: str = Field(default="")
+    links: dict[str, list[Backlink]] = Field(default_factory=dict)

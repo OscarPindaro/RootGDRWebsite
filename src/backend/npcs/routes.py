@@ -6,6 +6,9 @@ from fastapi import APIRouter, Depends, File, Response, UploadFile, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ..auth.dependencies import get_current_user
+from ..content.actions import DocumentRender
+from ..content.constants import ContentKind
+from ..content.view_helpers import render_document
 from ..dependencies import get_db_session
 from ..filesystem.base import FileSystem
 from ..filesystem.dependencies import get_filesystem
@@ -157,3 +160,23 @@ async def delete_npc_route(
 ) -> None:
     """Delete an NPC (master only)."""
     await delete_npc(db, world_id, npc_id, user, filesystem)
+
+
+@router.get("/{npc_id}/render", response_model=DocumentRender)
+async def render_npc(
+    world_id: uuid.UUID,
+    npc_id: uuid.UUID,
+    user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db_session, scope="function"),
+) -> DocumentRender:
+    """The rendered prose and backlinks: the read view's single-renderer
+    contract (see the character render route)."""
+    item = await get_npc(db, world_id, npc_id, user)
+    short_html, body_html, links = await render_document(
+        db, world_id, ContentKind.NPC, item
+    )
+    return DocumentRender(
+        short_html=str(short_html),
+        body_html=str(body_html),
+        links={kind.value: list(items) for kind, items in links.items()},
+    )

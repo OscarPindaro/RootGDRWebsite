@@ -6,6 +6,9 @@ from fastapi import APIRouter, Depends, File, Response, UploadFile, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ..auth.dependencies import get_current_user
+from ..content.actions import DocumentRender
+from ..content.constants import ContentKind
+from ..content.view_helpers import render_document
 from ..dependencies import get_db_session
 from ..filesystem.base import FileSystem
 from ..filesystem.dependencies import get_filesystem
@@ -125,3 +128,23 @@ async def delete_place_route(
 ) -> None:
     """Delete a place (master only)."""
     await delete_place(db, world_id, place_id, user, filesystem)
+
+
+@router.get("/{place_id}/render", response_model=DocumentRender)
+async def render_place(
+    world_id: uuid.UUID,
+    place_id: uuid.UUID,
+    user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db_session, scope="function"),
+) -> DocumentRender:
+    """The rendered prose and backlinks: the read view's single-renderer
+    contract (see the character render route)."""
+    item = await get_place(db, world_id, place_id, user)
+    short_html, body_html, links = await render_document(
+        db, world_id, ContentKind.PLACE, item
+    )
+    return DocumentRender(
+        short_html=str(short_html),
+        body_html=str(body_html),
+        links={kind.value: list(items) for kind, items in links.items()},
+    )
