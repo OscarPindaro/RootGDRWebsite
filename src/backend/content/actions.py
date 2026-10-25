@@ -12,12 +12,13 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Response
 from fastapi.responses import HTMLResponse
 from jinjax.catalog import Catalog
 from pydantic import BaseModel, Field
+from ..schemas import AppBaseModel
 from sqlalchemy import or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ..access import readable_world
 from .markdown import render_markdown
-from .references import resolve_text
+from .references import Backlink, resolve_text
 from ..auth.dependencies import get_current_user
 from ..characters.models import CharacterModel
 from ..characters.schemas import CharacterUpdate
@@ -43,7 +44,7 @@ from ..users.schemas import User
 from ..worlds.views import _htmx_redirect
 from .markdown import render_markdown
 from .constants import ContentKind
-from .references import resolve_text
+from .references import Backlink, resolve_text
 
 router = APIRouter(tags=["content-actions"])
 
@@ -374,7 +375,7 @@ async def preview_document(
     return {"html": str(render_markdown(text or "", mentions))}
 
 
-class DocumentRender(BaseModel):
+class DocumentRender(AppBaseModel):
     """The rendered prose of one content document, plus its backlinks. The
     client-rendered read view needs it; every kind serves the same shape."""
 

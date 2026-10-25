@@ -116,3 +116,22 @@ async def get_page_by_slug_route(
 ) -> PageResponse:
     """One static page by its slug: the URL scheme of the pages area."""
     return _to_response(await get_page_by_slug(db, world_id, slug, user))
+
+
+@router.get("/by-slug/{slug}/render", response_model=DocumentRender)
+async def render_page_by_slug(
+    world_id: uuid.UUID,
+    slug: str,
+    user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db_session, scope="function"),
+) -> DocumentRender:
+    """The rendered prose and backlinks of one page, addressed by slug."""
+    item = await get_page_by_slug(db, world_id, slug, user)
+    short_html, body_html, links = await render_document(
+        db, world_id, ContentKind.PAGE, item
+    )
+    return DocumentRender(
+        short_html=str(short_html),
+        body_html=str(body_html),
+        links={kind.value: list(items) for kind, items in links.items()},
+    )
