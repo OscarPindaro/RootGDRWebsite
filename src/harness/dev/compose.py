@@ -77,10 +77,17 @@ def run(dev: state.DevState, *args: str, reload: bool = True) -> str:
 
 def up(dev: state.DevState, *, reload: bool = True, build: bool = True) -> None:
     # The app runs as a non-root user in the container, so the mounted
-    # recordings directory has to be writable by it.
-    recordings = _REPO_ROOT / "harness-artifacts" / "replay"
-    recordings.mkdir(parents=True, exist_ok=True)
-    recordings.chmod(0o777)
+    # recordings directory and the uploads roots have to be writable by it.
+    # Uploads live in the bind-mounted artifacts area, so `dev down` keeps
+    # them together with the databases instead of dropping container-local
+    # files.
+    for path in (
+        _REPO_ROOT / "harness-artifacts" / "replay",
+        _REPO_ROOT / "harness-artifacts" / "uploads" / "dev",
+        _REPO_ROOT / "harness-artifacts" / "uploads" / "dev-show",
+    ):
+        path.mkdir(parents=True, exist_ok=True)
+        path.chmod(0o777)
     args = ["up", "--detach"]
     if build:
         args.append("--build")

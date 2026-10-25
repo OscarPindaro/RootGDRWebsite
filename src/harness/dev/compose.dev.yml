@@ -41,6 +41,7 @@ services:
     environment:
       DATABASE__DB: ${POSTGRES_DB:?}
       MIGRATOR__DB: ${POSTGRES_DB:?}
+      STORAGE__STORAGE_ROOT: /app/harness-artifacts/uploads/dev
     ports:
       - "${HARNESS_DEV_WORK_PORT}:8000"
     volumes:
@@ -67,6 +68,7 @@ services:
     environment:
       DATABASE__DB: ${DEV_SHOW_DB:?}
       MIGRATOR__DB: ${DEV_SHOW_DB:?}
+      STORAGE__STORAGE_ROOT: /app/harness-artifacts/uploads/dev-show
     ports:
       - "${HARNESS_DEV_SHOW_PORT}:8000"
     volumes:
