@@ -34,10 +34,12 @@ so working and showing do not take turns.
 - `harness status [--json]` (in `commands/status.py`) reads the state files of
   both stacks and probes their ports with `test/ports.py`; it is the cheap read
   for tooling, not a replacement for `harness dev status` or `harness doctor`.
-  The JSON form is what `.pi/extensions/harness-status.ts` renders in Pi's
-  footer: `work`, `show` and the test `backend` port are OSC 8 links to
-  `localhost`, refreshed at session start, after an agent run settles, and on
-  `/harness-status` or `ctrl+shift+h`.
+  The JSON form is what `.pi/extensions/harness.ts` renders in Pi's footer:
+  `work`, `show` and the test `backend` port are OSC 8 links to `localhost`,
+  refreshed at session start, after an agent run settles, and on
+  `/harness-status` or `ctrl+shift+h`. The same extension exposes
+  `/spin-up [local|docker]` and `/spin-down`, which run `harness env up` and
+  `harness env teardown` for this worktree and then refresh the footer.
 
 ## Notes and limits
 

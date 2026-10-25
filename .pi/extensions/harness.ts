@@ -1,11 +1,14 @@
 /**
- * Harness status in the footer.
+ * Harness status and lifecycle in Pi.
  *
- * Shows the stacks recorded for the current worktree, from `harness status
- * --json`. Application ports are OSC 8 hyperlinks: ctrl/cmd-click opens them.
- * The command and the shortcut only refresh; the footer also refreshes when a
- * session starts and after an agent run, so an environment change made in bash
- * is reflected without polling.
+ * The footer shows the stacks recorded for the current worktree, from
+ * `harness status --json`. Application ports are OSC 8 hyperlinks:
+ * ctrl/cmd-click opens them. The command and the shortcut only refresh; the
+ * footer also refreshes when a session starts and after an agent run, so an
+ * environment change made in bash is reflected without polling.
+ *
+ * `/spin-up [local|docker]` and `/spin-down` start and stop this worktree's
+ * test environment. They are commands for the user, not tools for the model.
  */
 
 import type { ExtensionAPI, ExtensionContext } from "@earendil-works/pi-coding-agent";
@@ -111,6 +114,57 @@ async function refresh(pi: ExtensionAPI, ctx: ExtensionContext): Promise<void> {
 	);
 }
 
+const SPIN_UP_TIMEOUT = 15 * 60_000;
+const SPIN_DOWN_TIMEOUT = 2 * 60_000;
+
+let spinning = false;
+
+function lastLine(text: string): string {
+	const lines = text
+		.replace(/\x1b\[[0-9;]*m/g, "")
+		.trim()
+		.split(/\r?\n/)
+		.filter((line) => line.trim());
+	return (lines.at(-1) ?? "").slice(0, 200);
+}
+
+async function runSpin(
+	pi: ExtensionAPI,
+	ctx: ExtensionContext,
+	busy: string,
+	done: string,
+	args: string[],
+	timeout: number,
+): Promise<void> {
+	if (spinning) {
+		ctx.ui.notify("A harness spin is already running.", "warning");
+		return;
+	}
+	spinning = true;
+	ctx.ui.setStatus("harness", ctx.ui.theme.fg("dim", `${busy}\u2026`));
+	try {
+		const { stdout, stderr, code, killed } = await pi.exec("uv", args, {
+			cwd: ctx.cwd,
+			timeout,
+		});
+		if (killed) {
+			ctx.ui.notify(`${busy} timed out.`, "error");
+		} else if (code !== 0) {
+			const detail =
+				lastLine(stderr) || lastLine(stdout) || `exit code ${code}`;
+			ctx.ui.notify(`${busy} failed: ${detail}`, "error");
+		} else {
+			ctx.ui.notify(done, "info");
+		}
+	} catch (error) {
+		const detail = error instanceof Error ? error.message : String(error);
+		ctx.ui.notify(`${busy} failed: ${detail}`, "error");
+	} finally {
+		spinning = false;
+		await refresh(pi, ctx);
+	}
+}
+
 export default function harnessStatus(pi: ExtensionAPI) {
 	pi.on("session_start", async (_event, ctx) => {
 		await refresh(pi, ctx);
@@ -132,6 +186,41 @@ export default function harnessStatus(pi: ExtensionAPI) {
 		description: "Refresh the harness status in the footer",
 		handler: async (ctx) => {
 			await refresh(pi, ctx);
+		},
+	});
+	pi.registerCommand("spin-up", {
+		description: "Start this worktree's test environment",
+		getArgumentCompletions: (prefix) =>
+			["local", "docker"]
+				.filter((mode) => mode.startsWith(prefix))
+				.map((mode) => ({ value: mode, label: mode })),
+		handler: async (args, ctx) => {
+			const mode = args.trim() || "local";
+			if (mode !== "local" && mode !== "docker") {
+				ctx.ui.notify("Usage: /spin-up [local|docker]", "warning");
+				return;
+			}
+			await runSpin(
+				pi,
+				ctx,
+				`Starting the test environment (${mode})`,
+				`Test environment is up (${mode}).`,
+				["run", "--quiet", "harness", "env", "up", "--mode", mode],
+				SPIN_UP_TIMEOUT,
+			);
+		},
+	});
+	pi.registerCommand("spin-down", {
+		description: "Stop this worktree's test environment and remove its state",
+		handler: async (_args, ctx) => {
+			await runSpin(
+				pi,
+				ctx,
+				"Stopping the test environment",
+				"Test environment is down.",
+				["run", "--quiet", "harness", "env", "teardown"],
+				SPIN_DOWN_TIMEOUT,
+			);
 		},
 	});
 }

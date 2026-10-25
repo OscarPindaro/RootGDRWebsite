@@ -27,10 +27,13 @@ ports should open the page when clicked.
   (compose state) or `harness doctor` (deep health).
 - The JSON form is the contract for tooling; missing stacks are `null` rather
   than an error.
-- `.pi/extensions/harness-status.ts` renders that report in Pi's footer, with
-  the work, showcase and test backend ports as OSC 8 hyperlinks. It refreshes
-  when a session starts, after an agent run settles, and on `/harness-status`
-  or `ctrl+shift+h`. There is no timer.
+- `.pi/extensions/harness.ts` renders that report in Pi's footer, with the
+  work, showcase and test backend ports as OSC 8 hyperlinks. It refreshes when
+  a session starts, after an agent run settles, and on `/harness-status` or
+  `ctrl+shift+h`. There is no timer.
+- `/spin-up [local|docker]` and `/spin-down` run `harness env up` and
+  `harness env teardown` for this worktree from the editor, then refresh the
+  footer. They are user commands: the model keeps using the CLI through bash.
 - A failed read degrades to `harness unavailable`; the extension never blocks a
   turn and never raises into the session.
 
@@ -51,11 +54,15 @@ ports should open the page when clicked.
 - In a Pi session the footer shows the dev and test ports after startup and
   after an agent run; clicking an application port opens it in a terminal that
   supports OSC 8 links.
+- `/spin-up` starts this worktree's test environment in the requested mode and
+  `/spin-down` stops it; both report failure with the harness line that explains
+  it and never leave the footer stale.
 
 ## Tickets
 
 - `REQ-0025/T01` — the CLI report and the footer widget, including tests and
   this documentation.
+- `REQ-0025/T02` — `/spin-up` and `/spin-down` in the same extension.
 
 ## Remaining uncertainty
 
