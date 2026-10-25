@@ -5,6 +5,8 @@ import { WorldOverviewPage } from "./pages/worlds/WorldOverviewPage";
 import { WorldScope } from "./routes/world-scope";
 import { WorldsPage } from "./pages/worlds/WorldsPage";
 import { CharactersPage } from "./pages/characters/CharactersPage";
+import { NpcsPage } from "./pages/npcs/NpcsPage";
+import { PlacesPage } from "./pages/places/PlacesPage";
 import { ErrorPage } from "./pages/errors/ErrorPage";
 import { RequireGuest } from "./routes/guards";
 import { RequireAuth } from "./routes/guards";
@@ -49,6 +51,16 @@ export const router = createBrowserRouter([
             path: "characters",
             element: <CharactersPage />,
             handle: { title: "Personaggi" },
+          },
+          {
+            path: "npcs",
+            element: <NpcsPage />,
+            handle: { title: "NPC" },
+          },
+          {
+            path: "places",
+            element: <PlacesPage />,
+            handle: { title: "Atlante dei luoghi" },
           },
         ],
       },

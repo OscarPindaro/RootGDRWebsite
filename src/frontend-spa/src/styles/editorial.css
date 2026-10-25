@@ -574,3 +574,56 @@ html[data-accent="gradiente"] .tlLink:hover {
   gap: var(--sp-3);
   padding: 0;
 }
+
+/* ---------- Featured place + rows (pages/places/PlaceList.css + Row.css) ---------- */
+.feature {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  border: var(--rule-ink);
+  background: var(--surface);
+  text-decoration: none;
+  color: var(--ink);
+  transition: box-shadow 140ms ease;
+}
+.feature:hover { box-shadow: var(--lift-shadow); }
+.featureMedia {
+  border-right: var(--rule-ink);
+  min-height: 17.5rem;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  background: var(--surface);
+}
+.featureMedia img { width: 100%; height: 100%; object-fit: cover; }
+.featureBody {
+  padding: 1.6rem 1.5rem;
+  display: grid;
+  gap: 0.7rem;
+  align-content: center;
+}
+.featureTitle { font-family: var(--serif); font-size: 2rem; line-height: 1.05; }
+
+@media (max-width: 900px) {
+  .feature { grid-template-columns: 1fr; }
+  .featureMedia {
+    border-right: 0;
+    border-bottom: var(--rule-ink);
+    min-height: 12.5rem;
+  }
+}
+
+.rowList { border-top: var(--rule-ink); }
+.row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 1rem;
+  align-items: center;
+  padding: 0.85rem 0.25rem;
+  border-bottom: var(--rule);
+  text-decoration: none;
+  color: var(--ink);
+}
+.row:hover { background: var(--surface); }
+.rowName { font-family: var(--serif); font-size: 1.12rem; }
+.rowDesc { font-size: 0.86rem; color: var(--muted); }
+.rowMeta { font-size: 0.68rem; text-align: right; }

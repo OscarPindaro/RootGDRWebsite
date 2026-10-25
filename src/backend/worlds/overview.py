@@ -110,3 +110,5 @@ class WorldOverviewResponse(BaseModel):
     # The world description rendered for the overview masthead's standfirst,
     # with the same renderer the HTML views used.
     description_html: str | None = None
+    # The place the master marked as the party's current scene, if any.
+    current_place_id: uuid.UUID | None = None
