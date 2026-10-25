@@ -2,6 +2,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
 import CodeMirror from "@uiw/react-codemirror";
 import { markdown } from "@codemirror/lang-markdown";
+import { EditorView } from "@codemirror/view";
 import { TracksPanel, type TracksConfig } from "./Tracks";
 import { IconButton } from "../ui/icon-button";
 import { FacePanel } from "./image-panel";
@@ -247,17 +248,7 @@ export function DocumentPage({
               canManage={editMode && Boolean(canManage) && !detail.locked}
               typography="subtitle"
             />
-            <EditableProse
-              label="Sintesi"
-              html={render.shortHtml}
-              emptyLabel="Aggiungi una sintesi…"
-              editing={editing === "summary"}
-              onEdit={() => setEditing("summary")}
-              onClose={() => setEditing(null)}
-              onSave={(value) => save({ short_description: value })}
-              canManage={editMode && Boolean(canManage) && !detail.locked}
-            />
-            <div className="documentPage">
+              <div className="documentPage">
               <BodyEditor
                 value={detail.body}
                 html={render.bodyHtml}
@@ -405,67 +396,6 @@ export function IdentityField({
   );
 }
 
-/** A prose block that opens a plain editor in place; the empty block keeps
- * its click target with the drawn copy. */
-export function EditableProse({
-  label,
-  html,
-  emptyLabel,
-  editing,
-  onEdit,
-  onClose,
-  onSave,
-  canManage,
-}: {
-  label: string;
-  html: string;
-  emptyLabel: string;
-  editing: boolean;
-  onEdit: () => void;
-  onClose: () => void;
-  onSave: (value: string) => Promise<void>;
-  canManage: boolean;
-}) {
-  return (
-    <div>
-      <span className="eyebrow">{label}</span>
-      {editing ? (
-        <textarea
-          className="prose editableBlock editableBlockActive"
-          autoFocus
-          rows={3}
-          onBlur={async (event) => {
-            const value = event.currentTarget.value;
-            onClose();
-            await onSave(value);
-          }}
-          onKeyDown={async (event) => {
-            if (event.key === "Enter" && (event.metaKey || event.ctrlKey)) {
-              (event.target as HTMLTextAreaElement).blur();
-            }
-            if (event.key === "Escape") onClose();
-          }}
-        />
-      ) : (
-        <div
-          className="prose editableBlock"
-          data-empty-label={emptyLabel}
-          onPointerDown={
-            canManage
-              ? (event) => {
-                  event.preventDefault();
-                  onEdit();
-                }
-              : undefined
-          }
-          style={{ cursor: canManage ? "text" : "inherit" }}
-          dangerouslySetInnerHTML={html ? { __html: html } : undefined}
-        />
-      )}
-    </div>
-  );
-}
-
 /** The body block: read view and the editor with the debounced autosave and
  * the local recovery copy. */
 function BodyEditor({
@@ -510,6 +440,29 @@ function BodyEditor({
   );
 }
 
+/** The editor is the page: paper, the prose face and the prose rhythm, with no
+ * gutter, no active-line tint and no box. Only the caret and the red rule mark
+ * that it is being written. */
+const paperTheme = EditorView.theme(
+  {
+    "&": { backgroundColor: "transparent", color: "var(--ink)" },
+    ".cm-scroller": { fontFamily: "var(--serif)", lineHeight: "1.68" },
+    ".cm-content": {
+      fontFamily: "var(--serif)",
+      fontSize: "1.16rem",
+      padding: "0",
+      caretColor: "var(--ink)",
+    },
+    ".cm-line": { padding: "0" },
+    ".cm-activeLine": { backgroundColor: "transparent" },
+    ".cm-cursor": { borderLeftColor: "var(--ink)" },
+    "&.cm-focused": { outline: "none" },
+    ".cm-selectionBackground, &.cm-focused .cm-selectionBackground, ::selection":
+      { backgroundColor: "color-mix(in srgb, var(--vermilion) 18%, transparent)" },
+  },
+  { dark: false },
+);
+
 function BodyEditorPanel({
   initial,
   onSave,
@@ -541,26 +494,36 @@ function BodyEditorPanel({
 
   return (
     <div
-      style={{ position: "relative" }}
+      className="editableBlock editableBlockActive prose"
       data-busy={busy ? "true" : undefined}
+      style={{ position: "relative" }}
       onKeyDown={(wrapperEvent) => {
         if (wrapperEvent.key === "Escape") onCancel();
       }}
     >
       <CodeMirror
         value={text}
-        height="18rem"
+        minHeight="12rem"
         extensions={[markdown()]}
-        basicSetup={{ lineNumbers: false }}
-        theme="light"
+        theme={paperTheme}
+        basicSetup={{
+          lineNumbers: false,
+          foldGutter: false,
+          highlightActiveLine: false,
+          highlightActiveLineGutter: false,
+          highlightSelectionMatches: false,
+          drawSelection: false,
+          bracketMatching: false,
+          autocompletion: false,
+        }}
         onChange={(next) => {
           setText(next);
           autosave(next);
         }}
       />
-      {/* The autosa­ved write needs no buttons: the block keeps its red bar
-          while it is the one being written, and Esc leaves the writing. */}
-      <span className="eyebrow" style={{ position: "absolute", right: "0.5rem", top: "0.5rem" }}>
+      {/* The write needs no buttons: the block keeps its red rule while it is
+          the one being written, and Esc leaves the writing. */}
+      <span className="eyebrow" style={{ position: "absolute", right: "0.2rem", top: "-1.1rem" }}>
         {busy ? "salvataggio…" : ""}
       </span>
     </div>

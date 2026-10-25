@@ -29,7 +29,7 @@ export function NpcDetailPage() {
           { key: "wear", label: "Usura" },
           { key: "morale", label: "Morale" },
         ],
-        capacity: 4,
+        capacity: 6,
         load: () => getNpcTracks(worldId, npcId),
         save: (tracks) =>
           updateNpcTracks(

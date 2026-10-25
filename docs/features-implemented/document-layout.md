@@ -8,8 +8,9 @@ reflow contract and one spacing contract.
 
 - The page is two movements in one grid: the **identity column** on the left
   (the 4:5 portrait and, where the kind has them, the play tracks under it) and
-  the **text** on the right — name, title, summary and the whole body. The prose
-  takes the entire text column.
+  the **text** on the right — name, title and the whole body. The prose takes
+  the entire text column. There is no summary field: a document says what it is
+  in its body.
 - **Citations** close the page: the documents that reference this one are a row
   of cards under both columns, each carrying the kind it comes from and the
   tint of the item. No citations, no rule.

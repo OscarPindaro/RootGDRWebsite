@@ -693,8 +693,9 @@ html[data-accent="gradiente"] .tlLink:hover {
 }
 .tracksRow {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 0.3rem;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.3rem 0.5rem;
 }
 .tracksMarks { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem; min-height: 1.1rem; }
 .tracksMark {
@@ -718,7 +719,12 @@ html[data-accent="gradiente"] .tlLink:hover {
   padding: 0 0.1rem;
   cursor: pointer;
 }
-.tracksStepper { display: inline-flex; gap: 0.15rem; margin-left: 0.15rem; }
+.tracksStepper {
+  display: inline-flex;
+  justify-content: flex-end;
+  gap: 0.15rem;
+  min-width: 2.1rem;
+}
 .tracksStepper button {
   width: 1.15rem;
   height: 1.15rem;
@@ -735,6 +741,7 @@ html[data-accent="gradiente"] .tlLink:hover {
 }
 .tracksStepper button:disabled { opacity: 0.35; cursor: inherit; }
 .tracksLabel {
+  grid-column: 1 / -1;
   display: flex;
   align-items: baseline;
   justify-content: space-between;
@@ -894,25 +901,17 @@ html[data-accent="gradiente"] .tlLink:hover {
   background: var(--paper-deep);
   box-shadow: inset var(--rule-width-strong) 0 0 var(--vermilion);
 }
-/* The editors are blocks of their own, under their label, and the red bar
-   replaces the browser's focus ring. */
-input.editableBlock,
-textarea.editableBlock {
+/* The editor is the text, not a box on the text: the field keeps the role's
+   typography and the block's geometry, so nothing moves when it opens. The red
+   rule replaces the browser's focus ring. */
+input.editableBlock {
   display: block;
   width: 100%;
-  border: none;
-  background: var(--paper-deep);
+  background: transparent;
   color: inherit;
-  /* The role's typography stays: the editor inherits the family, weight and
-     rhythm but never the shorthand, which would reset the display size. */
-  font-family: inherit;
-  font-weight: inherit;
-  letter-spacing: inherit;
-  line-height: inherit;
-  resize: vertical;
+  appearance: none;
 }
-input.editableBlock:focus,
-textarea.editableBlock:focus {
+input.editableBlock:focus {
   outline: none;
 }
 

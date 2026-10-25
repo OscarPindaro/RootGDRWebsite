@@ -104,8 +104,12 @@ export function TracksPanel({
                   />
                 );
               })}
+            </div>
+            {/* The stepper keeps its place at the right edge: growing the track
+                must not move the control away from the pointer. */}
+            <div className="tracksStepper">
               {editable ? (
-                <span className="tracksStepper">
+                <>
                   <button
                     type="button"
                     aria-label={`Togli un segno a ${row.label}`}
@@ -122,7 +126,7 @@ export function TracksPanel({
                   >
                     +
                   </button>
-                </span>
+                </>
               ) : null}
             </div>
             <span className="tracksLabel">

@@ -12,12 +12,15 @@ wounds, fatigue and wear a session leaves on them.
   empty until the master gives them a capacity, because a crowd of extras does
   not all carry the same track.
 - The control is one card under the identity image: a row of square marks on
-  the left, the track's name and its `marked/total` readout on the right, as the
+  the left, the track's name and its `marked/total` readout under them, as the
   book prints them. Clicking a box marks up to that box, clicking the last
   marked box takes the mark back.
-- The capacities are edited in writing mode, with the `−` / `+` beside each
-  row; marks are play state, so whoever may write the sheet marks them without
-  entering writing mode.
+- The `−` / `+` that changes a capacity sits in a fixed column at the right edge
+  of the box row, so growing the track never moves the control away from the
+  pointer. It appears in writing mode; marks are play state, so whoever may
+  write the sheet marks them without entering writing mode.
+- A track carries at most six boxes. Four is what the manual prints and what a
+  character starts with.
 - Rights follow the document: the NPC's tracks belong to the master, a
   character's tracks to the owner of the sheet (and to the master).
 
@@ -35,7 +38,7 @@ version. The characters' rows are created with the character.
 
 ## Limits
 
-- The maximum capacity is four boxes per track, the constraint the NPC side
-  already used. A sheet that prints more needs a migration.
+- The maximum capacity is six boxes per track. A sheet that prints more needs
+  a migration.
 - Writes are last-write-wins, like the prose: the client sends no
   precondition.

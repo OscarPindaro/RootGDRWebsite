@@ -34,7 +34,7 @@ export function CharacterDetailPage() {
           { key: "fatigue", label: "Fatica" },
           { key: "wear", label: "Consumo" },
         ],
-        capacity: 4,
+        capacity: 6,
         load: () => getCharacterTracks(worldId, characterId),
         save: (tracks) =>
           updateCharacterTracks(

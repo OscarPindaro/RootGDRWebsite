@@ -5,40 +5,91 @@
   width: 100%;
   padding: 0;
   background: none;
-  border: none;
+  border: var(--rule-ink);
   cursor: pointer;
 }
 
-.panel {
-  margin-top: 0.6rem;
-  border: var(--rule-ink);
-  border-radius: var(--radius);
-  background: var(--paper-deep);
-  padding: 0.75rem;
-  display: grid;
-  gap: 0.9rem;
+.scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: rgba(23, 21, 15, 0.55);
+  animation: fade 140ms ease;
 }
 
-.panel section { display: grid; gap: 0.4rem; }
+.dialog {
+  position: fixed;
+  z-index: 61;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: min(46rem, calc(100vw - 2rem));
+  max-height: calc(100vh - 3rem);
+  overflow-y: auto;
+  background: var(--paper);
+  border: var(--rule-ink);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-lift, 0 18px 48px rgba(23, 21, 15, 0.28));
+  padding: 1.1rem 1.2rem 1.3rem;
+}
+
+.dialogHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  border-bottom: var(--rule);
+  padding-bottom: 0.6rem;
+  margin-bottom: 0.9rem;
+}
+.dialogTitle {
+  font-family: var(--serif);
+  font-size: 1.25rem;
+  margin: 0;
+}
+.close {
+  background: none;
+  border: none;
+  padding: 0.2rem;
+  cursor: pointer;
+  color: var(--ink-soft);
+  line-height: 0;
+}
+
+.dialogBody {
+  display: grid;
+  grid-template-columns: minmax(9rem, 13rem) minmax(0, 1fr);
+  gap: clamp(1rem, 3vw, 1.6rem);
+  align-items: start;
+}
+@media (max-width: 640px) {
+  .dialogBody { grid-template-columns: minmax(0, 1fr); }
+  .preview { max-width: 12rem; }
+}
+
+.imageColumn { display: grid; gap: 0.5rem; min-width: 0; }
+.preview { margin-bottom: 0.2rem; }
 
 .panelRow { display: flex; gap: 0.4rem; flex-wrap: wrap; }
 
+.choiceColumn { display: grid; gap: 0.45rem; min-width: 0; }
+
 .search {
-  height: 2rem;
+  height: 2.1rem;
   width: 100%;
   border: var(--rule);
   border-radius: var(--radius-sm);
   background: var(--surface);
   padding: 0 0.55rem;
   font: inherit;
-  font-size: 0.8rem;
+  font-size: 0.85rem;
 }
 
 .emojis {
   display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-template-columns: repeat(8, minmax(0, 1fr));
   gap: 0.25rem;
-  max-height: 11rem;
+  max-height: 12rem;
   overflow-y: auto;
   padding-right: 0.15rem;
 }
@@ -46,12 +97,12 @@
 .shapes,
 .tints {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: 0.25rem;
 }
 
 .option {
-  height: 2.1rem;
+  height: 2.15rem;
   display: grid;
   place-items: center;
   border: var(--rule);
@@ -97,4 +148,9 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+@keyframes fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
