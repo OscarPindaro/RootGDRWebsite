@@ -11,11 +11,13 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, HTTPException, Query, Response
 from fastapi.responses import HTMLResponse
 from jinjax.catalog import Catalog
-from pydantic import Field
+from pydantic import BaseModel, Field
 from sqlalchemy import or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ..access import readable_world
+from .markdown import render_markdown
+from .references import resolve_text
 from ..auth.dependencies import get_current_user
 from ..characters.models import CharacterModel
 from ..characters.schemas import CharacterUpdate
@@ -346,3 +348,27 @@ async def preview_body(
     text = data.short_description if data.short_description is not None else data.body
     mentions = await resolve_text(db, world_id, text)
     return HTMLResponse(str(render_markdown(text, mentions)))
+
+
+class PreviewRequest(BaseModel):
+    """The in-progress markdown of an editor preview."""
+
+    text: str = Field(default="")
+
+
+@router.post("/worlds/{world_id}/preview")
+async def preview_document(
+    world_id: uuid.UUID,
+    body: PreviewRequest,
+    user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db_session, scope="function"),
+) -> dict:
+    """Preview rendered Markdown for an edit-in-progress (`{text}` → html).
+
+    The JSON twin of the htmx preview post; the single renderer still does
+    the rendering, mentions resolved against this world.
+    """
+    await readable_world(db, world_id, user)
+    text = body.text or ""
+    mentions = await resolve_text(db, world_id, text or "")
+    return {"html": str(render_markdown(text or "", mentions))}
