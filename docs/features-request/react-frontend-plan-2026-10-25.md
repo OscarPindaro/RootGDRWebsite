@@ -95,6 +95,15 @@ guessing a library's theme knobs.
 
 - **Auth** unchanged: cookie session + JWT, `dev-login` in dev, 401 → login
   route. The SPA is a static page; all authenticated calls hit the same API.
+- **Markdown rendering stays server-side (settled 2026-10-25).** The backend's
+  single renderer (`content/markdown.py`, including the `@[Name]` reference
+  rule) remains the only Markdown renderer: the API returns rendered HTML
+  next to the raw Markdown, pages display the HTML for reading and edit the
+  raw text. Owner clarification: the clause in PRODUCT.md meant "content is
+  stored as Markdown and the frontend renders it", not a no-JS browsing
+  guarantee. PRODUCT.md's "readable without JavaScript" wording lapses at
+  cutover (reword in the deploy ticket); the storage-and-rendering model is
+  preserved.
 - **The JSON API becomes the only frontend contract.** Gap-analysis ticket:
   for each of the 78 view endpoints find its JSON twin or list missing ones
   (view form POSTs, htmx-only behaviors). Views retire at cutover.
@@ -148,9 +157,3 @@ migration's duration.
 2. Whether the current UI feature set is frozen during migration (recommended:
    yes — new UI work pauses until the SPA reaches the current feature set;
    backend tickets unaffected).
-3. PRODUCT.md promises Markdown rendered on the server and readable without
-   JavaScript; a client-rendered SPA removes that guarantee (without JS, the
-   browser reaches an empty shell at most). Recommended: accept the trade and
-   reword the clause in PRODUCT.md at cutover — the GM is the sole current
-   design target and reading happens online on the private server. Cost if
-   ignored: the recorded product promise is false after migration.
