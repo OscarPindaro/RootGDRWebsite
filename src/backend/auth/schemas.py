@@ -4,7 +4,7 @@ from typing import Annotated, Optional
 from pydantic import ConfigDict, Field
 
 from ..db.enums import UserRole
-from ..schemas import AppBaseModelStripped, UUIDField
+from ..schemas import AppBaseModel, AppBaseModelStripped, UUIDField
 
 
 class TokenResponse(AppBaseModelStripped):
@@ -34,6 +34,22 @@ class RefreshRequest(AppBaseModelStripped):
     """Request body for ``POST /auth/refresh``."""
 
     refresh_token: Annotated[str, Field(description="A valid refresh token")]
+
+
+class AuthOptionsResponse(AppBaseModel):
+    """Public login-page options, read by the SPA login before rendering.
+
+    Mirrors exactly what the HTML login view computes to decide whether to
+    render the Google button and the dev-login form.
+    """
+
+    app_name: Annotated[str, Field(description="Display name of the application")]
+    google: Annotated[bool, Field(description="Google SSO is configured")]
+    dev_login: Annotated[bool, Field(description="Dev login is available")]
+    dev_login_email: Annotated[
+        str | None,
+        Field(description="Bootstrap admin email suggested for dev login"),
+    ] = None
 
 
 class LoginRequest(AppBaseModelStripped):

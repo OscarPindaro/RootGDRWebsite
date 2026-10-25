@@ -14,7 +14,13 @@ from ...dependencies import get_db_session
 from ...users.models import UserModel
 from ...worlds.invites import apply_pending_invites
 from ..exceptions import AuthError, InvalidCredentials, InvalidToken
-from ..schemas import LoginRequest, RefreshRequest, RegisterRequest, TokenResponse
+from ..schemas import (
+    AuthOptionsResponse,
+    LoginRequest,
+    RefreshRequest,
+    RegisterRequest,
+    TokenResponse,
+)
 from ..service import (
     find_pending_invitation,
     login_with_password,
@@ -47,6 +53,28 @@ async def auth_google(config: AppConfig = Depends(get_app_config)):
         raise AuthError("Google SSO is not configured")
     async with sso:
         return await sso.get_login_redirect(params={"prompt": "consent"})
+
+
+@router.get(
+    "/auth/options",
+    response_model=AuthOptionsResponse,
+    responses={
+        200: {"description": "Public login-page options (SSO and dev-login flags)"},
+    },
+)
+async def auth_options(config: AppConfig = Depends(get_app_config)):
+    """Public login options for a client-rendered login page.
+
+    The HTML login view computes these flags to decide which buttons to
+    render; the SPA needs the same answer over HTTP before it can render the
+    form. No authentication, no database: configuration only.
+    """
+    return AuthOptionsResponse(
+        app_name=config.app_name,
+        google=build_google_sso(config) is not None,
+        dev_login=config.env == "dev",
+        dev_login_email=config.auth.bootstrap_admin_email if config.auth else None,
+    )
 
 
 @router.post(
