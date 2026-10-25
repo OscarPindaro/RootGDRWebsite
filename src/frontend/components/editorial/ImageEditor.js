@@ -23,19 +23,31 @@
     return response.status === 204 ? null : response.json();
   }
 
+  // Floating alerts carry failures; the status line keeps only quiet,
+  // non-error feedback ("Salvataggio…", "Salvato") so the page never moves
+  // when an error appears or is dismissed.
+  // A failure floats in the alert layer; the status line is cleared so it
+  // never keeps claiming an earlier state ("Salvataggio…" is stale the moment
+  // the request is refused). Quiet feedback keeps the line.
   function announce(root, message, error) {
-    var output = root.querySelector("[data-image-error]") || root.querySelector("[data-image-status]");
-    if (!output) return;
-    output.textContent = message;
-    output.hidden = !message;
-    output.dataset.state = error ? "error" : "";
+    var status = root.querySelector("[data-image-status]");
+    if (error) {
+      if (status) { status.textContent = ""; status.dataset.state = ""; }
+      window.rootGdrToast(message, {variant: "error"});
+      return;
+    }
+    if (!status) return;
+    status.textContent = message;
+    status.hidden = !message;
+    status.dataset.state = "";
   }
 
   function setStatus(root, message, error) {
+    if (error) { announce(root, message, true); return; }
     var status = root.querySelector("[data-image-status]");
     if (!status) return;
     status.textContent = message;
-    status.dataset.state = error ? "error" : "";
+    status.dataset.state = "";
   }
 
   // The disclosure only rearranges the existing controls: it changes no form,
@@ -244,20 +256,35 @@
     var surface = root.querySelector("[data-image-surface]");
     var form = root.querySelector("[data-image-form]");
     var confirmDialog = root.querySelector("[data-image-confirm]");
+    var appearanceTrigger = root.querySelector("[data-image-appearance-trigger]");
 
     root.querySelector("[data-image-disclosure]")?.addEventListener("click", function () {
       setAppearanceExpanded(root, root.dataset.appearanceExpanded !== "true");
     });
+
+    function openAppearance() {
+      if (!appearanceTrigger) return;
+      var menu = document.getElementById(appearanceTrigger.getAttribute("aria-controls"));
+      if (menu && !menu.matches(":popover-open")) menu.showPopover();
+    }
 
     form.addEventListener("submit", function (event) {
       event.preventDefault();
       upload(root, input.files[0]);
     });
     input.addEventListener("change", function () { upload(root, input.files[0]); });
+    root.querySelector("[data-image-upload]")?.addEventListener("click", function () {
+      input.click();
+    });
+    surface.addEventListener("click", function (event) {
+      if (!appearanceTrigger) return;
+      event.preventDefault();
+      openAppearance();
+    });
     surface.addEventListener("keydown", function (event) {
       if (event.key !== "Enter" && event.key !== " ") return;
       event.preventDefault();
-      input.click();
+      if (appearanceTrigger) openAppearance(); else input.click();
     });
     ["dragenter", "dragover"].forEach(function (name) {
       surface.addEventListener(name, function (event) {
@@ -340,6 +367,25 @@
       trigger.closest("[data-image-editor]");
     if (root) loadHistory(root);
   });
+
+  // The appearance panel is an overlay on the portrait, not a dropdown that
+  // pushes the stat card around. The generic menu positions itself first; this
+  // listener runs after it and centres the panel over the image.
+  document.addEventListener("toggle", function (event) {
+    var menu = event.target;
+    if (!menu.matches || !menu.matches("[data-image-menu]")) return;
+    if (!menu.matches(":popover-open")) return;
+    var root = menu.closest("[data-image-editor]");
+    var surface = root && root.querySelector("[data-image-surface]");
+    if (!surface) return;
+    var rect = surface.getBoundingClientRect();
+    var width = Math.min(22 * 16, window.innerWidth - 2 * 8);
+    var left = Math.max(8, Math.min(rect.left - (width - rect.width) / 2, window.innerWidth - width - 8));
+    var top = Math.max(8, Math.min(rect.top, window.innerHeight - menu.offsetHeight - 8));
+    menu.style.width = width + "px";
+    menu.style.left = left + "px";
+    menu.style.top = top + "px";
+  }, true);
 
   mountAll();
   document.body.addEventListener("htmx:afterSwap", function (event) { mountAll(event.target); });

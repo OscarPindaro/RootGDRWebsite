@@ -9,6 +9,15 @@
   align-items: stretch;
 }
 
+/* The popover appearance panel reuses the same choices block; it opens from
+   the image's own command instead of taking a permanent side column. */
+.image-editor__menu {
+  max-width: min(26rem, calc(100vw - 2rem));
+  max-height: min(70vh, 42rem);
+  overflow: auto;
+  padding: var(--sp-4);
+}
+
 .image-editor__media,
 .image-editor__form {
   position: relative;

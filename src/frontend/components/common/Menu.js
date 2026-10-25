@@ -71,11 +71,14 @@
   window.addEventListener('scroll', repositionOpenMenus, true);
 
   /* A menu closes when one of its items is activated: the item's own action
-     (an htmx request, a link, a confirmation fragment) takes over from there. */
+     (an htmx request, a link, a confirmation fragment) takes over from there.
+     A panel marked data-menu-keep-open instead stays open until the user
+     dismisses it (Escape, another popover, or clicking outside). */
   document.addEventListener('click', function (event) {
+    var menu = event.target.closest('[data-menu]');
+    if (menu && menu.hasAttribute('data-menu-keep-open')) return;
     var item = event.target.closest('[data-menu] [role="menuitem"]');
     if (!item) return;
-    var menu = item.closest('[data-menu]');
     if (menu) menu.hidePopover();
   });
 })();

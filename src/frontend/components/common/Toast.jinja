@@ -1,0 +1,7 @@
+{# The floating alert: errors and short confirmations that belong to a
+   document action but must not move the page. One fixed-layer container is
+   rendered by the pages that need it; scripts and htmx fragments answer
+   through `window.rootGdrToast`. #}
+{#css common/Toast.css, common/Icon.css #}
+{#js common/Toast.js #}
+<div id="toaster" class="toaster" role="region" aria-label="Notifiche"></div>

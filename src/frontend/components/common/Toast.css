@@ -1,0 +1,76 @@
+/* ---------- Toast ---------- */
+/* Floating alerts live above the page: nothing reflows when one appears or
+   leaves, and the reader closes it when it has been seen. */
+.toaster {
+  display: contents;
+}
+
+.toast {
+  position: fixed;
+  left: var(--gutter);
+  bottom: var(--sp-8);
+  z-index: 90;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  max-width: min(32rem, calc(100vw - 2 * var(--gutter)));
+  padding: var(--sp-3) var(--sp-4);
+  border: var(--rule-ink);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow-md);
+  font-family: var(--sans);
+  font-size: var(--text-sm);
+  opacity: 0;
+  translate: 0 var(--sp-2);
+  transition: opacity var(--dur-base) var(--ease-out),
+    translate var(--dur-base) var(--ease-out);
+}
+
+.toast[data-open="true"] {
+  opacity: 1;
+  translate: 0 0;
+}
+
+.toast-error {
+  border-color: var(--status-danger);
+  box-shadow: 5px 5px 0 var(--status-danger);
+}
+
+.toast__message { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+
+.toast__close {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: var(--sp-8);
+  height: var(--sp-8);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.toast__close:hover { background: var(--paper-deep); }
+
+/* Desktop anchors the alert over the content column, clear of the dark rail;
+   a phone makes it a full-width strip above the bottom edge. */
+@media (min-width: 901px) {
+  .toast {
+    left: calc(var(--rail-w) + var(--gutter));
+  }
+}
+
+@media (max-width: 700px) {
+  .toast {
+    left: var(--sp-3);
+    right: var(--sp-3);
+    bottom: var(--sp-4);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toast { transition: none; translate: 0 0; }
+}

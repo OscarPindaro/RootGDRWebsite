@@ -22,7 +22,7 @@
               :image_url="character.image_url" :can_manage="can_manage" :locked="character.locked"
               :version="character.version" :tint="character.tint" :symbol="character.animal"
               symbol_name="animal" symbol_kind="emoji" :symbol_options="animals" :tints="tints"
-              :label="'Immagine di ' ~ character.name" />
+              appearance_mode="inline" :label="'Immagine di ' ~ character.name" />
           </div>
           <div class="document__id">
             <editorial.DocIdentity :base="'/worlds/' ~ world.id ~ '/characters/' ~ character.id"

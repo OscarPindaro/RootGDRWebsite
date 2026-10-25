@@ -639,22 +639,42 @@ def test_opening_the_disclosure_keeps_focus_scroll_and_version(component):
     assert root.get_attribute("data-version") == version
 
 
-def test_a_failed_save_stays_visible_when_the_controls_are_collapsed(component):
+def test_a_failed_save_floats_closable_and_moves_nothing(component):
     component.allow_console_errors("500")
     component.route_json("PATCH", AUTOSAVE, status=500, body={})
+    # The standalone mount has no Toast host; the API creates the alert
+    # directly on the body, which is how the production pages render it too.
     page = _document(component, width=390)
+    page.evaluate(
+        "() => { if (!window.rootGdrToast) { const s = document.createElement('script'); s.src = '/static/components/common/Toast.js'; document.head.appendChild(s); } }"
+    )
+    page.wait_for_function("() => typeof window.rootGdrToast === 'function'")
+    # Stylesheets apply asynchronously; the fixed layer must be live before
+    # the height comparison, or the toast starts in flow like any div.
+    page.wait_for_function(
+        "() => [...document.styleSheets].some(sheet => (sheet.href || '').includes('Toast.css'))"
+    )
 
     _disclosure(page).click()
     page.locator('input[name="tint"][value="p5"]').check()
-    page.wait_for_function(
-        "() => document.querySelector('[data-image-status]')"
-        ".getAttribute('data-state') === 'error'"
-    )
-    _disclosure(page).click()
+    page.wait_for_selector(".toast[data-open='true']")
+    assert page.locator(".toast__message").inner_text().strip()
 
-    status = page.locator("[data-image-status]")
-    assert status.is_visible()
-    assert status.inner_text().strip()
+    page.locator(".toast__close").click()
+    page.wait_for_selector(".toast", state="detached")
+    # The page is settled: the radio's own focus outline may extend the scroll
+    # area once, but it is stable now. A second failure adds only the float.
+    height_before = page.evaluate("() => document.documentElement.scrollHeight")
+    page.locator('input[name="tint"][value="p7"]').check()
+    page.wait_for_selector(".toast[data-open='true']")
+    assert page.evaluate("() => document.documentElement.scrollHeight") == height_before
+
+    page.locator(".toast__close").click()
+    page.wait_for_selector(".toast", state="detached")
+    # Collapse the controls: the failure is reported without occupying a
+    # permanent slot, so nothing about the error residue remains.
+    _disclosure(page).click()
+    assert page.locator("[data-image-status]").inner_text() == ""
     assert page.locator(".image-editor__choices .choice-grid").first.is_hidden()
 
 

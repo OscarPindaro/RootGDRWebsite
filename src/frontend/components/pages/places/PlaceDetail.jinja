@@ -32,7 +32,7 @@
               :image_url="place.image_url" :can_manage="can_manage" :locked="place.locked"
               :version="place.version" :tint="place.tint" :symbol="place.shape"
               symbol_name="shape" symbol_kind="shape" :symbol_options="shapes" :tints="tints"
-              :label="'Immagine di ' ~ place.name" />
+              appearance_mode="inline" :label="'Immagine di ' ~ place.name" />
           </div>
           <div class="document__id">
             <editorial.DocIdentity :base="'/worlds/' ~ world.id ~ '/places/' ~ place.id"

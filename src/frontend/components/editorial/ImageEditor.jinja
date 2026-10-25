@@ -1,13 +1,15 @@
-{#def world_id, owner_kind, owner_id, upload_url, fallback_action, image_url=None, can_manage=False, locked=False, version=None, tint=None, symbol=None, symbol_name=None, symbol_kind=None, symbol_options=None, tints=None, label="Immagine", history_dialog_id=None, history_trigger=True #}
-{#css common/Button.css, common/ChoiceGrid.css, common/Dialog.css, common/Tooltip.css, common/HStack.css, editorial/ImageEditor.css, common/Icon.css, editorial/Face.css #}
+{#def world_id, owner_kind, owner_id, upload_url, fallback_action, image_url=None, can_manage=False, locked=False, version=None, tint=None, symbol=None, symbol_name=None, symbol_kind=None, symbol_options=None, tints=None, label="Immagine", history_dialog_id=None, history_trigger=True, appearance_mode="overlay" #}
+{#css common/Button.css, common/ChoiceGrid.css, common/Dialog.css, common/Tooltip.css, common/HStack.css, editorial/ImageEditor.css, common/Icon.css, editorial/Face.css, common/Menu.css, common/Toast.css #}
+{#js common/Toast.js #}
 {% set editable = can_manage and not locked %}
 {% set dialog_id = history_dialog_id or ("image-history-dialog-" ~ owner_kind ~ "-" ~ owner_id) %}
 {% set appearance_id = "image-appearance-" ~ owner_kind ~ "-" ~ owner_id %}
 {% set appearance_controls = (appearance_id ~ "-tools " if history_trigger else "") ~ appearance_id ~ "-choices" %}
-<div class="image-editor image-editor--{{ owner_kind }}{% if symbol_options and tints %} image-editor--with-choices{% endif %}"
+<div class="image-editor image-editor--{{ owner_kind }} image-editor--appearance-{{ appearance_mode }}{% if symbol_options and tints and appearance_mode == "inline" %} image-editor--with-choices{% endif %}"
      data-image-editor
-     {% if symbol_options and tints %}data-appearance-expanded="false"{% endif %}
+     {% if symbol_options and tints and appearance_mode == "inline" %}data-appearance-expanded="false"{% endif %}
      data-owner-kind="{{ owner_kind }}"
+     data-appearance-mode="{{ appearance_mode }}"
      data-image-label="{{ label }}"
      data-upload-url="{{ upload_url }}"
      data-history-url="/api/worlds/{{ world_id }}/images/{{ owner_kind }}/{{ owner_id }}/revisions"
@@ -17,7 +19,11 @@
     {% if editable %}
     <form class="image-editor__form" action="{{ fallback_action }}" method="post" enctype="multipart/form-data" data-image-form>
       <label class="image-editor__surface" for="image-{{ owner_kind }}-{{ owner_id }}" tabindex="0"
-             data-image-surface data-testid="image-editor-surface">
+             data-image-surface data-testid="image-editor-surface"
+             {% if symbol_options and tints and appearance_mode == "overlay" %}
+             id="{{ appearance_id }}-choices-trigger" aria-haspopup="menu" aria-expanded="false"
+             aria-controls="{{ appearance_id }}-choices" data-image-appearance-trigger
+             {% endif %}>
         {% if image_url %}
         <img class="image-editor__image" src="{{ image_url }}" alt="{{ label }}" data-image-current>
         {% endif %}
@@ -29,14 +35,14 @@
                           :shape="symbol if symbol_kind == 'shape' else None" />
           {% endif %}
         </span>
-        <span class="image-editor__overlay">{{ "Cambia immagine" if image_url else "Carica immagine" }}</span>
+        <span class="image-editor__overlay">{% if symbol_options and tints and appearance_mode == "overlay" %}Modifica{% else %}{{ "Cambia immagine" if image_url else "Carica immagine" }}{% endif %}</span>
       </label>
       <input class="image-editor__input" id="image-{{ owner_kind }}-{{ owner_id }}" type="file"
              name="image" accept="image/png,image/jpeg,image/gif,image/webp" required data-image-input tabindex="-1"
              aria-label="{{ 'Cambia' if image_url else 'Carica' }} {{ label | lower }}">
       <common.Button variant="secondary" size="sm" class="image-editor__fallback-submit" type="submit" data-image-submit>Carica immagine</common.Button>
     </form>
-    {% if symbol_options and tints %}
+    {% if symbol_options and tints and appearance_mode == "inline" %}
     <common.Button variant="secondary" size="sm" class="image-editor__disclosure"
                    data-image-disclosure aria-expanded="false" :aria-controls="appearance_controls">
       <span class="image-editor__disclosure-text">
@@ -68,6 +74,23 @@
   </div>
 
   {% if editable and symbol_options and tints %}
+  {% if appearance_mode == "overlay" %}
+  <common.Menu :id="appearance_id ~ '-choices'" :labelledby="appearance_id ~ '-choices-trigger'" placement="bottom-start"
+        class="image-editor__menu"
+        data-menu-keep-open data-image-menu
+        data-image-choices :data-autosave-url="'/api/worlds/' ~ world_id ~ '/' ~ (owner_kind ~ 's' if owner_kind != 'character' else 'characters') ~ '/' ~ owner_id">
+    <div class="image-editor__choices">
+      <common.ChoiceGrid :label="'Animale' if symbol_kind == 'emoji' else 'Forma'" :name="symbol_name"
+                         :kind="symbol_kind" :options="symbol_options" :columns="8" :value="symbol" />
+      <common.ChoiceGrid label="Tinta della scheda" name="tint" kind="tint"
+                         :options="tints" :columns="6" :value="tint" />
+      <p class="image-editor__status" data-image-status role="status" aria-live="polite"></p>
+    </div>
+    <common.Button variant="secondary" size="sm" type="button" data-image-upload>
+      {{ "Cambia immagine" if image_url else "Carica immagine" }}
+    </common.Button>
+  </common.Menu>
+  {% else %}
   <div class="image-editor__choices" id="{{ appearance_id }}-choices" data-image-choices data-autosave-url="/api/worlds/{{ world_id }}/{{ owner_kind ~ 's' if owner_kind != 'character' else 'characters' }}/{{ owner_id }}">
     <common.ChoiceGrid :label="'Animale' if symbol_kind == 'emoji' else 'Forma'" :name="symbol_name"
                        :kind="symbol_kind" :options="symbol_options" :columns="8" :value="symbol" />
@@ -75,6 +98,7 @@
                        :options="tints" :columns="6" :value="tint" />
     <p class="image-editor__status" data-image-status role="status" aria-live="polite"></p>
   </div>
+  {% endif %}
   {% elif editable %}
   <p class="image-editor__status" data-image-status role="status" aria-live="polite"></p>
   {% endif %}
