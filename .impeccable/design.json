@@ -1,0 +1,391 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-10-25T16:25:50.135354+00:00",
+  "title": "Design System: Root GDR",
+  "extensions": {
+    "colorMeta": {
+      "paper": {
+        "role": "neutral",
+        "displayName": "Warm Archive Paper",
+        "canonical": "#f3efe4",
+        "tonalRamp": [
+          "#352d18",
+          "#5d4f29",
+          "#86723b",
+          "#ae944d",
+          "#c1ad74",
+          "#d3c59d",
+          "#e5ddc5",
+          "#f7f5ed"
+        ]
+      },
+      "surface": {
+        "role": "neutral",
+        "displayName": "Off-white Surface",
+        "canonical": "#fffdf6",
+        "tonalRamp": [
+          "#4c3c00",
+          "#876900",
+          "#c19600",
+          "#fbc400",
+          "#ffd237",
+          "#ffdf71",
+          "#ffecab",
+          "#fff9e5"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Letterpress Ink",
+        "canonical": "#17150f",
+        "tonalRamp": [
+          "#2e2a1e",
+          "#524a35",
+          "#756b4c",
+          "#988b63",
+          "#b0a586",
+          "#c7bfa9",
+          "#dedacc",
+          "#f5f4f0"
+        ]
+      },
+      "muted": {
+        "role": "neutral",
+        "displayName": "Muted Ink",
+        "canonical": "#6d6858",
+        "tonalRamp": [
+          "#2a2822",
+          "#4b473c",
+          "#6b6656",
+          "#8b8570",
+          "#a6a090",
+          "#c0bcb0",
+          "#dad7d1",
+          "#f4f3f1"
+        ]
+      },
+      "vermilion": {
+        "role": "primary",
+        "displayName": "Seal Vermilion",
+        "canonical": "#d1402a",
+        "tonalRamp": [
+          "#40140d",
+          "#702217",
+          "#a13120",
+          "#d1402a",
+          "#dd6a58",
+          "#e79589",
+          "#f1c1b9",
+          "#fbecea"
+        ]
+      },
+      "cobalt": {
+        "role": "secondary",
+        "displayName": "Atlas Cobalt",
+        "canonical": "#2c46a8",
+        "tonalRamp": [
+          "#10193d",
+          "#1c2d6b",
+          "#284099",
+          "#3453c7",
+          "#6079d5",
+          "#8ea0e2",
+          "#bdc7ee",
+          "#ebeefa"
+        ]
+      },
+      "ochre": {
+        "role": "secondary",
+        "displayName": "Harvest Ochre",
+        "canonical": "#e0a327",
+        "tonalRamp": [
+          "#43300a",
+          "#765511",
+          "#a97918",
+          "#dc9e20",
+          "#e6b450",
+          "#edca83",
+          "#f4e0b6",
+          "#fcf6e9"
+        ]
+      },
+      "forest": {
+        "role": "tertiary",
+        "displayName": "Canopy Forest",
+        "canonical": "#3c7a52",
+        "tonalRamp": [
+          "#193322",
+          "#2c5a3d",
+          "#408157",
+          "#53a871",
+          "#79bd91",
+          "#a0d0b1",
+          "#c7e3d1",
+          "#eef7f1"
+        ]
+      },
+      "plum": {
+        "role": "tertiary",
+        "displayName": "Ink Plum",
+        "canonical": "#7b3f8f",
+        "tonalRamp": [
+          "#2e1735",
+          "#50295e",
+          "#733b86",
+          "#964dae",
+          "#ae74c2",
+          "#c69cd4",
+          "#ddc5e5",
+          "#f5edf7"
+        ]
+      },
+      "rail": {
+        "role": "neutral",
+        "displayName": "Rail Black",
+        "canonical": "#14130e",
+        "tonalRamp": [
+          "#2d2b1f",
+          "#4f4b38",
+          "#726c4f",
+          "#948c68",
+          "#aca789",
+          "#c4c0ab",
+          "#dcdace",
+          "#f4f4f0"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Page titles and the world name."
+      },
+      "lede": {
+        "displayName": "Lede",
+        "purpose": "The standfirst under a title."
+      },
+      "prose": {
+        "displayName": "Prose",
+        "purpose": "Campaign reading text, capped at 68ch."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Controls, navigation and supporting UI."
+      },
+      "eyebrow": {
+        "displayName": "Eyebrow",
+        "purpose": "Section labels and metadata headings."
+      },
+      "mono": {
+        "displayName": "Mono",
+        "purpose": "Dates, counts, keys and readouts."
+      }
+    },
+    "shadows": [
+      {
+        "name": "small",
+        "value": "3px 3px 0 rgba(23, 21, 15, 0.9)",
+        "purpose": "Tooltips and small raised tags."
+      },
+      {
+        "name": "card",
+        "value": "5px 5px 0 rgba(23, 21, 15, 0.9)",
+        "purpose": "Cards that sit above the page."
+      },
+      {
+        "name": "dialog",
+        "value": "6px 6px 0 rgba(23, 21, 15, 0.85)",
+        "purpose": "Dialogs, menus and the command palette."
+      },
+      {
+        "name": "focus",
+        "value": "0 0 0 3px rgba(44, 70, 168, 0.25)",
+        "purpose": "Component-level focus ring; the global focus-visible is a 3px cobalt outline."
+      }
+    ],
+    "motion": [
+      {
+        "name": "fast",
+        "value": "100ms",
+        "purpose": "Short state changes."
+      },
+      {
+        "name": "base",
+        "value": "180ms",
+        "purpose": "Default state transitions."
+      },
+      {
+        "name": "slow",
+        "value": "280ms",
+        "purpose": "Deliberate entrances."
+      },
+      {
+        "name": "ease-out",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "The single easing curve; reduced motion removes transitions."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "phone",
+        "value": "700px"
+      },
+      {
+        "name": "tablet",
+        "value": "900px"
+      },
+      {
+        "name": "compact",
+        "value": "960px"
+      },
+      {
+        "name": "split",
+        "value": "1100px"
+      },
+      {
+        "name": "document-aside",
+        "value": "53.75rem"
+      },
+      {
+        "name": "document-head",
+        "value": "34.5rem"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The vermilion command button with an ink rule and stable geometry.",
+      "html": "<button class=\"ds-btn ds-btn-primary\">Salva</button>",
+      "css": ".ds-btn {\n  display: inline-flex; align-items: center; justify-content: center;\n  min-width: 56px; height: 56px; padding: 0 24px;\n  border: 1px solid var(--line-ink); border-radius: var(--radius);\n  font-family: var(--sans); font-size: 1rem; font-weight: 500;\n  line-height: 1.25; cursor: pointer;\n  transition: background 180ms var(--ease-out), color 180ms var(--ease-out),\n    border-color 180ms var(--ease-out);\n}\n.ds-btn:focus-visible { outline: 1px solid currentColor; outline-offset: 4px; }\n.ds-btn-primary { background: var(--vermilion); border-color: var(--vermilion); color: var(--surface); }\n.ds-btn-primary:hover { background: var(--vermilion-deep); border-color: var(--vermilion-deep); }\n.ds-btn-secondary { background: transparent; color: var(--ink); border-color: var(--line); }\n.ds-btn-secondary:hover { border-color: var(--muted); }\n.ds-btn-text {\n  min-width: 0; height: auto; padding: 4px 0; border: 0;\n  border-bottom: 1px solid currentColor; border-radius: 0;\n  background: transparent; color: var(--ink);\n  font-family: var(--mono); font-size: 0.75rem; letter-spacing: 0.06em;\n  text-transform: uppercase;\n}\n.ds-btn-text:hover { color: var(--vermilion); }\n"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "A quiet action with a hairline border on paper.",
+      "html": "<button class=\"ds-btn ds-btn-secondary\">Annulla</button>",
+      "css": ".ds-btn {\n  display: inline-flex; align-items: center; justify-content: center;\n  min-width: 56px; height: 56px; padding: 0 24px;\n  border: 1px solid var(--line-ink); border-radius: var(--radius);\n  font-family: var(--sans); font-size: 1rem; font-weight: 500;\n  line-height: 1.25; cursor: pointer;\n  transition: background 180ms var(--ease-out), color 180ms var(--ease-out),\n    border-color 180ms var(--ease-out);\n}\n.ds-btn:focus-visible { outline: 1px solid currentColor; outline-offset: 4px; }\n.ds-btn-primary { background: var(--vermilion); border-color: var(--vermilion); color: var(--surface); }\n.ds-btn-primary:hover { background: var(--vermilion-deep); border-color: var(--vermilion-deep); }\n.ds-btn-secondary { background: transparent; color: var(--ink); border-color: var(--line); }\n.ds-btn-secondary:hover { border-color: var(--muted); }\n.ds-btn-text {\n  min-width: 0; height: auto; padding: 4px 0; border: 0;\n  border-bottom: 1px solid currentColor; border-radius: 0;\n  background: transparent; color: var(--ink);\n  font-family: var(--mono); font-size: 0.75rem; letter-spacing: 0.06em;\n  text-transform: uppercase;\n}\n.ds-btn-text:hover { color: var(--vermilion); }\n"
+    },
+    {
+      "name": "Text Action",
+      "kind": "button",
+      "refersTo": "button-text",
+      "description": "The monospace, uppercase in-place action.",
+      "html": "<button class=\"ds-btn ds-btn-text\">Svuota</button>",
+      "css": ".ds-btn {\n  display: inline-flex; align-items: center; justify-content: center;\n  min-width: 56px; height: 56px; padding: 0 24px;\n  border: 1px solid var(--line-ink); border-radius: var(--radius);\n  font-family: var(--sans); font-size: 1rem; font-weight: 500;\n  line-height: 1.25; cursor: pointer;\n  transition: background 180ms var(--ease-out), color 180ms var(--ease-out),\n    border-color 180ms var(--ease-out);\n}\n.ds-btn:focus-visible { outline: 1px solid currentColor; outline-offset: 4px; }\n.ds-btn-primary { background: var(--vermilion); border-color: var(--vermilion); color: var(--surface); }\n.ds-btn-primary:hover { background: var(--vermilion-deep); border-color: var(--vermilion-deep); }\n.ds-btn-secondary { background: transparent; color: var(--ink); border-color: var(--line); }\n.ds-btn-secondary:hover { border-color: var(--muted); }\n.ds-btn-text {\n  min-width: 0; height: auto; padding: 4px 0; border: 0;\n  border-bottom: 1px solid currentColor; border-radius: 0;\n  background: transparent; color: var(--ink);\n  font-family: var(--mono); font-size: 0.75rem; letter-spacing: 0.06em;\n  text-transform: uppercase;\n}\n.ds-btn-text:hover { color: var(--vermilion); }\n"
+    },
+    {
+      "name": "Outlined Field",
+      "kind": "input",
+      "refersTo": "field-outlined",
+      "description": "The 56px outlined field with a label sitting on the rule.",
+      "html": "<label class=\"ds-field\"><span class=\"ds-field__label\">Titolo</span><input class=\"ds-field__input\" value=\"Porta parole fra le fazioni\"></label>",
+      "css": ".ds-field { position: relative; display: block; }\n.ds-field__input {\n  width: 100%; height: 56px; box-sizing: border-box; padding: 0 16px;\n  border: 1px solid var(--line-ink); border-radius: var(--radius);\n  background: transparent; color: var(--ink);\n  font-family: var(--sans); font-size: 1rem;\n}\n.ds-field__input:focus { outline: none; border-color: var(--vermilion); }\n.ds-field__label {\n  position: absolute; left: 12px; top: -8px; padding: 0 4px;\n  background: var(--paper); color: var(--muted);\n  font-family: var(--sans); font-size: 0.75rem; font-weight: 500;\n}\n"
+    },
+    {
+      "name": "Neutral Pill",
+      "kind": "chip",
+      "refersTo": "pill-neutral",
+      "description": "The capsule metadata label in monospace uppercase.",
+      "html": "<span class=\"ds-pill\">Pubblicato</span>",
+      "css": ".ds-pill {\n  display: inline-flex; align-items: center; gap: 0.35rem;\n  padding: 0.15rem 0.5rem; border: 1px solid var(--line-ink);\n  border-radius: 999px; background: var(--surface);\n  color: var(--muted); font-family: var(--mono); font-size: 0.75rem;\n  letter-spacing: 0.08em; text-transform: uppercase; white-space: nowrap;\n}\n"
+    },
+    {
+      "name": "Entity Card",
+      "kind": "card",
+      "refersTo": "entity-card",
+      "description": "The portrait-first card for a character, NPC or place.",
+      "html": "<a class=\"ds-entity-card\" href=\"#\"><span class=\"ds-entity-card__media\"></span><span class=\"ds-entity-card__body\"><span class=\"ds-entity-card__name\">Il Corriere</span><span class=\"ds-entity-card__title\">Porta parole fra le fazioni</span><span class=\"ds-entity-card__owner\">NPC del Master</span></span></a>",
+      "css": ".ds-entity-card { display: grid; border: 1px solid var(--line-ink); background: var(--surface); color: var(--ink); text-decoration: none; }\n.ds-entity-card__media { aspect-ratio: 4 / 5; border-bottom: 1px solid var(--line-ink); background: var(--ochre); }\n.ds-entity-card__body { display: grid; gap: 0.4rem; padding: 0.9rem 0.95rem 1rem; }\n.ds-entity-card__name { font-family: var(--serif); font-size: 1.24rem; line-height: 1.1; }\n.ds-entity-card__title { color: var(--muted); font-family: var(--sans); font-size: 0.86rem; }\n.ds-entity-card__owner { margin-top: 0.3rem; padding-top: 0.5rem; border-top: 1px solid var(--line); color: var(--muted); font-family: var(--mono); font-size: 0.66rem; text-transform: uppercase; letter-spacing: 0.08em; }\n"
+    },
+    {
+      "name": "Dialog",
+      "kind": "custom",
+      "refersTo": "dialog",
+      "description": "The paper dialog with a hard offset shadow and a compact header.",
+      "html": "<div class=\"ds-dialog\"><div class=\"ds-dialog__header\"><span class=\"ds-dialog__title\">Configura capacità</span></div><div class=\"ds-dialog__body\">Fatica, Ferite, Usura e Morale.</div></div>",
+      "css": ".ds-dialog {\n  max-width: 480px; padding: 0; border: 0; border-radius: 4px;\n  background: var(--surface); color: var(--ink);\n  box-shadow: 6px 6px 0 rgba(23, 21, 15, 0.85);\n}\n.ds-dialog__header { display: flex; justify-content: space-between; align-items: center; padding: 16px 20px 8px; }\n.ds-dialog__title { font-family: var(--serif); font-size: 1.125rem; font-weight: 700; }\n.ds-dialog__body { padding: 8px 20px 20px; font-family: var(--sans); }\n"
+    },
+    {
+      "name": "Play Tracks",
+      "kind": "custom",
+      "refersTo": "tracks",
+      "description": "The NPC and character play-track control with ink-filled squares.",
+      "html": "<section class=\"ds-tracks\"><div class=\"ds-tracks__row\"><span class=\"ds-tracks__label\">Fatica</span><span class=\"ds-tracks__boxes\"><span class=\"ds-tracks__box\"><span class=\"ds-tracks__mark ds-tracks__mark--on\"></span></span><span class=\"ds-tracks__box\"><span class=\"ds-tracks__mark ds-tracks__mark--on\"></span></span><span class=\"ds-tracks__box\"><span class=\"ds-tracks__mark\"></span></span><span class=\"ds-tracks__box\"><span class=\"ds-tracks__mark\"></span></span></span><span class=\"ds-tracks__readout\">2 / 4</span></div></section>",
+      "css": ".ds-tracks { display: grid; gap: 12px; margin: 20px 0; }\n.ds-tracks__row { display: grid; grid-template-columns: minmax(5.5rem, auto) 1fr auto; align-items: center; gap: 12px; }\n.ds-tracks__label { font-family: var(--sans); font-size: 0.875rem; font-weight: 500; }\n.ds-tracks__boxes { display: flex; gap: 4px; }\n.ds-tracks__box { display: inline-grid; place-items: center; width: 44px; height: 44px; }\n.ds-tracks__mark { width: 24px; height: 24px; border: 1px solid var(--line-ink); background: var(--surface); }\n.ds-tracks__mark--on { background: var(--ink); }\n.ds-tracks__readout { color: var(--muted); font-family: var(--mono); font-size: 0.75rem; }\n"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Editorial Archive",
+    "overview": "The interface is a campaign archive that reads like a printed folio and works like a field document. Warm paper is the base surface; dark ink rules carry the structure. A serif carries the campaign prose, a monospace carries metadata and labels, and a compact sans carries the controls. Identity is expressed with flat tint blocks and geometric marks, not gradients or decorative chrome.\n\nThis is an Operate surface with Read ambitions: the GM must complete a task quickly, but the page should still feel like something worth keeping. Hierarchy comes from type, rules and flat fills before it comes from elevation. The system is dense, but the reading measure and the 44px touch target keep it usable.",
+    "keyCharacteristics": [
+      "Warm paper and letterpress ink as the base materials.",
+      "One-pixel ink rules and barely rounded corners.",
+      "Newsreader for reading, IBM Plex Mono for metadata, IBM Plex Sans for controls.",
+      "Twelve flat identity tints, one per clearing or entity, with no gradients.",
+      "Hard offset shadows only for surfaces that genuinely lift.",
+      "Composition that responds to the width the content actually receives."
+    ],
+    "rules": [
+      {
+        "name": "The Paper-and-Ink Rule",
+        "body": "Structure is drawn with paper fills and one-pixel ink rules. A surface earns a shadow only when it lifts above the page.",
+        "section": "colors"
+      },
+      {
+        "name": "The One Command Accent Rule",
+        "body": "Vermilion is the command colour. The other accents identify content, role or clearing; they do not compete for the primary action.",
+        "section": "colors"
+      },
+      {
+        "name": "The Three-Voice Rule",
+        "body": "Serif for reading, sans for controls, mono for metadata. Do not use the serif for buttons or the mono for long prose.",
+        "section": "typography"
+      },
+      {
+        "name": "The Reading Measure Rule",
+        "body": "Prose stops at 68ch. A wider window gives the document more margin, not a longer line.",
+        "section": "typography"
+      },
+      {
+        "name": "The Container-Width Rule",
+        "body": "A layout changes when its content loses room, not when the viewport crosses a number. Prefer container queries for document composition and viewport queries for the shell.",
+        "section": "layout"
+      },
+      {
+        "name": "The One Measure Rule",
+        "body": "One reading column at a time. Do not solve a narrow document by shrinking body type or by forcing the prose beside the backlinks.",
+        "section": "layout"
+      },
+      {
+        "name": "The Flat-by-Default Rule",
+        "body": "A surface is flat unless it can be dismissed, moved or opened. Soft ambient shadows, glassmorphism and blurred depth are not part of this system.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Barely-Rounded Rule",
+        "body": "If a surface is not a pill, its corner stays at 4px or below. Do not introduce large radii, floating cards or soft chrome.",
+        "section": "shapes"
+      }
+    ],
+    "dos": [
+      "Use 1px ink rules and paper fills to organise the page.",
+      "Keep the serif for reading, the sans for controls and the mono for metadata.",
+      "Let identity tints fill flat areas or mark a single edge.",
+      "Use hard offset shadows only for cards, dialogs, menus and tooltips.",
+      "Keep prose at 68ch and preserve the 44px phone target.",
+      "Change composition by container width when a document loses room."
+    ],
+    "donts": [
+      "Introduce soft, blurred or ambient shadows, glassmorphism or glow.",
+      "Use gradients for identity surfaces; the three-tint accent rule is the exception.",
+      "Round buttons or cards beyond 4px, except for pills.",
+      "Give more than one action the vermilion command accent.",
+      "Shrink body type or squeeze the prose to keep a desktop composition.",
+      "Add a new palette, type family or component skin outside the token layer."
+    ]
+  }
+}
