@@ -132,12 +132,11 @@ def prepare(
     _load(paths.integration_config, paths.integration_env)
     _load(paths.e2e_config, paths.e2e_env)
     _load(paths.e2e_local_config, paths.e2e_env)
+    # The derived configs stay in the state directory. The worktree's
+    # config.test.yaml is only the base template and is never rewritten; the
+    # backup keeps the committed copy for environments created by older
+    # harness versions, which did overwrite it.
     shutil.copy2(config_file, backup)
-    try:
-        shutil.copy2(paths.integration_config, config_file)
-    except Exception:
-        shutil.copy2(backup, config_file)
-        raise
     return paths
 
 
@@ -152,8 +151,18 @@ def _env_text(source: Path, database: str) -> str:
 
 
 def restore(environment_state: state.EnvironmentState) -> None:
-    if environment_state.config.backup.exists():
-        shutil.copy2(
-            environment_state.config.backup,
-            environment_state.worktree / "config.test.yaml",
-        )
+    """Undo a worktree copy left by an older harness version.
+
+    Current versions never write ``config.test.yaml``. An environment created
+    before that change may still have the derived integration config in the
+    worktree; restore the backup only while the file is byte-identical to it,
+    so a manual edit or a committed change is never overwritten.
+    """
+    config_file = environment_state.worktree / "config.test.yaml"
+    derived = environment_state.config.integration_config
+    backup = environment_state.config.backup
+    if not (config_file.is_file() and derived.is_file() and backup.is_file()):
+        return
+    if config_file.read_bytes() != derived.read_bytes():
+        return
+    shutil.copy2(backup, config_file)

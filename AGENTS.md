@@ -290,8 +290,11 @@ uv run harness env teardown
 - The committed `test.env` is preferred over `.env.test`; the harness and
   `tests/conftest.py` both read it, so a fresh checkout runs tests without
   private secrets.
-- Direct pytest/alembic runs need the active environment's config, and the env
-  file must match the target database (env vars override the YAML):
+- `harness env up` derives its configuration into
+  `~/.cache/fastapi-template/harness/<worktree>_<hash>/` and never rewrites the
+  worktree's `config.test.yaml`; `harness test` and plain `uv run pytest` both
+  resolve those derived files while the environment is active. Direct
+  `uv run alembic` still needs the derived env and YAML paths exported:
   `ENV_FILE=~/.cache/fastapi-template/harness/<worktree>_<hash>/test.integration.env YAML_CONFIG_FILE=.../config.test.integration.local.yaml`
   (use `test.e2e.env` + `config.test.e2e.local.yaml` for the E2E database).
 - Playwright's browser is installed with `uv run harness browsers` into the

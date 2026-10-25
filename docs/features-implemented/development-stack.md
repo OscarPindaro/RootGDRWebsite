@@ -4,8 +4,12 @@ Keep the database the tests write to away from the one being looked at.
 
 ## What it does
 
-- **test** — `harness env up` / `harness test`, database `backend_test`.
-  Integration and e2e tests create and delete worlds here.
+- **test** — `harness env up` / `harness test`, with two isolated databases in
+  one container: `backend_integration_test` for integration and
+  `backend_e2e_test` for E2E. Tests create and delete worlds here. The derived
+  env and YAML config live in the harness state directory, never in the
+  worktree; `harness test` and plain `uv run pytest` both use them while the
+  environment is active.
 - **scratch** — `harness dev up`, database `root_gdr_dev`, app on **8001**.
   Where the agent works.
 - **showcase** — same stack, database `root_gdr_show`, app on **8002**. What is

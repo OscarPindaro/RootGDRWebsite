@@ -48,12 +48,12 @@ async def env_up(
 
 @server.tool()
 async def env_teardown() -> str:
-    """Stop this worktree's active environment and restore config.test.yaml."""
+    """Stop this worktree's active environment and remove its state."""
     try:
         environment.teardown()
     except environment.EnvironmentError as error:
         return str(error)
-    return "Environment stopped and config restored."
+    return "Environment stopped."
 
 
 @server.tool()

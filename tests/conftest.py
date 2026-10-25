@@ -2,10 +2,28 @@
 import os
 from collections.abc import AsyncGenerator, Generator
 
+from harness.test import state as harness_state
+
+
 # Importing ``src.backend.server`` builds the app at module import time, which
-# reads AppConfig. Point it at the committed test configuration before any
-# backend import so a fresh checkout can run tests without a private .env.
-# The harness may override these; setdefault keeps its choice.
+# reads AppConfig. Prefer the active harness environment's derived files, which
+# live outside the worktree, so plain ``uv run pytest`` targets the environment
+# the harness started. Without one, use the committed test configuration.
+def _active_test_environment() -> tuple[str, str] | None:
+    try:
+        environment_state = harness_state.read()
+    except Exception:  # A missing or stale state file must not block offline tests.
+        return None
+    if environment_state is None:
+        return None
+    config = environment_state.config
+    return str(config.integration_env), str(config.integration_config)
+
+
+_active = _active_test_environment()
+if _active is not None:
+    os.environ.setdefault("ENV_FILE", _active[0])
+    os.environ.setdefault("YAML_CONFIG_FILE", _active[1])
 os.environ.setdefault("ENV_FILE", "test.env")
 os.environ.setdefault("YAML_CONFIG_FILE", "config.test.yaml")
 

@@ -29,7 +29,7 @@ def up(
         typer.Option("--recreate", help="Recreate the environment containers."),
     ] = False,
 ) -> None:
-    """Start an isolated environment using .env.test and config.test.yaml."""
+    """Start an isolated environment derived from test.env and config.test.yaml."""
     try:
         environment_state = environment.up(
             mode,
@@ -67,10 +67,10 @@ def status() -> None:
 
 @env_app.command()
 def teardown() -> None:
-    """Stop the active environment and restore config.test.yaml."""
+    """Stop the active environment and remove its state."""
     try:
         environment.teardown()
     except environment.EnvironmentError as error:
         err_console.print(f"[bold red]{error}[/bold red]")
         raise typer.Exit(1) from error
-    console.print("[green]Environment stopped and config restored.[/green]")
+    console.print("[green]Environment stopped.[/green]")

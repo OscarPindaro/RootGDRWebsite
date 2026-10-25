@@ -2,10 +2,11 @@ from datetime import UTC, datetime
 from types import SimpleNamespace
 
 import pytest
+import yaml
 
 from harness.commands import environment as environment_commands
 from harness.commands import test as test_commands
-from harness.test import environment, state
+from harness.test import config, environment, state
 
 
 def _environment_state(tmp_path, *, reload: bool) -> state.EnvironmentState:
@@ -161,6 +162,45 @@ def test_failed_startup_retains_state_and_config(
     assert len(writes) == 1
     assert writes[0].status == "starting"
     assert writes[0].config is active_config
+
+
+def test_prepare_keeps_the_worktree_config_untouched(
+    monkeypatch: pytest.MonkeyPatch, tmp_path
+) -> None:
+    (tmp_path / "test.env").write_text("")
+    config_file = tmp_path / "config.test.yaml"
+    config_file.write_text(
+        "database:\n  db: backend_test\nmigrator:\n  db: backend_test\n"
+    )
+    original = config_file.read_bytes()
+    monkeypatch.setattr(state, "read", lambda root=None: None)
+    monkeypatch.setattr(state, "state_dir", lambda root=None: tmp_path / "state")
+    monkeypatch.setattr(config, "_load", lambda path, env_file: None)
+
+    paths = config.prepare(tmp_path, 5432)
+
+    assert config_file.read_bytes() == original
+    assert paths.backup.read_bytes() == original
+    derived = yaml.safe_load(paths.integration_config.read_text())
+    assert derived["database"]["db"] == "backend_integration_test"
+    assert derived["storage"]["storage_root"] == str(
+        tmp_path / "harness-artifacts" / "uploads" / "integration"
+    )
+
+
+def test_restore_repairs_only_a_legacy_worktree_copy(tmp_path) -> None:
+    config_file = tmp_path / "config.test.yaml"
+    config_file.write_text("derived")
+    environment_state = _environment_state(tmp_path, reload=False)
+    environment_state.config.backup.write_text("base")
+    environment_state.config.integration_config.write_text("derived")
+
+    config.restore(environment_state)
+    assert config_file.read_text() == "base"
+
+    config_file.write_text("edited")
+    config.restore(environment_state)
+    assert config_file.read_text() == "edited"
 
 
 def test_environment_sets_the_reload_flag(tmp_path) -> None:
