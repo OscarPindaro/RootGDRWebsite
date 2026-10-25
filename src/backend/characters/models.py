@@ -46,7 +46,9 @@ class CharacterModel(
         return f"/api/worlds/{self.world_id}/characters/{self.id}/image"
 
 
-CHARACTER_TRACK_CAPACITY = 4
+# The manual prints four boxes; six is the most a track may carry.
+CHARACTER_TRACK_CAPACITY = 6
+CHARACTER_TRACK_DEFAULT = 4
 
 
 class CharacterTracksModel(Base, TimestampMixin, OptimisticLockMixin):
@@ -78,8 +80,8 @@ class CharacterTracksModel(Base, TimestampMixin, OptimisticLockMixin):
     wounds_capacity: Mapped[int] = mapped_column(
         Integer,
         nullable=False,
-        default=CHARACTER_TRACK_CAPACITY,
-        server_default=str(CHARACTER_TRACK_CAPACITY),
+        default=CHARACTER_TRACK_DEFAULT,
+        server_default=str(CHARACTER_TRACK_DEFAULT),
     )
     wounds_marked: Mapped[int] = mapped_column(
         Integer, nullable=False, default=0, server_default="0"
@@ -87,8 +89,8 @@ class CharacterTracksModel(Base, TimestampMixin, OptimisticLockMixin):
     fatigue_capacity: Mapped[int] = mapped_column(
         Integer,
         nullable=False,
-        default=CHARACTER_TRACK_CAPACITY,
-        server_default=str(CHARACTER_TRACK_CAPACITY),
+        default=CHARACTER_TRACK_DEFAULT,
+        server_default=str(CHARACTER_TRACK_DEFAULT),
     )
     fatigue_marked: Mapped[int] = mapped_column(
         Integer, nullable=False, default=0, server_default="0"
@@ -96,8 +98,8 @@ class CharacterTracksModel(Base, TimestampMixin, OptimisticLockMixin):
     wear_capacity: Mapped[int] = mapped_column(
         Integer,
         nullable=False,
-        default=CHARACTER_TRACK_CAPACITY,
-        server_default=str(CHARACTER_TRACK_CAPACITY),
+        default=CHARACTER_TRACK_DEFAULT,
+        server_default=str(CHARACTER_TRACK_DEFAULT),
     )
     wear_marked: Mapped[int] = mapped_column(
         Integer, nullable=False, default=0, server_default="0"

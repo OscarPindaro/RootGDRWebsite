@@ -207,14 +207,14 @@ async def test_character_tracks_start_printed_and_the_owner_writes_them(
         character.id,
         CharacterTracksUpdate(
             tracks=CharacterTracks(
-                wounds=CharacterTrack(capacity=4, marked=2),
+                wounds=CharacterTrack(capacity=6, marked=5),
                 fatigue=CharacterTrack(capacity=3, marked=1),
                 wear=CharacterTrack(capacity=2, marked=0),
             )
         ),
         player,
     )
-    assert (marked.wounds_capacity, marked.wounds_marked) == (4, 2)
+    assert (marked.wounds_capacity, marked.wounds_marked) == (6, 5)
     assert marked.version == initial_version + 1
 
     reread = await get_character_tracks(db_session, world.id, character.id, other)
