@@ -16,7 +16,11 @@ auth:
   redirect_uri: http://localhost:8000/auth/callback
 
 frontend:
-  enabled: true
+  # Cutover trial (react plan, E8): the SPA is the application; the JinjaX
+  # view layer is off. The catch-all serves the built bundle; the API and the
+  # content-action JSON routes stay as they are.
+  enabled: false
+  spa_dir: src/frontend-spa/dist
   components_dir: src/frontend/components
   static_dir: src/frontend/static
 
