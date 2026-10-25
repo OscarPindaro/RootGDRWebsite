@@ -154,13 +154,23 @@
   gap: var(--sp-2);
 }
 
-/* Buttons inside the rail read on light ink. */
+/* Buttons inside the rail read on light ink; the rail context drops the
+   editorial underline of the text action (owner decision 2026-10-25): the
+   hover fill carries the affordance instead. */
 .railButton {
   width: 100%;
   justify-content: space-between;
+  border-bottom: 0;
   background: transparent;
   border-color: var(--rail-line);
   color: var(--rail-ink);
+}
+
+/* One hairline between the command rows and the identity row. */
+.footerRule {
+  border: none;
+  border-top: 1px solid var(--rail-line);
+  margin: var(--sp-1) 0;
 }
 .railButton:hover { background: var(--rail-2); }
 .railButton .muted { color: var(--rail-muted); }

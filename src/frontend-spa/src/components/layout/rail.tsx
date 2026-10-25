@@ -202,6 +202,7 @@ export function Rail({
           >
             <span className={styles.btnRight}>Segnala un problema</span>
           </Button>
+          <div className={styles.footerRule} />
           {current_user ? <UserMenu user={current_user} /> : null}
         </div>
       </div>
