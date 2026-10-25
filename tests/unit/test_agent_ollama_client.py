@@ -1,4 +1,4 @@
-"""The Haystack-backed assistant: message mapping, config and error mapping."""
+"""The Haystack-backed assistant: message mapping, config, usage and schemas."""
 
 from __future__ import annotations
 
@@ -8,34 +8,57 @@ import httpx
 import openai
 import pytest
 from haystack.dataclasses import ChatMessage as HaystackMessage
-from pydantic import SecretStr
+from pydantic import BaseModel, SecretStr
 
 from src.backend.agents.client import LOCAL_PLACEHOLDER_KEY, OllamaAssistant
 from src.backend.agents.exceptions import (
     AssistantProtocolError,
     AssistantUnavailableError,
 )
-from src.backend.agents.schemas import ChatMessage
+from src.backend.agents.schemas import ChatMessage, StructuredFailure
 from src.backend.config import OllamaConfig
 
 pytestmark = pytest.mark.unit
 
 BASE_URL = "https://ollama.com"
-MODEL = "gpt-oss:20b"
+MODEL = "gemma4:31b"
+USAGE = {
+    "prompt_tokens": 100,
+    "completion_tokens": 20,
+    "prompt_tokens_details": {"cached_tokens": 64},
+}
+
+
+class Book(BaseModel):
+    title: str
+    year: int
 
 
 class FakeGenerator:
-    def __init__(self, reply: str = "Ciao", meta: dict | None = None) -> None:
-        self.reply = reply
+    def __init__(
+        self,
+        replies: list[str] | str = "Ciao",
+        meta: dict | None = None,
+    ) -> None:
+        self.replies = [replies] if isinstance(replies, str) else replies
         self.meta = meta or {}
-        self.seen: list[list[HaystackMessage]] = []
+        self.calls = 0
+        self.seen: list[tuple[list[HaystackMessage], dict]] = []
         self.closed = False
 
     async def run_async(
         self, messages: list[HaystackMessage], **kwargs: Any
     ) -> dict[str, list[HaystackMessage]]:
-        self.seen.append(list(messages))
-        return {"replies": [HaystackMessage.from_assistant(self.reply, meta=self.meta)]}
+        self.seen.append((list(messages), kwargs))
+        text = self.replies[min(self.calls, len(self.replies) - 1)]
+        self.calls += 1
+        meta = {
+            "model": MODEL,
+            "finish_reason": "stop",
+            "usage": dict(USAGE),
+            **self.meta,
+        }
+        return {"replies": [HaystackMessage.from_assistant(text, meta=meta)]}
 
     async def close_async(self) -> None:
         self.closed = True
@@ -50,8 +73,8 @@ def _config(**overrides: Any) -> OllamaConfig:
     )
 
 
-async def test_chat_maps_roles_to_haystack_and_returns_the_text() -> None:
-    generator = FakeGenerator("Ciao, Oscar", meta={"model": "gpt-oss:20b"})
+async def test_chat_maps_roles_and_reports_usage() -> None:
+    generator = FakeGenerator("Ciao, Oscar")
     assistant = OllamaAssistant(_config(), generator=generator)
 
     reply = await assistant.chat(
@@ -63,9 +86,13 @@ async def test_chat_maps_roles_to_haystack_and_returns_the_text() -> None:
         ]
     )
 
-    assert reply.model == "gpt-oss:20b"
+    assert reply.model == MODEL
     assert reply.content == "Ciao, Oscar"
-    sent = generator.seen[0]
+    assert reply.usage is not None
+    assert reply.usage.input_tokens == 100
+    assert reply.usage.cached_input_tokens == 64
+    assert reply.usage.output_tokens == 20
+    sent = generator.seen[0][0]
     assert [(m.role.value, m.text) for m in sent] == [
         ("system", "Sei conciso."),
         ("user", "Come stai?"),
@@ -152,3 +179,104 @@ async def test_an_empty_reply_is_a_gateway_error() -> None:
 
     with pytest.raises(AssistantProtocolError):
         await assistant.chat([ChatMessage(role="user", content="x")])
+
+
+async def test_strict_structured_chat_returns_the_validated_object() -> None:
+    generator = FakeGenerator('{"title": "1984", "year": 1949}')
+    assistant = OllamaAssistant(_config(), generator=generator)
+
+    result = await assistant.structured_chat(
+        Book, [ChatMessage(role="user", content="Un libro.")]
+    )
+
+    assert result.value == Book(title="1984", year=1949)
+    assert result.attempts == 1
+    assert result.usage.input_tokens == 100
+    assert generator.seen[0][1]["generation_kwargs"] == {"response_format": Book}
+
+
+async def test_strict_structured_chat_refuses_a_fenced_answer() -> None:
+    generator = FakeGenerator('```json\n{"title": "1984", "year": 1949}\n```')
+    assistant = OllamaAssistant(_config(), generator=generator)
+
+    with pytest.raises(AssistantProtocolError):
+        await assistant.structured_chat(
+            Book, [ChatMessage(role="user", content="Un libro.")]
+        )
+
+
+async def test_a_best_effort_attempt_strips_one_fence() -> None:
+    generator = FakeGenerator('```json\n{"title": "1984", "year": 1949}\n```')
+    assistant = OllamaAssistant(_config(), generator=generator)
+
+    outcome = await assistant.structured_attempt(
+        Book, [ChatMessage(role="user", content="Un libro.")]
+    )
+
+    assert outcome.value == Book(title="1984", year=1949)
+    assert outcome.failure is None
+    assert outcome.usage is not None
+    assert outcome.usage.cached_input_tokens == 64
+
+
+@pytest.mark.parametrize(
+    ("text", "meta", "expected"),
+    [
+        ("not json at all", {}, StructuredFailure.PARSE),
+        ('{"title": 1, "year": "x"}', {}, StructuredFailure.SCHEMA),
+        ("{}", {}, StructuredFailure.SCHEMA),
+        ("{}", {"finish_reason": "length"}, StructuredFailure.TRUNCATED),
+        ("   ", {}, StructuredFailure.EMPTY),
+    ],
+)
+async def test_a_best_effort_attempt_classifies_its_failure(
+    text: str, meta: dict, expected: StructuredFailure
+) -> None:
+    assistant = OllamaAssistant(_config(), generator=FakeGenerator(text, meta=meta))
+
+    outcome = await assistant.structured_attempt(
+        Book, [ChatMessage(role="user", content="Un libro.")]
+    )
+
+    assert outcome.value is None
+    assert outcome.failure is expected
+    assert outcome.detail
+
+
+async def test_best_effort_retries_with_feedback_and_sums_usage() -> None:
+    generator = FakeGenerator(
+        [
+            '{"title": 1, "year": "x"}',
+            '{"title": "1984", "year": 1949}',
+            "unused",
+        ]
+    )
+    assistant = OllamaAssistant(_config(), generator=generator)
+
+    result = await assistant.structured_chat_best_effort(
+        Book, [ChatMessage(role="user", content="Un libro.")], attempts=2
+    )
+
+    assert result.value == Book(title="1984", year=1949)
+    assert result.attempts == 2
+    assert result.usage.input_tokens == 200
+    assert result.usage.cached_input_tokens == 128
+    assert result.usage.output_tokens == 40
+    second_messages = generator.seen[1][0]
+    assert second_messages[0].role.value == "system"
+    assert "JSON Schema" in second_messages[0].text
+    assert second_messages[-2].role.value == "assistant"
+    assert second_messages[-1].role.value == "user"
+    assert "not valid" in second_messages[-1].text
+
+
+async def test_best_effort_stops_after_the_attempt_budget() -> None:
+    generator = FakeGenerator("not json")
+    assistant = OllamaAssistant(_config(), generator=generator)
+
+    with pytest.raises(AssistantProtocolError):
+        await assistant.structured_chat_best_effort(
+            Book, [ChatMessage(role="user", content="Un libro.")], attempts=2
+        )
+
+    assert generator.calls == 2

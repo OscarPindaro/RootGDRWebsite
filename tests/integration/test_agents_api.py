@@ -13,7 +13,7 @@ from httpx import ASGITransport, AsyncClient
 
 from src.backend.agents.client import Assistant
 from src.backend.agents.dependencies import get_assistant
-from src.backend.agents.schemas import AgentReply, ChatMessage
+from src.backend.agents.schemas import AgentReply, AgentUsage, ChatMessage
 from src.backend.auth.dependencies import get_current_user
 from src.backend.config import AppConfig
 from src.backend.db.enums import UserRole
@@ -31,7 +31,11 @@ class FakeAssistant:
 
     async def chat(self, messages: list[ChatMessage]) -> AgentReply:
         self.seen.append(list(messages))
-        return AgentReply(model="fake", content=self.reply)
+        return AgentReply(
+            model="fake",
+            content=self.reply,
+            usage=AgentUsage(input_tokens=10, cached_input_tokens=0, output_tokens=3),
+        )
 
 
 def _user(role: UserRole) -> User:
@@ -80,6 +84,11 @@ async def test_an_admin_gets_the_model_reply(
     assert response.json() == {
         "model": "fake",
         "content": "Ciao",
+        "usage": {
+            "input_tokens": 10,
+            "cached_input_tokens": 0,
+            "output_tokens": 3,
+        },
     }
     assert assistant.seen == [[ChatMessage(role="user", content="Ciao")]]
 

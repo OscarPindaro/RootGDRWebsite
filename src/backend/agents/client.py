@@ -6,31 +6,47 @@ the call inside a maintained component and leaves room for tools, streaming and
 pipelines; it also accepts the API key explicitly instead of mutating the
 process environment.
 
-This slice carries no tools, conversation storage or permissions: those belong
-to the agent feature, and none of them may leak into this boundary as free-form
-arguments.
+Structured output is provider-specific here. ``structured_chat`` relies on the
+provider enforcing a JSON schema, which the local daemon does and Ollama Cloud
+does not. ``structured_chat_best_effort`` is the Ollama Cloud workaround: the
+schema is in a stable system prefix, fences are stripped, the result is
+validated with Pydantic and a failed attempt is retried with feedback.
 """
 
 from __future__ import annotations
 
+import json
+import re
 from collections.abc import Sequence
-from typing import Any, Protocol
+from typing import Any, Protocol, TypeVar
 from urllib.parse import urlparse
 
 import openai
 from haystack.components.generators.chat.openai import OpenAIChatGenerator
 from haystack.dataclasses import ChatMessage as HaystackMessage
 from haystack.utils import Secret
+from pydantic import BaseModel, ValidationError
 
 from ..config import OllamaConfig
 from ..log import get_logger
 from .exceptions import AssistantProtocolError, AssistantUnavailableError
-from .schemas import AgentReply, ChatMessage
+from .schemas import (
+    AgentReply,
+    AgentUsage,
+    ChatMessage,
+    StructuredAttempt,
+    StructuredFailure,
+    StructuredResult,
+)
 
 logger = get_logger(__name__)
 
 # The local daemon ignores credentials; the OpenAI client still requires one.
 LOCAL_PLACEHOLDER_KEY = "ollama"
+
+FENCE = re.compile(r"^\s*```(?:json)?\s*(.*?)\s*```\s*$", re.DOTALL)
+
+T = TypeVar("T", bound=BaseModel)
 
 
 class ChatGenerator(Protocol):
@@ -47,6 +63,16 @@ class Assistant(Protocol):
     """What a caller needs from a model, so a test can stand in for one."""
 
     async def chat(self, messages: Sequence[ChatMessage]) -> AgentReply: ...
+
+
+class _TokenDetails(BaseModel):
+    cached_tokens: int = 0
+
+
+class _UsagePayload(BaseModel):
+    prompt_tokens: int = 0
+    completion_tokens: int = 0
+    prompt_tokens_details: _TokenDetails | None = None
 
 
 def _api_base_url(base_url: str) -> str:
@@ -74,6 +100,48 @@ def _to_haystack(message: ChatMessage) -> HaystackMessage:
     return HaystackMessage.from_user(message.content)
 
 
+def _usage_from_meta(meta: dict[str, Any]) -> AgentUsage | None:
+    raw = meta.get("usage")
+    if not isinstance(raw, dict):
+        return None
+    try:
+        usage = _UsagePayload.model_validate(raw)
+    except ValidationError:
+        return None
+    cached = (
+        usage.prompt_tokens_details.cached_tokens if usage.prompt_tokens_details else 0
+    )
+    return AgentUsage(
+        input_tokens=usage.prompt_tokens,
+        cached_input_tokens=min(cached, usage.prompt_tokens),
+        output_tokens=usage.completion_tokens,
+    )
+
+
+def _strip_fence(text: str) -> str:
+    """Remove one markdown fence the model added around an otherwise JSON body."""
+    match = FENCE.match(text)
+    return match.group(1).strip() if match else text.strip()
+
+
+def _schema_messages(
+    model: type[BaseModel], messages: Sequence[ChatMessage]
+) -> list[ChatMessage]:
+    """Put the schema in one byte-stable system prefix, so retries hit the cache."""
+    schema = json.dumps(
+        model.model_json_schema(), sort_keys=True, separators=(",", ":")
+    )
+    instruction = (
+        "Return only one JSON object that validates against this JSON Schema. "
+        "Do not use markdown fences or add commentary.\n" + schema
+    )
+    system_parts = [message.content for message in messages if message.role == "system"]
+    system_parts.append(instruction)
+    return [ChatMessage(role="system", content="\n\n".join(system_parts))] + [
+        message for message in messages if message.role != "system"
+    ]
+
+
 class OllamaAssistant:
     def __init__(
         self,
@@ -97,10 +165,15 @@ class OllamaAssistant:
     async def close(self) -> None:
         await self._generator.close_async()
 
-    async def chat(self, messages: Sequence[ChatMessage]) -> AgentReply:
+    async def _generate(
+        self,
+        messages: list[HaystackMessage],
+        generation_kwargs: dict[str, Any] | None = None,
+    ) -> HaystackMessage:
         try:
             result = await self._generator.run_async(
-                messages=[_to_haystack(message) for message in messages]
+                messages=messages,
+                generation_kwargs=generation_kwargs or {},
             )
         except openai.APIConnectionError:
             raise AssistantUnavailableError(
@@ -113,9 +186,113 @@ class OllamaAssistant:
         replies = result["replies"]
         if not replies:
             raise AssistantProtocolError("Ollama returned no answer")
-        reply = replies[0]
+        return replies[0]
+
+    async def chat(self, messages: Sequence[ChatMessage]) -> AgentReply:
+        reply = await self._generate([_to_haystack(message) for message in messages])
         model = reply.meta.get("model")
         return AgentReply(
             model=model if isinstance(model, str) and model else self._model,
             content=reply.text,
+            usage=_usage_from_meta(reply.meta),
+        )
+
+    async def structured_chat(
+        self, model: type[T], messages: Sequence[ChatMessage]
+    ) -> StructuredResult[T]:
+        """Ask the provider to enforce a schema and refuse anything else."""
+        try:
+            reply = await self._generate(
+                [_to_haystack(message) for message in messages],
+                {"response_format": model},
+            )
+        except ValidationError as error:
+            raise AssistantProtocolError(
+                f"Ollama did not return {model.__name__}: {error.errors()[0]['msg']}"
+            ) from None
+        try:
+            value = model.model_validate_json(reply.text)
+        except ValidationError as error:
+            raise AssistantProtocolError(
+                f"Ollama did not return {model.__name__}: {error.errors()[0]['msg']}"
+            ) from None
+        return StructuredResult(
+            value=value,
+            attempts=1,
+            usage=_usage_from_meta(reply.meta) or AgentUsage(),
+        )
+
+    async def structured_attempt(
+        self, model: type[T], messages: Sequence[ChatMessage]
+    ) -> StructuredAttempt[T]:
+        """One best-effort attempt, for the retry loop and the benchmark."""
+        reply = await self._generate([_to_haystack(message) for message in messages])
+        usage = _usage_from_meta(reply.meta)
+        raw = reply.text
+        if reply.meta.get("finish_reason") == "length":
+            return StructuredAttempt(
+                failure=StructuredFailure.TRUNCATED,
+                detail="the provider stopped at the token limit",
+                raw=raw,
+                usage=usage,
+            )
+        if not raw.strip():
+            return StructuredAttempt(
+                failure=StructuredFailure.EMPTY,
+                detail="the provider returned no text",
+                raw=raw,
+                usage=usage,
+            )
+        body = _strip_fence(raw)
+        try:
+            value = model.model_validate_json(body)
+        except ValidationError as error:
+            first = error.errors()[0]
+            failure = (
+                StructuredFailure.PARSE
+                if first["type"] == "json_invalid"
+                else StructuredFailure.SCHEMA
+            )
+            return StructuredAttempt(
+                failure=failure,
+                detail=str(first["msg"]),
+                raw=raw,
+                usage=usage,
+            )
+        return StructuredAttempt(value=value, raw=raw, usage=usage)
+
+    async def structured_chat_best_effort(
+        self,
+        model: type[T],
+        messages: Sequence[ChatMessage],
+        *,
+        attempts: int = 2,
+    ) -> StructuredResult[T]:
+        """Ask for a schema-shaped answer, validate it and retry with feedback."""
+        conversation = _schema_messages(model, messages)
+        usage = AgentUsage()
+        detail = "no attempt was made"
+        for attempt in range(1, max(1, attempts) + 1):
+            outcome = await self.structured_attempt(model, conversation)
+            usage = usage.plus(outcome.usage or AgentUsage())
+            if outcome.value is not None:
+                return StructuredResult(
+                    value=outcome.value, attempts=attempt, usage=usage
+                )
+            detail = outcome.detail or str(outcome.failure)
+            conversation = [
+                *conversation,
+                ChatMessage(role="assistant", content=outcome.raw or "(empty answer)"),
+                ChatMessage(
+                    role="user",
+                    content=(
+                        "That answer was not valid: "
+                        f"{detail}. Return only one JSON object that matches the "
+                        "schema, without markdown fences or commentary."
+                    ),
+                ),
+            ]
+        raise AssistantProtocolError(
+            f"Ollama did not return a valid {model.__name__} after "
+            f"{max(1, attempts)} attempt(s): {detail}"
         )
