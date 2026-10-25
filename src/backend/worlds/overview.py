@@ -11,7 +11,7 @@ import uuid
 from pydantic import BaseModel
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from ..navigation import TimelineEntry
+from ..navigation import PageLink, TimelineEntry, WorldContext
 from ..places.models import PlaceModel
 from ..sessions.service import recent_sessions
 from ..stories.service import open_story
@@ -97,3 +97,13 @@ async def _current_place(db: AsyncSession, world: WorldModel) -> Teaser | None:
         description=place.short_description,
         tint=place.tint,
     )
+
+
+class WorldOverviewResponse(BaseModel):
+    """Everything the client-rendered world shell and overview need, in one
+    call: the rail identity, the section counts for navigation, the rail
+    pages and the overview blocks."""
+
+    context: WorldContext
+    overview: WorldOverview
+    pages: list[PageLink]

@@ -5,6 +5,7 @@ from pydantic import Field
 
 from ..concurrency import VersionedResponse, VersionedUpdate
 from ..db.enums import WorldRole
+from ..navigation import PageLink, WorldContext
 from ..schemas import AppBaseModel, TimestampMixin, UUIDField
 from ..users.schemas import UserResponse
 

@@ -9,9 +9,13 @@ from ..auth.dependencies import get_current_user
 from ..dependencies import get_db_session
 from ..filesystem.base import FileSystem
 from ..filesystem.dependencies import get_filesystem
+from ..navigation import PageLink, WorldContext
+from ..navigation import PageLink, WorldContext, WorldContext as _WC
 from ..schemas import PagedResponse
 from ..users.schemas import User
+from ..db.enums import WorldRole
 from .models import WorldModel
+from .overview import WorldOverviewResponse, build_overview
 from .schemas import WorldCreate, WorldResponse, WorldUpdate
 from .service import (
     create_world,
@@ -23,6 +27,8 @@ from .service import (
     update_world,
     upload_world_image,
 )
+from ..access import readable_world
+from ..pages.service import rail_pages
 
 router = APIRouter(prefix="/api/worlds", tags=["worlds"])
 
@@ -97,6 +103,34 @@ async def get_world_image_route(
             "Content-Disposition": f"inline; filename*=UTF-8''{quote(image.name, safe='')}",
             "X-Content-Type-Options": "nosniff",
         },
+    )
+
+
+@router.get("/{world_id}/overview", response_model=WorldOverviewResponse)
+async def world_overview_route(
+    world_id: uuid.UUID,
+    user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db_session, scope="function"),
+) -> WorldOverviewResponse:
+    """Everything the client-rendered world shell and overview render:
+    the identity cell, the section counts for the rail, the rail pages and
+    the overview blocks (diary, open story, current scene). The JSON twin of
+    the HTML overview view. The viewer may be a reader: master-visibility of
+    diary/scene entries stays the business of a later slice if the role
+    demands it.
+    """
+    world = await readable_world(db, world_id, user, include_members=True)
+    role = await get_world_role(db, world, user)
+    label = "Master" if role == WorldRole.MASTER else "Giocatore"
+    overview = await build_overview(db, world)
+    pages = [
+        PageLink(label=page.title, href=f"/worlds/{world.id}/pages/{page.slug}")
+        for page in await rail_pages(db, world.id)
+    ]
+    return WorldOverviewResponse(
+        context=WorldContext(id=str(world.id), name=world.name, role=label),
+        overview=overview,
+        pages=pages,
     )
 
 
