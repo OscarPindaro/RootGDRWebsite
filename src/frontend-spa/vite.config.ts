@@ -11,10 +11,12 @@ export default defineConfig({
   server: {
     port: 5173,
     proxy: {
-      // Document pages stay on the JinjaX stack while the editor is
-      // deferred: anything one path level deeper than a SPA list goes to the
-      // backend, which owns those URLs (production needs no rule: one origin).
-      "^/worlds/[^/]+/(characters|npcs|places|pages|sessions|stories)/[^/]+":
+      // Document paths: characters/{id} is a client route now, everything
+      // deeper is backend JSON; the other kinds' document URLs stay on the
+      // JinjaX stack until their slices land. Production needs no rules: one
+      // origin, and the views keep precedence over the SPA catch-all.
+      "^/worlds/[^/]+/characters/[^/]+/.+": "http://localhost:8001",
+      "^/worlds/[^/]+/(npcs|places|pages|sessions|stories)/[^/]+":
         "http://localhost:8001",
       "/api": "http://localhost:8001",
       "/auth": "http://localhost:8001",

@@ -627,3 +627,161 @@ html[data-accent="gradiente"] .tlLink:hover {
 .rowName { font-family: var(--serif); font-size: 1.12rem; }
 .rowDesc { font-size: 0.86rem; color: var(--muted); }
 .rowMeta { font-size: 0.68rem; text-align: right; }
+
+/* ---------- Document layout, docbar, identity, links, publication (E1 ports) ---------- */
+.documentGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, var(--grid-aside));
+  gap: var(--grid-document-gap);
+  align-items: start;
+  container-type: inline-size;
+}
+@container (max-width: 53.75rem) {
+  .documentGrid > * { grid-column: 1 / -1; }
+}
+.documentSized { container: document-column / inline-size; }
+.documentHead {
+  display: grid;
+  grid-template-columns: minmax(11.25rem, 15rem) minmax(0, 1fr);
+  gap: clamp(1.25rem, 3vw, 2.5rem);
+  align-items: start;
+  margin-bottom: 2.75rem;
+}
+.documentFace {
+  aspect-ratio: 4 / 5;
+  border: var(--rule-ink);
+  overflow: hidden;
+}
+.documentId {
+  padding-top: 0.4rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.5rem;
+  align-content: start;
+  min-width: 0;
+}
+.documentId > * { min-width: 0; }
+.documentPage > .eyebrow { display: block; margin-bottom: 0.75rem; }
+
+/* Editable blocks: the cursor and the focused treatment of the navigator. */
+.editableBlock {
+  cursor: text;
+  border-left: 3px solid transparent;
+  margin-left: -0.7rem;
+  padding-left: 0.7rem;
+}
+.editableBlockActive {
+  background: var(--paper-deep);
+  box-shadow: inset var(--rule-width-strong) 0 0 var(--vermilion);
+}
+
+.docbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-4);
+  flex-wrap: wrap;
+  border-top: 3px solid var(--ink);
+  border-bottom: var(--rule-ink);
+  padding: var(--sp-3) 0;
+  margin-bottom: var(--sp-10);
+}
+.docbarStatus {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  flex-wrap: wrap;
+  min-width: 0;
+}
+.docbarCommands {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  flex-wrap: wrap;
+}
+@media (max-width: 700px) {
+  .docbar { flex-direction: column; align-items: stretch; gap: var(--sp-3); }
+  .docbarStatus, .docbarCommands { width: 100%; }
+  .docbarCommands button { flex: 1 1 auto; }
+}
+
+.publicationStatus {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  padding: var(--sp-1) var(--sp-2);
+  border: var(--rule-width) solid var(--forest);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-medium);
+  letter-spacing: 0.08em;
+  line-height: var(--leading-tight);
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.publicationStatusMarker {
+  width: var(--sp-2);
+  height: var(--sp-2);
+  border-radius: var(--radius-sm);
+  background: var(--forest);
+}
+.publicationStatus[data-state="draft"] { border-color: var(--ochre); }
+.publicationStatus[data-state="draft"] .publicationStatusMarker { background: var(--ochre); }
+
+.links {
+  border: var(--rule-ink);
+  background: var(--surface);
+}
+.linksHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.7rem 0.9rem;
+  border-bottom: var(--rule-ink);
+}
+.linksGroup { padding: 0.6rem 0.9rem 0.8rem; }
+.linksGroup + .linksGroup { border-top: var(--rule); }
+.linksLabel {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 0.35rem;
+}
+.linksItem {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.3rem 0;
+  text-decoration: none;
+  color: var(--ink);
+  font-size: 0.9rem;
+}
+.linksItem:hover { color: var(--c, var(--vermilion)); }
+.linksDot {
+  width: 0.625rem;
+  height: 0.625rem;
+  flex: 0 0 0.625rem;
+  background: var(--c, var(--ink));
+}
+.prose {
+  font-family: var(--serif);
+  font-size: 1.16rem;
+  line-height: 1.68;
+}
+.prose p { margin-bottom: 0.9rem; }
+
+/* An empty editable block keeps its click target and the UI copy drawn over
+   the empty body (the placeholder never enters the source). */
+.editableBlock:empty::after {
+  content: attr(data-empty-label, "");
+  color: var(--muted);
+  min-height: 1.5rem;
+  display: block;
+}
