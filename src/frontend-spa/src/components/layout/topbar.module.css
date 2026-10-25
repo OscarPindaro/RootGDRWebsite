@@ -1,0 +1,60 @@
+/* Ported 1:1 from layout/Topbar.css: phone-only hierarchy (drawer trigger,
+   title, search, report). */
+
+.topbar {
+  display: none;
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: var(--paper);
+  border-bottom: var(--rule-ink);
+  align-items: center;
+  gap: 0.9rem;
+  padding: 0.6rem var(--gutter);
+  flex-wrap: wrap;
+}
+
+.title {
+  flex: 1;
+  min-width: 4rem;
+  font-family: var(--serif);
+  font-size: 1.05rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The title keeps a readable floor and the actions keep their content width;
+   when enlarged text no longer fits one line, the actions take the next one. */
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  margin-inline-start: auto;
+}
+
+.actions [data-open-palette] {
+  flex: 0 0 auto;
+  min-inline-size: var(--touch-target);
+}
+
+/* The label wraps the button's content, so a two-part label needs its own
+   gap. */
+.label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+.hint { font-size: 0.68rem; }
+
+/* A keyboard hint costs the title its space on touch-width phones. */
+@media (max-width: 700px) {
+  .hint { display: none; }
+}
+
+/* The topbar exists only on the phone width, where the rail becomes a
+   drawer. */
+@media (max-width: 900px) {
+  .topbar { display: flex; }
+}

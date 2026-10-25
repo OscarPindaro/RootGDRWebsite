@@ -84,3 +84,35 @@ button { font: inherit; color: inherit; }
 }
 
 html[data-accent="gradiente"] .rule-accent { background: var(--accent-grad); }
+
+/* ---------- Role marks (common/Mark.css) ---------- */
+.mark {
+  display: grid;
+  place-items: center;
+  width: var(--mark-size, 1.125rem);
+  height: var(--mark-size, 1.125rem);
+  color: inherit;
+}
+
+.mark__svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.mark--icons .mark__svg--shape,
+.mark--shapes .mark__svg:not(.mark__svg--shape) { display: none; }
+====
+.muted { color: var(--muted); }
+
+/* ---------- Reading measure (main.css §4) ---------- */
+/* The global document measure every page renders through the shell. */
+.container {
+  position: relative;
+  width: 100%;
+  max-width: 1220px;
+  margin: 0 auto;
+  padding: var(--container-pad-top) var(--gutter) 5rem;
+}
+
+.container--wide { max-width: 1440px; }

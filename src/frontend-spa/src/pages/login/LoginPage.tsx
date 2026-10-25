@@ -1,9 +1,10 @@
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNavigate, useSearchParams } from "react-router";
 import type { FormEvent } from "react";
 import { useState } from "react";
 
 import { getJson, postJson } from "../../lib/api";
+import { meQuery } from "../../lib/session";
 import { Alert } from "../../components/ui/alert";
 import { Button, ButtonLink } from "../../components/ui/button";
 import { Divider } from "../../components/ui/divider";
@@ -140,16 +141,29 @@ async function submitForm(
 async function handlePost(
   form: HTMLFormElement,
   url: string,
-  setError: (message: string | null) => void,
-  onOk: () => void,
+  errorSetter: (message: string | null) => void,
+  settle: () => void,
 ): Promise<void> {
-  setError(null);
+  errorSetter(null);
   try {
     await submitForm(form, url);
-    onOk();
+    settle();
   } catch (cause) {
-    setError(cause instanceof Error ? cause.message : "Errore inatteso");
+    errorSetter(cause instanceof Error ? cause.message : "Errore inatteso");
   }
+}
+
+/** Login/register set the session; before handing over, cache the refreshed
+ * identity so the guard on the destination answers from the cache. */
+function makeSettle(queryClient: ReturnType<typeof useQueryClient>, onOk: () => void) {
+  return async () => {
+    try {
+      await queryClient.fetchQuery(meQuery);
+    } catch {
+      // Handover proceeds; the destination guard re-checks anyway.
+    }
+    onOk();
+  };
 }
 
 async function handlePostEvent(
@@ -164,13 +178,15 @@ async function handlePostEvent(
 
 function LoginForm({ onOk }: { onOk: () => void }) {
   const [error, setError] = useState<string | null>(null);
+  const queryClient = useQueryClient();
+  const settle = makeSettle(queryClient, onOk);
   return (
     <form
       className={styles.form}
       method="post"
       action="/auth/login"
       onSubmit={(event) =>
-        void handlePostEvent(event, "/auth/login", setError, onOk)
+        void handlePostEvent(event, "/auth/login", setError, settle)
       }
     >
       <FormError error={error} />
@@ -185,13 +201,15 @@ function LoginForm({ onOk }: { onOk: () => void }) {
 
 function RegisterForm({ onOk }: { onOk: () => void }) {
   const [error, setError] = useState<string | null>(null);
+  const queryClient = useQueryClient();
+  const settle = makeSettle(queryClient, onOk);
   return (
     <form
       className={styles.form}
       method="post"
       action="/auth/register"
       onSubmit={(event) =>
-        void handlePostEvent(event, "/auth/register", setError, onOk)
+        void handlePostEvent(event, "/auth/register", setError, settle)
       }
     >
       <FormError error={error} />
@@ -207,13 +225,15 @@ function RegisterForm({ onOk }: { onOk: () => void }) {
 
 function DevLoginForm({ initialEmail, onOk }: { initialEmail: string; onOk: () => void }) {
   const [error, setError] = useState<string | null>(null);
+  const queryClient = useQueryClient();
+  const settle = makeSettle(queryClient, onOk);
   return (
     <form
       className={styles.form}
       method="post"
       action="/auth/dev-login"
       onSubmit={(event) =>
-        void handlePostEvent(event, "/auth/dev-login", setError, onOk)
+        void handlePostEvent(event, "/auth/dev-login", setError, settle)
       }
     >
       {error ? (

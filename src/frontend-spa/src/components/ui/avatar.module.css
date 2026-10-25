@@ -1,0 +1,32 @@
+/* Ported 1:1 from common/Avatar.css. */
+
+.avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-full);
+  color: var(--surface);
+  font-weight: var(--weight-bold);
+  line-height: 1;
+  flex-shrink: 0;
+  user-select: none;
+}
+
+.cat0 { background: var(--cat-0); }
+.cat1 { background: var(--cat-1); }
+.cat2 { background: var(--cat-2); }
+.cat3 { background: var(--cat-3); }
+.cat4 { background: var(--cat-4); }
+.cat5 { background: var(--cat-5); }
+.cat6 { background: var(--cat-6); }
+.cat7 { background: var(--cat-7); }
+
+/* The initials are bold but small, so every fill needs a 4.5:1 foreground;
+   only the two light fills change ink. */
+.inkDarkOn4 { color: var(--ink); }
+.inkBlackOn5 { color: #000; } /* design-tokens: off */
+
+.photo {
+  object-fit: cover;
+  border: 1px solid var(--line);
+}

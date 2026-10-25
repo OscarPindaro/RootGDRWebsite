@@ -65,9 +65,12 @@
   flex: 0 0 var(--btn-icon-size);
 }
 
+.iconOnly { width: var(--btn-height); padding-inline: 0; }
+
 /* The touch target survives the atlas skin on phones. */
 @media (max-width: 700px) {
   .root { min-height: var(--touch-target); }
+  .root.iconOnly { min-width: var(--touch-target); }
 }
 
 @media (prefers-reduced-motion: reduce) {

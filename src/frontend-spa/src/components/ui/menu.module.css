@@ -1,0 +1,63 @@
+/* Ported 1:1 from common/Menu.css. The Popper surface replaces the popover
+   element; the rail context overrides the surface variables (see
+   layout/rail.module.css), exactly like Rail.css does for the JinjaX menu. */
+
+.surface {
+  /* Surface tokens: a dark host overrides these, so a menu never assumes a
+     light background. */
+  --menu-surface: var(--surface);
+  --menu-ink: var(--ink);
+  --menu-line: var(--line);
+  --menu-hover: var(--paper-deep);
+  --menu-danger: var(--danger);
+
+  z-index: 60;
+  padding: var(--sp-1);
+  background: var(--menu-surface);
+  color: var(--menu-ink);
+  border: 1px solid var(--menu-line);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  width: 100%;
+  min-height: calc(var(--sp-10) + var(--sp-2));
+  padding: var(--sp-2) var(--sp-4);
+  background: transparent;
+  border: none;
+  border-radius: var(--radius-md);
+  color: var(--menu-ink);
+  cursor: pointer;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  text-align: left;
+  text-decoration: none;
+  transition: background var(--dur-base) var(--ease-out);
+}
+
+.item:hover,
+.item:focus-visible,
+.item[data-highlighted] {
+  background: var(--menu-hover);
+}
+
+.item:focus-visible {
+  box-shadow: var(--shadow-focus);
+  outline: none;
+}
+
+.danger { color: var(--menu-danger); }
+/* Rail variant: a menu opened from the dark rail adopts its palette
+   (ported from Rail.css's .rail .menu block; the Radix portal escapes the
+   rail subtree, so the variant travels as a prop). */
+.railSurface {
+  --menu-surface: var(--rail-2);
+  --menu-ink: var(--rail-ink);
+  --menu-line: var(--rail-line);
+  --menu-hover: var(--rail-line);
+  --menu-danger: var(--vermilion);
+}

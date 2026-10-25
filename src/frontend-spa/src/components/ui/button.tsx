@@ -12,6 +12,8 @@ type BaseProps = {
   /** A request in flight: the label stays and an ink rule reads at the edge. */
   busy?: boolean;
   icon?: ReactNode;
+  /** Fixed square width, for the icon-only command. */
+  iconOnly?: boolean;
 };
 
 const variantClass = {
@@ -24,7 +26,7 @@ const variantClass = {
 const sizeClass = { xs: styles.xs, sm: styles.sm, md: styles.md, lg: styles.lg, xl: styles.xl } as const;
 
 function compose(
-  { variant = "primary", size = "md", block, busy }: BaseProps,
+  { variant = "primary", size = "md", block, busy, iconOnly }: BaseProps,
   extra: string | undefined,
 ): string {
   return [
@@ -33,17 +35,28 @@ function compose(
     sizeClass[size],
     block ? styles.block : "",
     busy ? styles.busy : "",
+    iconOnly ? styles.iconOnly : "",
     extra,
   ]
     .filter(Boolean)
     .join(" ");
 }
 
-type ButtonProps = BaseProps & ButtonHTMLAttributes<HTMLButtonElement>;
+export type ButtonProps = BaseProps & ButtonHTMLAttributes<HTMLButtonElement>;
 
-export function Button({ variant, size, block, busy, icon, className, children, ...rest }: ButtonProps) {
+export function Button({
+  variant,
+  size,
+  block,
+  busy,
+  iconOnly,
+  icon,
+  className,
+  children,
+  ...rest
+}: ButtonProps) {
   return (
-    <button className={compose({ variant, size, block, busy, icon }, className)} {...rest}>
+    <button className={compose({ variant, size, block, busy, iconOnly }, className)} {...rest}>
       {icon ? <span className={styles.icon}>{icon}</span> : null}
       {children}
     </button>
@@ -65,7 +78,7 @@ export function ButtonLink({
   ...rest
 }: ButtonLinkProps) {
   return (
-    <a className={compose({ variant, size, block, busy, icon }, className)} {...rest}>
+    <a className={compose({ variant, size, block, busy }, className)} {...rest}>
       {icon ? <span className={styles.icon}>{icon}</span> : null}
       {children}
     </a>
