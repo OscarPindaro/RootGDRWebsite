@@ -80,6 +80,17 @@ Tailwind follows from the shadcn choice: its copied sources are written in
 Tailwind, which closes the Tailwind-vs-CSS-Modules question. Acceptance for
 scaffold and primitives remains visual parity with `prototypes/devin-prototype/`.
 
+## Owner's operating mode
+
+Declared 2026-10-25: pages are described in prose directives ("a character
+should be a card and contain these fields"); agents build them; the owner does
+not hand-write markup and should not police styles per page. Consequence for
+the stack choice: styles must live in the rebuilt `ui/` and editorial layers
+and in one token file, with pages composing them — so agent improvisation per
+page cannot diverge from the identity. Markup ownership is the agent's fix
+loop: a wrong-looking page is repaired in their own `button.tsx`, not by
+guessing a library's theme knobs.
+
 ## Compatibility and constraints
 
 - **Auth** unchanged: cookie session + JWT, `dev-login` in dev, 401 → login
@@ -87,32 +98,40 @@ scaffold and primitives remains visual parity with `prototypes/devin-prototype/`
 - **The JSON API becomes the only frontend contract.** Gap-analysis ticket:
   for each of the 78 view endpoints find its JSON twin or list missing ones
   (view form POSTs, htmx-only behaviors). Views retire at cutover.
-- **Editor and drawings:** ~6,600 lines of working vanilla JS (canvas engine
-  with scene/render/geometry, editor with live preview, reports). Wrap them in
-  React components first; do not rewrite inside this migration.
+- **Editor and drawings — deferred (2026-10-25).** The ~6,600 lines of
+  working vanilla JS (canvas engine, editor with live preview, reports) stay
+  as they are for now, rather than being wrapped during migration. Browsing
+  and structured-data surfaces migrate first; document detail pages, which
+  embed the editor, stay on the JinjaX stack until the editor work is taken up
+  again. The same-origin strangler makes the mix workable.
 - **Documents/autosave/concurrency** model (megaplan settled decision 1) is
   preserved as is.
-- **Tests:** integration suites (JSON) keep passing untouched; e2e suite stays
-  as the flow gate with htmx-specific assertions updated; the JinjaX component
-  test suite retires; `harness compare` and `harness screenshot` retarget the
-  SPA, prototypes remain the visual contract.
+- **Tests:** integration suites (JSON) keep passing untouched; the e2e suite
+  stays as the flow gate with htmx-swap assertions updated for SPA
+  interactions; the JinjaX component test suite and the harness frontend test
+  mode retire, replaced by Vitest with React Testing Library once the rebuilt
+  common components land; `harness compare` and `harness screenshot` retarget
+  the SPA, prototypes remain the visual contract.
 
 ## Draft ticket phases (scale: 34 pages, ~66 components to rebuild)
 
 1. **Decisions + gap analysis.** This document finalized; JSON-coverage map
    per module; page inventory from the 34 page components; Astra clarified.
-2. **Scaffold.** Vite app (worktree), tokens ported, fonts, login page, layout
-   shell (Rail/Topbar/UserMenu), Vite proxy to the dev stack on 8001,
-   production build + serving in the e2e docker mode.
+2. **Scaffold.** Produce `DESIGN.md` from the prototypes and tokens (the
+   impeccable scan-mode pass), Vite app (worktree), tokens ported into the
+   Tailwind theme layer, fonts, login page, layout shell (Rail/Topbar/UserMenu),
+   Vite proxy to the dev stack on 8001, production build + serving in the e2e
+   docker mode.
 3. **Common primitives on the chosen base** (Button, Field, Dialog with Radix,
    Menu, Combobox, DatePicker, Tooltip…), each checked against the prototype.
 4. **Editorial layer** (Masthead, Crumbs, Cover, EntityCard, StoryCard,
    StoryBand, Ledger, Row, DocIdentity, DocEdit, Metadata…).
 5. **Areas, in this order:** auth/worlds list → world overview + navigation →
-   collections (characters, npcs, places, pages, stories, sessions,
-   libraries) → document editor wrap → drawings wrap → reports/access/settings.
-   Each area: e2e passing + desktop/phone screenshots vs prototype before
-   cutover.
+   collection lists and structured detail surfaces (characters, npcs, places,
+   pages, stories, sessions, libraries) → reports/access/settings. Document
+   detail pages and drawings remain on the JinjaX stack while the editor and
+   drawings are deferred. Each area: e2e passing + desktop/phone screenshots
+   vs prototype before cutover.
 6. **Deploy + docs.** Ansible builds/serves `dist/`; feature manuals updated.
 7. **Retire** the JinjaX layer, views and the component test harness once no
    route depends on them.
@@ -129,3 +148,9 @@ migration's duration.
 2. Whether the current UI feature set is frozen during migration (recommended:
    yes — new UI work pauses until the SPA reaches the current feature set;
    backend tickets unaffected).
+3. PRODUCT.md promises Markdown rendered on the server and readable without
+   JavaScript; a client-rendered SPA removes that guarantee (without JS, the
+   browser reaches an empty shell at most). Recommended: accept the trade and
+   reword the clause in PRODUCT.md at cutover — the GM is the sole current
+   design target and reading happens online on the private server. Cost if
+   ignored: the recorded product promise is false after migration.
