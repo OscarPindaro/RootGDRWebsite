@@ -1,10 +1,6 @@
 import { Navigate, Outlet } from "react-router";
+import { BootScreen } from "./boot";
 import { useSessionStatus } from "../lib/session";
-
-/** The signed-out boot screen: paper, ink-free, nothing clickable. */
-function BootScreen() {
-  return <div style={{ minHeight: "100vh", background: "var(--paper)" }} />;
-}
 
 /** Auth guard for client-rendered pages: the session identity comes from
  * `GET /auth/me`; a 401 routes to the login, mirroring the JinjaX redirect.

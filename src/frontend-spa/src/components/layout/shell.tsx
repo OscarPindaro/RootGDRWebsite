@@ -1,8 +1,10 @@
 import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
-import { Outlet, useMatches } from "react-router";
+import { Outlet, useLocation, useMatches } from "react-router";
 import type { SymbolStyle } from "../ui/mark";
 import { useSessionStatus } from "../../lib/session";
+import { useWorldPayload } from "../../routes/world-scope";
+import { worldNav, type NavItem } from "../../lib/navigation";
 import { Rail } from "./rail";
 import { Topbar } from "./topbar";
 import styles from "./shell.module.css";
@@ -30,6 +32,11 @@ export function Shell({ children }: { children?: ReactNode }) {
   }, [matches]);
 
   const handle = matches[matches.length - 1]?.handle as { title?: string } | undefined;
+  const payload = useWorldPayload();
+  const location = useLocation();
+  const worldNavItems: NavItem[] | null = payload
+    ? worldNav(payload.context.id, null, payload.overview.counts)
+    : null;
 
   return (
     <div className={styles.shell}>
@@ -41,6 +48,12 @@ export function Shell({ children }: { children?: ReactNode }) {
         symbolStyle={symbolStyleOf(user)}
         drawerOpen={drawerOpen}
         onNavigate={() => setDrawerOpen(false)}
+        world={payload?.context ?? null}
+        worldNavItems={worldNavItems}
+        worldActiveId={
+          worldNavItems?.find((item) => item.href === location.pathname)?.id ?? null
+        }
+        worldPages={payload?.pages ?? []}
       />
       <div
         className={[styles.scrim, drawerOpen ? styles.scrimOpen : ""].filter(Boolean).join(" ")}

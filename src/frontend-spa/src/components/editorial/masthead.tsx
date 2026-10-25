@@ -32,6 +32,9 @@ export type MastheadProps = {
   title: string;
   eyebrow?: string | null;
   lede?: string | null;
+  /** The standfirst as already-rendered HTML: prose comes from the one server
+   * renderer. */
+  ledeHtml?: string | null;
   crumbs?: Crumb[] | null;
   /** The page's commands, in the aside cell. */
   aside?: ReactNode;
@@ -39,7 +42,7 @@ export type MastheadProps = {
 
 /** The page title block: eyebrow, display title, accent rule, lede, and an
  * optional aside holding the page's commands. Ported from editorial/Masthead. */
-export function Masthead({ title, eyebrow, lede, crumbs, aside }: MastheadProps) {
+export function Masthead({ title, eyebrow, lede, ledeHtml, crumbs, aside }: MastheadProps) {
   return (
     <div className={styles.masthead}>
       <div className={styles.body}>
@@ -47,7 +50,11 @@ export function Masthead({ title, eyebrow, lede, crumbs, aside }: MastheadProps)
         {eyebrow ? <span className="eyebrow">{eyebrow}</span> : null}
         <h1 className="display">{title}</h1>
         <div className="rule-accent" />
-        {lede ? <p className="lede">{lede}</p> : null}
+        {ledeHtml ? (
+          <div className="lede" dangerouslySetInnerHTML={{ __html: ledeHtml }} />
+        ) : lede ? (
+          <p className="lede">{lede}</p>
+        ) : null}
       </div>
       {aside ? <div className={styles.aside}>{aside}</div> : null}
     </div>

@@ -159,11 +159,19 @@ export function Rail({
   symbolStyle,
   drawerOpen,
   onNavigate,
+  world = null,
+  worldNavItems = null,
+  worldActiveId = null,
+  worldPages = [],
 }: {
   current_user: CurrentUser | null;
   symbolStyle: SymbolStyle;
   drawerOpen: boolean;
   onNavigate: () => void;
+  world?: WorldContextValue | null;
+  worldNavItems?: NavItem[] | null;
+  worldActiveId?: string | null;
+  worldPages?: PageLink[];
 }) {
   return (
     <aside
@@ -172,11 +180,22 @@ export function Rail({
       aria-label="Navigazione laterale"
     >
       <div className={styles.inner}>
-        <GlobalRailBody
-          current_user={current_user}
-          symbolStyle={symbolStyle}
-          onNavigate={onNavigate}
-        />
+        {world && worldNavItems ? (
+          <WorldRailBody
+            world={world}
+            items={worldNavItems}
+            pageLinks={worldPages}
+            symbolStyle={symbolStyle}
+            activeId={worldActiveId}
+            onNavigate={onNavigate}
+          />
+        ) : (
+          <GlobalRailBody
+            current_user={current_user}
+            symbolStyle={symbolStyle}
+            onNavigate={onNavigate}
+          />
+        )}
         <div className={styles.foot}>
           <Button
             variant="text"

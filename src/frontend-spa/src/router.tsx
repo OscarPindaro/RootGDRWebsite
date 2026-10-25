@@ -1,7 +1,8 @@
 import { createBrowserRouter, Navigate } from "react-router";
 import { Shell } from "./components/layout/shell";
 import { WorldsNewPage } from "./pages/worlds/WorldsNewPage";
-import { WorldOverviewPlaceholder } from "./pages/worlds/WorldOverviewPlaceholder";
+import { WorldOverviewPage } from "./pages/worlds/WorldOverviewPage";
+import { WorldScope } from "./routes/world-scope";
 import { WorldsPage } from "./pages/worlds/WorldsPage";
 import { ErrorPage } from "./pages/errors/ErrorPage";
 import { RequireGuest } from "./routes/guards";
@@ -31,10 +32,17 @@ export const router = createBrowserRouter([
         children: [
           { path: "/worlds", element: <WorldsPage />, handle: { title: "I tuoi mondi" } },
           { path: "/worlds/new", element: <WorldsNewPage />, handle: { title: "Nuovo mondo" } },
+        ],
+      },
+      {
+        // World scope: Shell inside the world payload provider, so the rail
+        // shows the world identity, counts and pages.
+        path: "/worlds/:worldId",
+        element: <WorldScope />,
+        children: [
           {
-            path: "/worlds/:worldId",
-            element: <WorldOverviewPlaceholder />,
-            handle: { title: "Mondo" },
+            index: true,
+            element: <WorldOverviewPage />,
           },
         ],
       },
