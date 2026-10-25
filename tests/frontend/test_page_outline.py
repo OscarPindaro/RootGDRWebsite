@@ -14,7 +14,8 @@ import pytest
 
 from backend.content.constants import ContentKind
 from backend.content.references import Backlink
-from backend.navigation import CardItem, Crumb, WorldContext
+from backend.navigation import CardItem, Crumb, Option, WorldContext
+from backend.npcs.schemas import NpcTrack, NpcTracks
 
 pytestmark = pytest.mark.frontend
 
@@ -213,6 +214,16 @@ def _npc_props() -> dict:
         "can_manage": True,
         "animals": [],
         "tints": [],
+        "tracks": NpcTracks(
+            fatigue=NpcTrack(capacity=4, marked=0),
+            wounds=NpcTrack(capacity=2, marked=0),
+            wear=NpcTrack(capacity=3, marked=0),
+            morale=NpcTrack(capacity=4, marked=0),
+        ),
+        "tracks_version": 1,
+        "capacity_options": [
+            Option(value=str(value), label=str(value)) for value in range(5)
+        ],
         "links": _backlinks(),
         "short_html": "<p>Presidia la radura.</p>",
         "body_html": "<p>È entrata nel bosco.</p>",

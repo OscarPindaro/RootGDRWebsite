@@ -1,12 +1,13 @@
-from typing import Annotated
+from typing import Annotated, Literal
 
-from pydantic import Field, field_validator
+from pydantic import Field, field_validator, model_validator
 
-from ..concurrency import VersionedResponse
+from ..concurrency import VersionedResponse, VersionedUpdate
 from ..content.constants import ANIMALS, DEFAULT_ANIMAL, DEFAULT_TINT, Tint
 from ..content.policy import ContentUpdate
 from ..schemas import AppBaseModel, TimestampMixin, UUIDField
 from ..users.schemas import UserResponse
+from .constants import NPC_TRACK_CAPACITY
 
 
 class NpcCreate(AppBaseModel):
@@ -57,3 +58,54 @@ class NpcSummary(AppBaseModel, TimestampMixin, VersionedResponse):
 class NpcResponse(NpcSummary):
     body: Annotated[str, Field(default="")]
     created_by: Annotated[UserResponse, Field(description="Master who wrote it")]
+
+
+NpcTrackKey = Literal["fatigue", "wounds", "wear", "morale"]
+
+
+class NpcTrack(AppBaseModel):
+    capacity: Annotated[int, Field(ge=0, le=NPC_TRACK_CAPACITY)]
+    marked: Annotated[int, Field(ge=0)]
+
+    @model_validator(mode="after")
+    def _marked_within_capacity(self) -> "NpcTrack":
+        if self.marked > self.capacity:
+            raise ValueError("marked cannot exceed capacity")
+        return self
+
+
+def empty_npc_track() -> NpcTrack:
+    return NpcTrack(capacity=0, marked=0)
+
+
+class NpcTracks(AppBaseModel):
+    fatigue: Annotated[NpcTrack, Field(default_factory=empty_npc_track)]
+    wounds: Annotated[NpcTrack, Field(default_factory=empty_npc_track)]
+    wear: Annotated[NpcTrack, Field(default_factory=empty_npc_track)]
+    morale: Annotated[NpcTrack, Field(default_factory=empty_npc_track)]
+
+
+class NpcTracksUpdate(VersionedUpdate):
+    tracks: NpcTracks
+
+
+class NpcTrackCapacities(AppBaseModel):
+    fatigue: Annotated[int, Field(ge=0, le=NPC_TRACK_CAPACITY)]
+    wounds: Annotated[int, Field(ge=0, le=NPC_TRACK_CAPACITY)]
+    wear: Annotated[int, Field(ge=0, le=NPC_TRACK_CAPACITY)]
+    morale: Annotated[int, Field(ge=0, le=NPC_TRACK_CAPACITY)]
+
+
+class NpcTrackMarkRequest(AppBaseModel):
+    track: NpcTrackKey
+    marked: Annotated[int, Field(ge=0)]
+    expected_version: Annotated[int, Field(ge=1)]
+
+
+class NpcTrackCapacitiesRequest(NpcTrackCapacities):
+    expected_version: Annotated[int, Field(ge=1)]
+
+
+class NpcTracksResponse(AppBaseModel, VersionedResponse):
+    npc_id: Annotated[UUIDField, Field(description="NPC ID")]
+    tracks: NpcTracks

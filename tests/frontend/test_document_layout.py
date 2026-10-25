@@ -20,7 +20,8 @@ import pytest
 from backend.content.constants import ContentKind
 from backend.content.references import Backlink
 from backend.content.view_helpers import animal_options, shape_options, tint_options
-from backend.navigation import Crumb, WorldContext
+from backend.navigation import Crumb, Option, WorldContext
+from backend.npcs.schemas import NpcTrack, NpcTracks
 
 pytestmark = pytest.mark.frontend
 
@@ -131,6 +132,16 @@ def _npc_props(links=None, *, heading=None, can_manage=True) -> dict:
         "can_manage": can_manage,
         "animals": animal_options(),
         "tints": tint_options(),
+        "tracks": NpcTracks(
+            fatigue=NpcTrack(capacity=4, marked=2),
+            wounds=NpcTrack(capacity=2, marked=0),
+            wear=NpcTrack(capacity=3, marked=1),
+            morale=NpcTrack(capacity=4, marked=0),
+        ),
+        "tracks_version": 3,
+        "capacity_options": [
+            Option(value=str(value), label=str(value)) for value in range(5)
+        ],
         "links": links,
     }
 
@@ -534,6 +545,26 @@ def test_the_read_only_document_keeps_its_measure(
         ("pages.sessions.SessionDetail", _session_props),
     ],
 )
+def test_a_document_without_backlinks_has_one_column(component, component_name, props):
+    page = component.mount(component_name, props=props(links=None))
+
+    _assert_single_column(page)
+
+
+# The NPC keeps its backlinks under the document: its two columns are the
+# portrait with the stat card beside the identity, and the references become a
+# full-width strip after it (the owner's 2026-10-25 layout decision).
+NPC_LINKS_BELOW = ("pages.npcs.NpcDetail", _npc_props)
+
+
+@pytest.mark.parametrize(
+    ("component_name", "props"),
+    [
+        ("pages.characters.CharacterDetail", _character_props),
+        ("pages.places.PlaceDetail", _place_props),
+        ("pages.sessions.SessionDetail", _session_props),
+    ],
+)
 def test_the_backlinks_are_the_direct_right_column_child(
     component, component_name, props
 ):
@@ -543,6 +574,32 @@ def test_the_backlinks_are_the_direct_right_column_child(
     assert aside["hasLinks"], "the backlinks panel is not in the aside"
     assert not main["hasLinks"], "the backlinks panel is still inside the main column"
     assert aside["x"] >= main["x"] + main["width"], "the aside is not to the right"
+
+
+def _npc_link_geometry(page) -> dict:
+    """Grid and backlinks positions in document coordinates for the NPC."""
+    return page.evaluate(
+        """() => {
+            const grid = document.querySelector('.grid-document');
+            const panel = [...document.querySelectorAll('aside')]
+                .find(aside => aside.getAttribute('aria-label') === 'Materiale collegato');
+            const top = el => Math.round(el.getBoundingClientRect().top + window.scrollY);
+            const bottom = el => Math.round(el.getBoundingClientRect().bottom + window.scrollY);
+            return {gridTop: top(grid), gridBottom: bottom(grid),
+                    panelTop: top(panel), panelBottom: bottom(panel),
+                    hasLinks: Boolean(panel.querySelector('.links'))};
+        }"""
+    )
+
+
+def test_the_npc_backlinks_follow_the_document(component):
+    page = component.mount("pages.npcs.NpcDetail", props=_npc_props(links=_backlinks()))
+
+    layout = _npc_link_geometry(page)
+    assert layout["hasLinks"], "the backlinks panel is missing"
+    assert layout["panelTop"] >= layout["gridBottom"], (
+        "the backlinks must follow the two-column document"
+    )
 
 
 @pytest.mark.parametrize(
@@ -652,8 +709,10 @@ def test_the_aside_returns_beside_the_document_when_the_page_can_hold_it(compone
 
 
 def test_every_detail_page_reflows_at_the_same_document_width(component):
-    """One contract for the six pages, not one breakpoint per caller."""
+    """One contract for the aside-right pages, not one breakpoint per caller."""
     for component_name, props, _ in DOCUMENT_PAGES:
+        if component_name == NPC_LINKS_BELOW[0]:
+            continue
         page = component.mount(component_name, props=props(links=_backlinks()))
 
         page.set_viewport_size({"width": 901, "height": 900})
@@ -667,6 +726,13 @@ def test_every_detail_page_reflows_at_the_same_document_width(component):
         assert aside["x"] >= main["x"] + main["width"] - 1, (
             f"{component_name} at 1440px"
         )
+
+    name, props = NPC_LINKS_BELOW
+    page = component.mount(name, props=props(links=_backlinks()))
+    for width in (901, 1440):
+        page.set_viewport_size({"width": width, "height": 900})
+        layout = _npc_link_geometry(page)
+        assert layout["panelTop"] >= layout["gridBottom"] - 1, f"{name} at {width}px"
 
 
 @pytest.mark.parametrize("width", (390, 1440))

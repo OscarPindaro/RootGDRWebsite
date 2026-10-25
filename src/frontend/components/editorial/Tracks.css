@@ -1,0 +1,180 @@
+/* NPC and character play tracks: a compact at-the-table control. */
+/* The card variant is the manual stat block under a portrait: an ink frame and
+   the readout right-aligned next to the boxes. */
+.tracks--card {
+  border: 1px solid var(--line-ink);
+  padding: var(--sp-2) var(--sp-3);
+  gap: var(--sp-2);
+  margin: 0;
+  min-width: 0;
+  background: var(--surface);
+}
+
+/* The manual stat block: label and count on one line, the marks underneath.
+   The portrait column is narrow, so a single three-column row would force the
+   readout past the card's own edge. */
+.tracks--card .tracks__row {
+  grid-template-columns: 1fr auto;
+  gap: var(--sp-1) var(--sp-2);
+  min-width: 0;
+}
+
+.tracks--card .tracks__label { grid-column: 1; grid-row: 1; }
+.tracks--card .tracks__readout { grid-column: 2; grid-row: 1; margin: 0; }
+.tracks--card .tracks__controls {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+.tracks--card .tracks__box {
+  width: var(--sp-8);
+  height: var(--sp-8);
+}
+
+.tracks--card .tracks__empty,
+.tracks--card .tracks__hint { padding-bottom: var(--sp-1); }
+
+.tracks--card .tracks__capacity-form {
+  grid-template-columns: 1fr;
+  margin-top: var(--sp-3);
+}
+
+@media (max-width: 600px) {
+  .tracks--card .tracks__box {
+    width: var(--touch-target);
+    height: var(--touch-target);
+  }
+}
+
+.tracks {
+  display: grid;
+  gap: var(--sp-3);
+  margin: var(--sp-5) 0;
+}
+
+.tracks__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--sp-2);
+}
+
+.tracks--card .tracks__head { justify-content: flex-start; }
+
+
+.tracks__config summary {
+  font-family: var(--sans);
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+
+.tracks__capacity-form {
+  display: grid;
+  gap: var(--sp-3);
+  margin-top: var(--sp-3);
+  max-width: 26rem;
+}
+
+.tracks__hint,
+.tracks__empty {
+  margin: 0;
+  color: var(--muted);
+  font-family: var(--sans);
+  font-size: var(--text-sm);
+}
+
+.tracks__list {
+  display: grid;
+  gap: var(--sp-2);
+}
+
+.tracks__row {
+  display: grid;
+  grid-template-columns: minmax(5.5rem, auto) 1fr auto;
+  align-items: center;
+  gap: var(--sp-3);
+}
+
+.tracks__label {
+  font-family: var(--sans);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+}
+
+.tracks__controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+.tracks__marks,
+.tracks__clear {
+  margin: 0;
+}
+
+.tracks__boxes {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-1);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.tracks__box {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: var(--touch-target);
+  height: var(--touch-target);
+  cursor: pointer;
+}
+
+.tracks__box input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.tracks__mark {
+  width: var(--sp-6);
+  height: var(--sp-6);
+  border: var(--rule-ink);
+  background: var(--surface);
+}
+
+.tracks__mark--on {
+  background: var(--ink);
+}
+
+.tracks__box input:focus-visible + .tracks__mark {
+  outline: var(--rule-ink);
+  outline-offset: var(--sp-1);
+}
+
+.tracks__readout {
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: var(--text-xs);
+}
+
+@media (max-width: 600px) {
+  .tracks__row {
+    grid-template-columns: 1fr auto;
+    row-gap: var(--sp-1);
+  }
+
+  .tracks__controls,
+  .tracks__boxes--readonly {
+    grid-column: 1 / -1;
+  }
+}

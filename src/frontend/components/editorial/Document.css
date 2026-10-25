@@ -87,6 +87,10 @@
    17rem identity — the portrait goes above the identity and stops at 13.75rem.
    The threshold is in rem, so it grows with the reader's default text size
    instead of holding a 15rem portrait beside an identity too narrow to read. */
+/* The portrait column keeps its own measure; the stat card under it shares
+   that measure instead of stretching the whole row. */
+.document__face .tracks--card { width: 100%; }
+
 @container document-column (max-width: 34.5rem) {
   /* nel documento il volto va sopra l'identità e non a tutta larghezza */
   .document__head {
@@ -94,4 +98,5 @@
     gap: 1.5rem;
   }
   .document__face { max-width: 13.75rem; }
+  .document__face .image-editor__media { width: 100%; max-width: none; }
 }

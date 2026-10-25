@@ -1,0 +1,82 @@
+{#def subject, tracks, version, dom_id, mark_url, capacity_url, capacity_options, can_manage=False, locked=False, error=None, mode="inline", heading=None #}
+{#css editorial/Tracks.css, common/Button.css, common/Field.css, common/Icon.css #}
+{% set track_labels = {"fatigue": "Fatica", "wounds": "Ferite", "wear": "Usura", "morale": "Morale"} %}
+{% set track_keys = ["fatigue", "wounds", "wear", "morale"] %}
+<section class="tracks{% if mode == "card" %} tracks--card{% endif %}" id="{{ dom_id }}" aria-labelledby="{{ dom_id }}-title"
+  {% if error %}data-toast="{{ error }}"{% endif %}>
+  <div class="tracks__head">
+    <span class="eyebrow" id="{{ dom_id }}-title">{{ heading or "Scheda rapida" }}</span>
+    {% if can_manage and not locked %}
+    <details class="tracks__config">
+      <summary>Configura capacità</summary>
+      <form class="tracks__capacity-form" method="post" action="{{ capacity_url }}"
+            hx-post="{{ capacity_url }}" hx-target="#{{ dom_id }}" hx-swap="outerHTML">
+        <input type="hidden" name="expected_version" value="{{ version }}">
+        {% for key in track_keys %}
+        {% set track = tracks|attr(key) %}
+        <common.Field :label="track_labels[key]" :name="key" type="select"
+          :options="capacity_options" :value="track.capacity|string" />
+        {% endfor %}
+        <common.Button variant="secondary" size="sm" type="submit">Salva capacità</common.Button>
+      </form>
+      <p class="tracks__hint">Ridurre una capacità sotto le caselle segnate non è consentito.</p>
+    </details>
+    {% endif %}
+  </div>
+
+  {% if locked %}<p class="tracks__hint">Sblocca il documento per segnare i tracciati.</p>{% endif %}
+
+  {% set configured = tracks.fatigue.capacity > 0 or tracks.wounds.capacity > 0 or tracks.wear.capacity > 0 or tracks.morale.capacity > 0 %}
+  {% if not configured %}
+  <p class="tracks__empty">{% if mode == "card" %}Configura{% else %}Nessun tracciato configurato.{% endif %}</p>
+  {% else %}
+  <div class="tracks__list">
+    {% for key in track_keys %}
+    {% set track = tracks|attr(key) %}
+    {% if track.capacity > 0 %}
+    <div class="tracks__row">
+      <span class="tracks__label">{{ track_labels[key] }}</span>
+      {% if can_manage and not locked %}
+      <div class="tracks__controls">
+        <form class="tracks__marks" method="post" action="{{ mark_url }}"
+              hx-post="{{ mark_url }}" hx-target="#{{ dom_id }}" hx-swap="outerHTML"
+              hx-trigger="change">
+          <input type="hidden" name="track" value="{{ key }}">
+          <input type="hidden" name="expected_version" value="{{ version }}">
+          <fieldset class="tracks__boxes">
+            <legend class="sr-only">{{ track_labels[key] }}</legend>
+            {% for box in range(track.capacity) %}
+            <label class="tracks__box">
+              <input type="radio" name="marked" value="{{ box + 1 }}"
+                     aria-label="{{ subject }}, {{ track_labels[key] }}, casella {{ box + 1 }} di {{ track.capacity }}"
+                     {% if box + 1 == track.marked %}checked{% endif %}>
+              <span class="tracks__mark{% if box < track.marked %} tracks__mark--on{% endif %}" aria-hidden="true"></span>
+            </label>
+            {% endfor %}
+          </fieldset>
+        </form>
+        {% if track.marked > 0 %}
+        <form class="tracks__clear" method="post" action="{{ mark_url }}"
+              hx-post="{{ mark_url }}" hx-target="#{{ dom_id }}" hx-swap="outerHTML">
+          <input type="hidden" name="track" value="{{ key }}">
+          <input type="hidden" name="expected_version" value="{{ version }}">
+          <input type="hidden" name="marked" value="0">
+          <common.Button variant="text" size="xs" type="submit" :label="'Svuota ' ~ track_labels[key]">Svuota</common.Button>
+        </form>
+        {% endif %}
+      </div>
+      {% else %}
+      <span class="tracks__boxes tracks__boxes--readonly" role="img"
+            aria-label="{{ track_labels[key] }}: {{ track.marked }} su {{ track.capacity }}">
+        {% for box in range(track.capacity) %}
+        <span class="tracks__mark{% if box < track.marked %} tracks__mark--on{% endif %}" aria-hidden="true"></span>
+        {% endfor %}
+      </span>
+      {% endif %}
+      <span class="tracks__readout" aria-hidden="true">{{ track.marked }} / {{ track.capacity }}</span>
+    </div>
+    {% endif %}
+    {% endfor %}
+  </div>
+  {% endif %}
+</section>

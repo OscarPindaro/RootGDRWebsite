@@ -1,6 +1,8 @@
-{#def world, world_context, nav, npc, can_manage, crumbs, animals, tints, pages=None, short_html=None, body_html=None, links=None, current_user=None, auto_edit=False #}
-{#css editorial/Document.css, common/Button.css, common/Pill.css, layout/UserMenu.css, common/Avatar.css, common/Menu.css, layout/Page.css, common/ChoiceGrid.css, editorial/ImageEditor.css, editorial/DocEdit.css, editorial/DocIdentity.css, editorial/DocSummary.css, common/VStack.css, common/Tooltip.css, common/SaveIndicator.css, common/HStack.css, common/Grid.css, common/Dialog.css, editorial/Docbar.css, common/ConfirmDialog.css, layout/Rail.css, layout/Topbar.css, layout/Palette.css, common/Alert.css, common/RequestFallback.css, common/Icon.css, common/Mark.css, editorial/Crumbs.css, editorial/Face.css, editorial/Links.css, editorial/PublicationStatus.css, editorial/ReportPanel.css #}
+{#def world, world_context, nav, npc, can_manage, crumbs, animals, tints, pages=None, short_html=None, body_html=None, links=None, current_user=None, auto_edit=False, tracks=None, tracks_version=None, capacity_options=None #}
+{#css editorial/Document.css, common/Button.css, common/Pill.css, layout/UserMenu.css, common/Avatar.css, common/Menu.css, layout/Page.css, common/ChoiceGrid.css, editorial/ImageEditor.css, editorial/DocEdit.css, editorial/DocIdentity.css, editorial/DocSummary.css, common/VStack.css, common/Tooltip.css, common/SaveIndicator.css, common/HStack.css, common/Grid.css, common/Dialog.css, editorial/Docbar.css, common/ConfirmDialog.css, layout/Rail.css, layout/Topbar.css, layout/Palette.css, common/Alert.css, common/RequestFallback.css, common/Icon.css, common/Mark.css, editorial/Crumbs.css, editorial/Face.css, editorial/Links.css, editorial/PublicationStatus.css, editorial/ReportPanel.css, editorial/Tracks.css, common/Field.css, common/Toast.css #}
+{#js common/Toast.js, layout/Page.js #}
 <layout.Page :title="npc.name" current_user={{ current_user }} :world="world_context" :nav="nav" :pages="pages" active="npc">
+  <common.Toast />
   <editorial.Crumbs :items="crumbs" />
 
   <editorial.Docbar
@@ -16,13 +18,20 @@
       <div class="document document--sized">
         <div class="document__head">
           <div class="document__face document__face--editor">
-            <editorial.ImageEditor :world_id="world.id" owner_kind="npc" :owner_id="npc.id"
-              :upload_url="'/api/worlds/' ~ world.id ~ '/npcs/' ~ npc.id ~ '/image'"
-              :fallback_action="'/worlds/' ~ world.id ~ '/npcs/' ~ npc.id ~ '/image'"
-              :image_url="npc.image_url" :can_manage="can_manage" :locked="npc.locked"
-              :version="npc.version" :tint="npc.tint" :symbol="npc.animal"
-              symbol_name="animal" symbol_kind="emoji" :symbol_options="animals" :tints="tints"
-              :label="'Immagine di ' ~ npc.name" />
+            <common.VStack gap=5>
+              <editorial.ImageEditor :world_id="world.id" owner_kind="npc" :owner_id="npc.id"
+                :upload_url="'/api/worlds/' ~ world.id ~ '/npcs/' ~ npc.id ~ '/image'"
+                :fallback_action="'/worlds/' ~ world.id ~ '/npcs/' ~ npc.id ~ '/image'"
+                :image_url="npc.image_url" :can_manage="can_manage" :locked="npc.locked"
+                :version="npc.version" :tint="npc.tint" :symbol="npc.animal"
+                symbol_name="animal" symbol_kind="emoji" :symbol_options="animals" :tints="tints"
+                :label="'Immagine di ' ~ npc.name" />
+              <editorial.Tracks :subject="npc.name" :tracks="tracks" :version="tracks_version"
+                dom_id="npc-tracks" mode="card" heading="Scheda"
+                :mark_url="'/worlds/' ~ world.id ~ '/npcs/' ~ npc.id ~ '/tracks/mark'"
+                :capacity_url="'/worlds/' ~ world.id ~ '/npcs/' ~ npc.id ~ '/tracks/capacity'"
+                :capacity_options="capacity_options" :can_manage="can_manage" :locked="npc.locked" />
+            </common.VStack>
           </div>
           <div class="document__id">
             <editorial.DocIdentity :base="'/worlds/' ~ world.id ~ '/npcs/' ~ npc.id"
@@ -48,10 +57,10 @@
         </div>
       </div>
     </div>
-    {% if links %}
-    <common.VStack element="aside" aria-label="Materiale collegato">
-      <editorial.Links :groups="links" />
-    </common.VStack>
-    {% endif %}
   </common.Grid>
+  {% if links %}
+  <common.VStack element="aside" aria-label="Materiale collegato">
+    <editorial.Links :groups="links" />
+  </common.VStack>
+  {% endif %}
 </layout.Page>

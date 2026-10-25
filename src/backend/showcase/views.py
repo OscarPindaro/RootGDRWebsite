@@ -6,7 +6,9 @@ from ..auth.dependencies import get_optional_user
 from ..content.view_helpers import animal_options, shape_options, tint_options
 from ..dependencies import get_catalog_dep, get_db_session
 from ..drawings.schemas import PolygonNode, SceneDocument
-from ..navigation import ButtonGroupOption, CardItem
+from ..navigation import ButtonGroupOption, CardItem, Option
+from ..npcs.constants import NPC_TRACK_CAPACITY
+from ..npcs.schemas import NpcTrack, NpcTracks
 from ..users.schemas import User
 from ..users.service import get_all_users
 from .planning import router as planning_router
@@ -103,6 +105,16 @@ async def showcase(
         ],
         showcase_people=[
             ButtonGroupOption(value=user.email, label=user.email) for user in users
+        ],
+        showcase_tracks=NpcTracks(
+            fatigue=NpcTrack(capacity=4, marked=2),
+            wounds=NpcTrack(capacity=2, marked=0),
+            wear=NpcTrack(capacity=3, marked=1),
+            morale=NpcTrack(capacity=4, marked=0),
+        ),
+        showcase_capacity_options=[
+            Option(value=str(value), label="Non usato" if value == 0 else str(value))
+            for value in range(NPC_TRACK_CAPACITY + 1)
         ],
         roles=[
             ButtonGroupOption(value="player", label="Giocatore"),

@@ -24,7 +24,10 @@ from ..libraries.models import (  # noqa: F401
     SceneLibraryModel,
     SceneSectionModel,
 )
-from ..npcs.models import NpcModel  # noqa: F401
+from ..npcs.models import (  # noqa: F401
+    NpcModel,
+    NpcTracksModel,
+)
 from ..pages.models import PageModel  # noqa: F401
 from ..places.models import PlaceModel  # noqa: F401
 from ..reports.models import (  # noqa: F401
@@ -48,6 +51,7 @@ __all__ = [
     "ImageRevisionModel",
     "InvitationModel",
     "NpcModel",
+    "NpcTracksModel",
     "PageModel",
     "PlaceModel",
     "ReferenceModel",
