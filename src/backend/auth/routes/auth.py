@@ -12,7 +12,9 @@ from ...config import AppConfig, get_app_config
 from ...db.enums import UserRole
 from ...dependencies import get_db_session
 from ...users.models import UserModel
+from ...users.schemas import User as UserResponse
 from ...worlds.invites import apply_pending_invites
+from ..dependencies import get_current_user
 from ..exceptions import AuthError, InvalidCredentials, InvalidToken
 from ..schemas import (
     AuthOptionsResponse,
@@ -75,6 +77,24 @@ async def auth_options(config: AppConfig = Depends(get_app_config)):
         dev_login=config.env == "dev",
         dev_login_email=config.auth.bootstrap_admin_email if config.auth else None,
     )
+
+
+@router.get(
+    "/auth/me",
+    response_model=UserResponse,
+    responses={
+        200: {"description": "The authenticated user"},
+        401: {"description": "No valid access token and no recoverable session"},
+    },
+)
+async def auth_me(user: UserResponse = Depends(get_current_user)) -> UserResponse:
+    """The authenticated user, for a client-rendered session.
+
+    Same contract as every protected endpoint. The cookie-based session
+    self-heals inside ``get_current_user``: an expired access token with a
+    valid refresh cookie comes back as fresh cookies on the response.
+    """
+    return user
 
 
 @router.post(
