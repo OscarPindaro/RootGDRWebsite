@@ -37,9 +37,11 @@ so working and showing do not take turns.
   The JSON form is what `.pi/extensions/harness.ts` renders in Pi's footer:
   `work`, `show` and the test `backend` port are OSC 8 links to `localhost`,
   refreshed at session start, after an agent run settles, and on
-  `/harness-status` or `ctrl+shift+h`. The same extension exposes
-  `/spin-up [local|docker]` and `/spin-down`, which run `harness env up` and
-  `harness env teardown` for this worktree and then refresh the footer.
+  `/harness-status` or `ctrl+shift+h`. A `REC` chip marks an active replay
+  recording, which `harness doctor` also warns about. The same extension
+  exposes `/spin-up [local|docker]` and `/spin-down`, which run
+  `harness env up` and `harness env teardown` for this worktree and then
+  refresh the footer.
 
 ## Notes and limits
 

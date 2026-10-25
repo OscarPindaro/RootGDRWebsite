@@ -35,6 +35,7 @@ interface TestStatus {
 
 interface HarnessStatus {
 	worktree: string;
+	replay_recording: boolean;
 	dev: DevStatus | null;
 	test: TestStatus | null;
 }
@@ -68,6 +69,9 @@ function formatPort(theme: Theme, port: PortStatus): string {
 
 function formatLine(status: HarnessStatus, theme: Theme): string {
 	const parts = [theme.fg("dim", "harness")];
+	if (status.replay_recording) {
+		parts.push(theme.fg("warning", "REC"));
+	}
 	if (status.dev) {
 		// The dev database port is fixed and not worth the footer width.
 		const ports = status.dev.ports.filter((port) => port.name !== "database");

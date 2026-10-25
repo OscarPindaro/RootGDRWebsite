@@ -19,6 +19,7 @@ from ..test import ports as test_ports
 from ..test import state as test_state
 
 console = Console()
+_RECORDING_FLAG = Path("harness-artifacts/replay/.recording.json")
 
 
 class PortStatus(BaseModel):
@@ -43,6 +44,7 @@ class TestStatus(BaseModel):
 
 class HarnessStatus(BaseModel):
     worktree: Path
+    replay_recording: bool
     dev: DevStatus | None
     test: TestStatus | None
 
@@ -58,6 +60,7 @@ def collect(root: Path | None = None) -> HarnessStatus:
     test = test_state.read(worktree)
     return HarnessStatus(
         worktree=worktree,
+        replay_recording=(worktree / _RECORDING_FLAG).is_file(),
         dev=(
             DevStatus(
                 worktree=dev.worktree,
@@ -117,3 +120,5 @@ def register_command(app: typer.Typer) -> None:
         else:
             ports = "  ".join(_render_port(port) for port in report.test.ports)
             console.print(f"test     {report.test.mode.value} {ports}")
+        if report.replay_recording:
+            console.print("[yellow]replay   recording[/yellow]")

@@ -34,6 +34,9 @@ ports should open the page when clicked.
 - `/spin-up [local|docker]` and `/spin-down` run `harness env up` and
   `harness env teardown` for this worktree from the editor, then refresh the
   footer. They are user commands: the model keeps using the CLI through bash.
+- `replay_recording` reports whether `harness-artifacts/replay/.recording.json`
+  exists — the same signal `harness doctor` uses. The footer shows a `REC` chip
+  while it does, because a forgotten recording captures what the user does next.
 - A failed read degrades to `harness unavailable`; the extension never blocks a
   turn and never raises into the session.
 
@@ -63,6 +66,7 @@ ports should open the page when clicked.
 - `REQ-0025/T01` — the CLI report and the footer widget, including tests and
   this documentation.
 - `REQ-0025/T02` — `/spin-up` and `/spin-down` in the same extension.
+- `REQ-0025/T03` — the replay recording indicator.
 
 ## Remaining uncertainty
 

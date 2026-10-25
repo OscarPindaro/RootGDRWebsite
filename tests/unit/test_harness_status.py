@@ -122,11 +122,24 @@ def test_collect_without_stacks(
 
     assert report.dev is None
     assert report.test is None
+    assert report.replay_recording is False
+
+
+def test_collect_reports_an_active_replay_recording(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    monkeypatch.setattr(status.test_state, "state_dir", lambda root=None: tmp_path)
+    flag = tmp_path / "harness-artifacts" / "replay" / ".recording.json"
+    flag.parent.mkdir(parents=True)
+    flag.write_text("{}")
+
+    assert status.collect(tmp_path).replay_recording is True
 
 
 def test_command_emits_json(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
     report = status.HarnessStatus(
         worktree=tmp_path,
+        replay_recording=True,
         dev=status.DevStatus(
             worktree=tmp_path,
             work_port=8001,
@@ -145,6 +158,7 @@ def test_command_emits_json(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> 
     payload = json.loads(result.output)
     assert payload == {
         "worktree": str(tmp_path),
+        "replay_recording": True,
         "dev": {
             "worktree": str(tmp_path),
             "work_port": 8001,
@@ -162,7 +176,9 @@ def test_command_reports_missing_stacks(
     monkeypatch.setattr(
         status,
         "collect",
-        lambda: status.HarnessStatus(worktree=tmp_path, dev=None, test=None),
+        lambda: status.HarnessStatus(
+            worktree=tmp_path, replay_recording=True, dev=None, test=None
+        ),
     )
     app = _app()
 
@@ -171,3 +187,4 @@ def test_command_reports_missing_stacks(
     assert result.exit_code == 0
     assert "dev      not started" in result.output
     assert "test     not active" in result.output
+    assert "replay   recording" in result.output

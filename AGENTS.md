@@ -316,9 +316,10 @@ uv run harness env teardown
   work, showcase and test backend ports as clickable links. Refresh it with
   `/harness-status` or `ctrl+shift+h`; it also refreshes at session start and
   after an agent run settles. It never blocks a turn, and a failed read shows
-  `harness unavailable`. `/spin-up [local|docker]` and `/spin-down` run
-  `harness env up` and `harness env teardown` for this worktree; they are
-  commands for the user, not tools for the model.
+  `harness unavailable`, and a `REC` chip while a replay recording is active.
+  `/spin-up [local|docker]` and `/spin-down` run `harness env up` and
+  `harness env teardown` for this worktree; they are commands for the user, not
+  tools for the model.
 - **Removing a worktree removes its environments with it.** Tear them down
   first — `harness dev down` and `harness env teardown` — because the harness
   state is keyed to the worktree path: once the directory is gone the CLI can no
