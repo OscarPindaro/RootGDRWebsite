@@ -1,3 +1,13 @@
+# Stage 1: the client SPA bundle, built once per image build and copied into
+# the served source tree (react-frontend-plan): a throwaway node stage keeps
+# node tooling out of the runtime image.
+FROM node:22-slim AS spa
+WORKDIR /build
+COPY src/frontend-spa/package.json src/frontend-spa/package-lock.json ./
+RUN npm ci --no-audit --no-fund
+COPY src/frontend-spa/ .
+RUN npm run build
+
 FROM python:3.14-slim
 
 ENV PYTHONUNBUFFERED=1 \
@@ -29,6 +39,7 @@ RUN uv sync --frozen --no-dev --no-install-project && uv cache clean
 COPY --chown=appuser:appuser src/ ./src/
 COPY --chown=appuser:appuser alembic/ ./alembic/
 COPY --chown=appuser:appuser alembic.ini LICENSE ./
+COPY --from=spa --chown=appuser:appuser /build/dist ./src/frontend-spa/dist/
 
 RUN uv sync --frozen --no-dev && uv cache clean
 

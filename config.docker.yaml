@@ -15,3 +15,7 @@ frontend:
   enabled: true
   components_dir: src/frontend/components
   static_dir: src/frontend/static
+  # The SPA bundle is copied into the image (Dockerfile spa stage); the
+  # catch-all serves client routes the JinjaX views do not own, so enabling
+  # it now is safe — at cutover the views switch off and it takes over.
+  spa_dir: src/frontend-spa/dist
