@@ -92,6 +92,18 @@ class WorldResponse(AppBaseModel, TimestampMixin, VersionedResponse):
         list[WorldMemberResponse] | None,
         Field(default=None, description="World members, when requested"),
     ]
+    viewer_role: Annotated[
+        WorldRole | None,
+        Field(
+            default=None,
+            description=(
+                "The requesting user's effective role, resolved by routes that "
+                "receive the user — the client-rendered interface needs it on "
+                "every world payload, where the HTML views had the summary "
+                "mapping."
+            ),
+        ),
+    ]
 
 
 class WorldSummary(AppBaseModel):

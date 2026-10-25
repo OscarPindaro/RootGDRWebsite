@@ -17,6 +17,7 @@ from .service import (
     create_world,
     delete_world,
     get_world,
+    get_world_role,
     get_worlds,
     read_world_image,
     update_world,
@@ -26,8 +27,15 @@ from .service import (
 router = APIRouter(prefix="/api/worlds", tags=["worlds"])
 
 
-def _to_response(world: WorldModel) -> WorldResponse:
-    return WorldResponse.model_validate(world)
+async def _to_response(
+    db: AsyncSession, world: WorldModel, user: User
+) -> WorldResponse:
+    """One world payload: the model plus the requesting user's role, which the
+    client-rendered interface needs on every payload (the HTML views had the
+    summary mapping)."""
+    response = WorldResponse.model_validate(world)
+    response.viewer_role = await get_world_role(db, world, user)
+    return response
 
 
 @router.post("/", response_model=WorldResponse, status_code=status.HTTP_201_CREATED)
@@ -37,7 +45,7 @@ async def create_world_route(
     db: AsyncSession = Depends(get_db_session, scope="function"),
 ) -> WorldResponse:
     """Create a private world owned by the current user."""
-    return _to_response(await create_world(db, data, user))
+    return await _to_response(db, await create_world(db, data, user), user)
 
 
 @router.get("/", response_model=PagedResponse[WorldResponse])
@@ -51,7 +59,7 @@ async def list_worlds(
     """List the worlds accessible to the current user."""
     worlds, total = await get_worlds(db, user, page, page_size, include_members)
     return PagedResponse(
-        data=[_to_response(world) for world in worlds],
+        data=[await _to_response(db, world, user) for world in worlds],
         total=total,
         page=page,
         page_size=page_size,
@@ -67,7 +75,9 @@ async def upload_world_image_route(
     db: AsyncSession = Depends(get_db_session, scope="function"),
 ) -> WorldResponse:
     """Replace a world image when the current user owns it or is an administrator."""
-    return _to_response(await upload_world_image(db, world_id, image, user, filesystem))
+    return await _to_response(
+        db, await upload_world_image(db, world_id, image, user, filesystem), user
+    )
 
 
 @router.get("/{world_id}/image", response_class=Response)
@@ -98,7 +108,9 @@ async def get_world_route(
     db: AsyncSession = Depends(get_db_session, scope="function"),
 ) -> WorldResponse:
     """Return one accessible world."""
-    return _to_response(await get_world(db, world_id, user, include_members))
+    return await _to_response(
+        db, await get_world(db, world_id, user, include_members), user
+    )
 
 
 @router.patch("/{world_id}", response_model=WorldResponse)
@@ -110,7 +122,9 @@ async def update_world_route(
     db: AsyncSession = Depends(get_db_session, scope="function"),
 ) -> WorldResponse:
     """Update a world when the current user owns it or is an administrator."""
-    return _to_response(await update_world(db, world_id, data, user, include_members))
+    return await _to_response(
+        db, await update_world(db, world_id, data, user, include_members), user
+    )
 
 
 @router.delete("/{world_id}", status_code=status.HTTP_204_NO_CONTENT)

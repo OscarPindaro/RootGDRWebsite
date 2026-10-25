@@ -1,7 +1,7 @@
 from contextlib import asynccontextmanager
 from pathlib import Path
 
-from fastapi import FastAPI, HTTPException, Request
+from fastapi import FastAPI, HTTPException, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, RedirectResponse
 
@@ -247,8 +247,13 @@ def create_app(config: AppConfig | None = None) -> FastAPI:
                             route, "methods", ()
                         ):
                             query = f"?{request.url.query}" if request.url.query else ""
-                            return RedirectResponse(
-                                redirect_target + query, status_code=307
+                            # Relative location: the SPA origin (through any
+                            # proxy) must stay the origin the cookie belongs
+                            # to; an absolute URL would leak the backend's
+                            # host through a dev proxy.
+                            return Response(
+                                status_code=307,
+                                headers={"location": redirect_target + query},
                             )
                     raise HTTPException(status_code=404)
                 candidate = dist / full_path
