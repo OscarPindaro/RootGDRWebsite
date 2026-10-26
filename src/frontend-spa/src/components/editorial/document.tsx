@@ -225,6 +225,13 @@ function DocumentSurface({
   // button or the page itself can hold the focus and the contract is the same.
   useEffect(() => {
     const handler = (event: KeyboardEvent) => {
+      if (confirm) {
+        if (event.key === "Escape") {
+          event.preventDefault();
+          setConfirm(null);
+        }
+        return;
+      }
       const target = event.target as HTMLElement | null;
       const typing = Boolean(
         target?.closest("input, textarea, select, [contenteditable='true'], .cm-content"),
@@ -732,6 +739,7 @@ function ConfirmBar({
           className="docbarConfirm"
           onClick={() => void onConfirm()}
           data-testid="confirm-delete"
+          autoFocus
         >
           {confirmLabel}
         </button>
