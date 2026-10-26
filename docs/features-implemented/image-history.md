@@ -4,6 +4,14 @@ Worlds, characters, NPCs and places keep immutable uploaded-image revisions whil
 
 ## What it does
 
+- Clicking the identity image opens the panel over the page: the preview and the
+  upload on the left, the emoji set (or the twelve shapes of a place) and the
+  tint strip on the right. A file dropped on the face — at rest or in the panel —
+  is uploaded the same way; while a file is over the face, the frame turns to
+  the accent colour.
+- The `X` on the corner of an uploaded image drops it and returns the document
+  to its emoji and tint. The revisions stay in the history, so the image is one
+  click away from coming back.
 - Every upload becomes a history revision and moves the owner's `image_file_id` current pointer. Previous revisions remain readable and can be restored.
 - The history dialog lists thumbnails, original filenames, timestamps, uploader names and current state. Authorized users can restore or delete a revision, or clear the current pointer.
 - Deleting a non-current revision removes its database file row and stored object. Deleting the current revision requires a same-owner replacement or `clear=true`; clearing `/current` retains all history.

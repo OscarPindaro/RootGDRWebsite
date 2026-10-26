@@ -640,6 +640,29 @@ html[data-accent="gradiente"] .tlLink:hover {
   .documentGrid > * { grid-column: 1 / -1; }
 }
 .documentSized { container: document-column / inline-size; }
+/* Writing mode is a place, not a hidden state: the page's column moves onto
+   deeper paper inside an ink rule, and the bar says so. */
+.documentSized[data-editing="true"] {
+  background: var(--paper-deep);
+  box-shadow: 0 0 0 var(--rule-width-strong) var(--ink);
+  border-radius: var(--radius-sm);
+  padding: clamp(1rem, 2.4vw, 1.6rem);
+  margin: calc(-1 * clamp(1rem, 2.4vw, 1.6rem));
+}
+.documentSized[data-editing="true"] .editableBlock { background: transparent; }
+.documentSized[data-editing="true"] .editableBlockActive { background: var(--paper); }
+
+/* The bar's stamp: the mode is stated, not inferred. */
+.editStamp {
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--clr-text-on-accent);
+  background: var(--vermilion);
+  border-radius: var(--radius-sm);
+  padding: 0.2rem 0.45rem;
+}
 /* The page's two movements: the identity column on the left (the face and its
    play tracks), the text on the right. The prose takes the whole of its
    column; the citations close the page under both. */
@@ -660,8 +683,8 @@ html[data-accent="gradiente"] .tlLink:hover {
 @container document-column (max-width: 34rem) {
   .documentLayout { grid-template-columns: minmax(0, 1fr); }
   /* One column on a phone: the face keeps a plate's size instead of taking
-     the whole width. */
-  .documentFaceColumn { max-width: 13rem; }
+     the whole width, and the tracks card gets the room a six-box row needs. */
+  .documentFaceColumn { max-width: 14.5rem; }
 }
 .documentFace {
   aspect-ratio: 4 / 5;
@@ -679,9 +702,27 @@ html[data-accent="gradiente"] .tlLink:hover {
 }
 .documentId > * { min-width: 0; }
 .documentPage > .eyebrow { display: block; margin-bottom: 0.75rem; }
+/* The document's prose takes its whole column: the reading measure belongs to
+   the static pages, not to a sheet whose text sits beside its portrait. */
+.documentPage .prose,
+.documentPage .prose p,
+.documentPage .prose ul,
+.documentPage .prose ol { max-width: none; }
 
 /* The play tracks: the manual's framed card, boxes left and the track name
    right, the frame notched at the corners. */
+.tracksTitle {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  border-bottom: var(--rule-hair);
+  padding-bottom: 0.35rem;
+}
+.tracksCardSelected { outline: var(--rule-ink); outline-offset: 0.3rem; }
+.tracksRow[data-focused] .tracksLabel { color: var(--ink); }
+.tracksRow[data-focused] .tracksMarks { outline: 1px dashed var(--muted); outline-offset: 0.2rem; border-radius: 2px; }
 .tracksCard {
   margin-top: 0.75rem;
   border: var(--rule-ink);
@@ -770,6 +811,13 @@ html[data-accent="gradiente"] .tlLink:hover {
 .editableBlockActive {
   background: var(--paper-deep);
   box-shadow: inset var(--rule-width-strong) 0 0 var(--vermilion);
+}
+/* The block the keyboard is on: a frame, no tint, so it reads as "here" and not
+   as "being written". */
+.editableBlockSelected {
+  outline: var(--rule-ink);
+  outline-offset: 0.35rem;
+  border-radius: 2px;
 }
 
 .docbar {
@@ -901,6 +949,13 @@ html[data-accent="gradiente"] .tlLink:hover {
   background: var(--paper-deep);
   box-shadow: inset var(--rule-width-strong) 0 0 var(--vermilion);
 }
+/* The block the keyboard is on: a frame, no tint, so it reads as "here" and not
+   as "being written". */
+.editableBlockSelected {
+  outline: var(--rule-ink);
+  outline-offset: 0.35rem;
+  border-radius: 2px;
+}
 /* The editor is the text, not a box on the text: the field keeps the role's
    typography and the block's geometry, so nothing moves when it opens. The red
    rule replaces the browser's focus ring. */
@@ -960,3 +1015,42 @@ input.editableBlock:focus {
   font-size: 1.05rem;
   line-height: 1.2;
 }
+
+/* A command that carries a word instead of an icon, with the bar's rules. */
+.docbarCommand {
+  height: 2.25rem;
+  padding: 0 var(--sp-3);
+  border: var(--rule);
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--clr-text);
+  font: inherit;
+  font-size: 0.82rem;
+  cursor: pointer;
+}
+.docbarCommand:hover { border-color: var(--ink); }
+
+.docbarConfirm {
+  height: 2.25rem;
+  padding: 0 var(--sp-3);
+  border: var(--rule-ink);
+  border-radius: var(--radius);
+  background: var(--clr-accent);
+  color: var(--clr-text-on-accent);
+  font: inherit;
+  font-weight: var(--weight-medium);
+  cursor: pointer;
+}
+.docbarCancel {
+  height: 2.25rem;
+  padding: 0 var(--sp-3);
+  border: var(--rule);
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--clr-text);
+  font: inherit;
+  cursor: pointer;
+}
+
+/* The face accepts a dropped file; the frame says so while it hovers. */
+.documentFace[data-dragging="true"] { box-shadow: inset 0 0 0 3px var(--vermilion); }

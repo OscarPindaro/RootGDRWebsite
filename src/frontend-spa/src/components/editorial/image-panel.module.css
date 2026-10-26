@@ -1,6 +1,7 @@
 .column { min-width: 0; }
 
 .faceButton {
+  position: relative;
   display: block;
   width: 100%;
   padding: 0;
@@ -8,6 +9,26 @@
   border: var(--rule-ink);
   cursor: pointer;
 }
+
+/* The X on the corner of an uploaded image: drop it and return to the emoji. */
+.removeImage {
+  position: absolute;
+  top: 0.35rem;
+  right: 0.35rem;
+  width: 1.5rem;
+  height: 1.5rem;
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  background: var(--paper);
+  border: var(--rule-ink);
+  color: var(--ink);
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 120ms ease;
+}
+.faceButton:hover .removeImage,
+.faceButton:focus-visible .removeImage { opacity: 1; }
 
 .scrim {
   position: fixed;
@@ -56,6 +77,10 @@
   line-height: 0;
 }
 
+.dialogBody[data-dragging="true"] {
+  outline: 2px dashed var(--vermilion);
+  outline-offset: 0.4rem;
+}
 .dialogBody {
   display: grid;
   grid-template-columns: minmax(9rem, 13rem) minmax(0, 1fr);

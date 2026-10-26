@@ -5,10 +5,13 @@ The reading page is where a document is written: no separate edit form, no
 
 ## What it does
 
-- The page is **readonly at rest**. The pencil in the document bar is a mode
-  toggle, not a focus: it turns writing on for the whole document, and off
-  again. Nothing else changes when the mode turns on — no field opens by
-  itself.
+- The page is **readonly at rest**: the prose is rendered and does not open an
+  editor, and no field announces itself. The pencil in the document bar (or `E`)
+  is a mode toggle, not a focus: it turns writing on for the whole document and
+  off again, and nothing opens by itself.
+- Writing mode is visible as a place: the page's column sits on deeper paper
+  inside an ink rule and the bar carries a `Modifica attiva` stamp, so the mode
+  never has to be inferred from a filled button.
 - In writing mode the blocks themselves are the editors. Clicking the name,
   the title or the body opens **its editor in place**, under its own label, and
   the block being written carries the red rule on its left edge
@@ -19,7 +22,9 @@ The reading page is where a document is written: no separate edit form, no
   appearance, the red rule instead).
 - The body is Markdown, edited in a CodeMirror surface themed as the page —
   paper background, the prose face and rhythm, no gutter, no active-line tint,
-  no fold arrows — so writing looks like reading with a caret in it.
+  no fold arrows — so writing looks like reading with a caret in it. The body
+  takes its whole column: the reading measure of the static pages does not apply
+  to a sheet whose text sits beside its portrait.
 - Every change **autosaves**. The single-line fields save on `Enter` or on
   leaving the field (`Esc` leaves without writing); the markdown body saves 700
   ms after the last keystroke. There is no save button and no "show the result"

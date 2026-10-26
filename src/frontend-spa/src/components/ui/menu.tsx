@@ -47,6 +47,8 @@ export type MenuItemProps = {
    * that navigate. */
   href?: string;
   danger?: boolean;
+  /** The key that runs this command, printed at the right edge. */
+  shortcut?: string | null;
 } & Record<string, unknown>;
 
 export function MenuItem({
@@ -55,19 +57,27 @@ export function MenuItem({
   onSelect,
   href,
   danger,
+  shortcut,
   ...rest
 }: MenuItemProps) {
   const className = [styles.item, danger ? styles.danger : ""].filter(Boolean).join(" ");
+  const body = (
+    <>
+      {icon}
+      <span className={styles.label}>{label}</span>
+      {shortcut ? <span className={styles.shortcut}>{shortcut}</span> : null}
+    </>
+  );
   if (href && !onSelect) {
     return (
       <MenuPrimitive.Item asChild className={className} onSelect={onSelect} {...rest}>
-        <a href={href}>{icon}{label}</a>
+        <a href={href}>{body}</a>
       </MenuPrimitive.Item>
     );
   }
   return (
     <MenuPrimitive.Item className={className} onSelect={onSelect} {...rest}>
-      {icon}{label}
+      {body}
     </MenuPrimitive.Item>
   );
 }

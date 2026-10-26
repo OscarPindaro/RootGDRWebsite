@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import * as Dialog from "@radix-ui/react-dialog";
 import { Upload, X } from "lucide-react";
 import { Face } from "./face";
@@ -9,6 +9,7 @@ import {
   SHAPES,
   TINT_LABELS,
   imageRevisions,
+  removeImage,
   restoreImageRevision,
   uploadImage,
   type ImageRevision,
@@ -16,15 +17,24 @@ import {
 import type { DocumentDetail } from "./document";
 import styles from "./image-panel.module.css";
 
-/** The identity image and the panel that changes it. At rest the face is a
- * picture; clicking it opens the panel over the page, with the upload, the
- * revision history, the emoji search (or the twelve shapes for a place) and the
- * tint strip. */
+/** The identity image and the panel that changes it. The face is clickable at
+ * rest and accepts a dropped file; the panel opens over the page with the
+ * upload, the revision history, the emoji search (or the twelve shapes for a
+ * place) and the tint strip.
+ *
+ * In the dialog the arrows walk the two columns: the left one holds the upload
+ * and the history, the right one the emoji grid and the tints, so `↓` from a
+ * tint stays there and `←` moves between the columns. */
 export function FacePanel({
   detail,
   kind,
   canManage,
   worldId,
+  selected,
+  open,
+  onOpenChange,
+  onFocus,
+  onSelect,
   onChanged,
   onField,
 }: {
@@ -32,26 +42,86 @@ export function FacePanel({
   kind: "animal" | "shape";
   canManage: boolean;
   worldId: string;
+  selected: boolean;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  onFocus: (element: HTMLElement | null) => void;
+  onSelect: () => void;
   onChanged: () => Promise<void> | void;
   onField: (fields: Record<string, unknown>) => Promise<void>;
 }) {
-  const [open, setOpen] = useState(false);
   const [revisions, setRevisions] = useState<ImageRevision[] | null>(null);
   const [query, setQuery] = useState("");
+  const [dragging, setDragging] = useState(false);
   const fileInput = useRef<HTMLInputElement>(null);
+  const actionsColumn = useRef<HTMLDivElement>(null);
+  const choicesColumn = useRef<HTMLDivElement>(null);
   const isPlace = kind === "shape";
+  // The document routes take the collection name, the revision store takes the
+  // owner kind's own name: two different vocabularies on purpose.
   const ownerKind = isPlace ? "places" : "characters";
+  const revisionKind = isPlace ? "place" : "character";
   const currentShape = (detail as unknown as { shape?: string }).shape;
   const matches = isPlace ? [] : searchEmoji(query);
+
+  const send = async (file: File) => {
+    await uploadImage(worldId, ownerKind, detail.id, file);
+    setRevisions(null);
+    await onChanged();
+  };
+
+  const drop = (event: React.DragEvent) => {
+    if (!canManage) return;
+    event.preventDefault();
+    setDragging(false);
+    const file = event.dataTransfer.files?.[0];
+    if (file) void send(file);
+  };
+
+  // The dialog's own arrows: ←/→ between the columns, ↑/↓ inside them.
+  const onDialogKeyDown = (event: React.KeyboardEvent) => {
+    const target = event.target as HTMLElement;
+    const inChoices = choicesColumn.current?.contains(target);
+    const inActions = actionsColumn.current?.contains(target);
+    if (event.key === "ArrowLeft" && inChoices) {
+      event.preventDefault();
+      actionsColumn.current?.querySelector<HTMLElement>("button")?.focus();
+    } else if (event.key === "ArrowRight" && inActions) {
+      event.preventDefault();
+      choicesColumn.current?.querySelector<HTMLElement>("button")?.focus();
+    } else if (event.key === "ArrowLeft" && inActions) {
+      event.preventDefault();
+      onOpenChange(false);
+    }
+  };
+
+  useEffect(() => {
+    if (open) {
+      window.setTimeout(
+        () => actionsColumn.current?.querySelector<HTMLElement>("button")?.focus(),
+        60,
+      );
+    }
+  }, [open]);
 
   return (
     <div className={styles.column}>
       <button
         type="button"
-        className={`documentFace ${styles.faceButton}`}
+        className={`documentFace ${styles.faceButton} ${selected ? "editableBlockSelected" : ""}`}
         data-testid="document-face"
-        aria-label="Immagine e identità"
-        onClick={() => canManage && setOpen(true)}
+        aria-label="Immagine e identità (Invio)"
+        ref={onFocus}
+        data-dragging={dragging ? "true" : undefined}
+        onPointerDown={canManage || selected ? onSelect : undefined}
+        onClick={() => onOpenChange(true)}
+        onDragOver={(event) => {
+          if (!canManage) return;
+          event.preventDefault();
+          setDragging(true);
+        }}
+        onDragLeave={() => setDragging(false)}
+        onDrop={drop}
       >
         <Face
           tint={detail.tint}
@@ -59,6 +129,22 @@ export function FacePanel({
           shape={isPlace ? currentShape : undefined}
           imageUrl={detail.imageUrl ?? null}
         />
+        {detail.imageUrl && canManage ? (
+          <span
+            className={styles.removeImage}
+            role="button"
+            tabIndex={-1}
+            aria-label="Togli l'immagine"
+            data-testid="document-face-remove"
+            onClick={async (event) => {
+              event.stopPropagation();
+              await removeImage(worldId, ownerKind, detail.id);
+              await onChanged();
+            }}
+          >
+            <X size={14} />
+          </span>
+        ) : null}
       </button>
 
       <input
@@ -68,17 +154,18 @@ export function FacePanel({
         hidden
         onChange={async (event) => {
           const file = event.target.files?.[0];
-          if (!file) return;
-          await uploadImage(worldId, ownerKind, detail.id, file);
-          setRevisions(null);
-          await onChanged();
+          if (file) await send(file);
         }}
       />
 
-      <Dialog.Root open={open && canManage} onOpenChange={setOpen}>
+      <Dialog.Root open={open && canManage} onOpenChange={onOpenChange}>
         <Dialog.Portal>
           <Dialog.Overlay className={styles.scrim} />
-          <Dialog.Content className={styles.dialog} aria-describedby={undefined}>
+          <Dialog.Content
+            className={styles.dialog}
+            aria-describedby={undefined}
+            onKeyDown={onDialogKeyDown}
+          >
             <div className={styles.dialogHead}>
               <Dialog.Title className={styles.dialogTitle}>Immagine e identità</Dialog.Title>
               <Dialog.Close asChild>
@@ -88,8 +175,17 @@ export function FacePanel({
               </Dialog.Close>
             </div>
 
-            <div className={styles.dialogBody}>
-              <section className={styles.imageColumn}>
+            <div
+              className={styles.dialogBody}
+              onDragOver={(event) => {
+                event.preventDefault();
+                setDragging(true);
+              }}
+              onDragLeave={() => setDragging(false)}
+              onDrop={drop}
+              data-dragging={dragging ? "true" : undefined}
+            >
+              <div className={styles.imageColumn} ref={actionsColumn}>
                 <div className={`documentFace ${styles.preview}`}>
                   <Face
                     tint={detail.tint}
@@ -106,7 +202,7 @@ export function FacePanel({
                     variant="text"
                     size="sm"
                     onClick={async () =>
-                      setRevisions(await imageRevisions(worldId, ownerKind, detail.id))
+                      setRevisions(await imageRevisions(worldId, revisionKind, detail.id))
                     }
                   >
                     Cronologia
@@ -123,7 +219,12 @@ export function FacePanel({
                             type="button"
                             className={styles.revision}
                             onClick={async () => {
-                              await restoreImageRevision(worldId, ownerKind, detail.id, revision.id);
+                              await restoreImageRevision(
+                                worldId,
+                                revisionKind,
+                                detail.id,
+                                revision.id,
+                              );
                               await onChanged();
                             }}
                           >
@@ -134,9 +235,9 @@ export function FacePanel({
                     </ul>
                   )
                 ) : null}
-              </section>
+              </div>
 
-              <section className={styles.choiceColumn}>
+              <div className={styles.choiceColumn} ref={choicesColumn}>
                 {isPlace ? (
                   <>
                     <span className="eyebrow">Forma</span>
@@ -170,7 +271,7 @@ export function FacePanel({
                       data-testid="emoji-search"
                       onChange={(event) => setQuery(event.target.value)}
                     />
-                    <div className={styles.emojis}>
+                    <div className={styles.emojis} data-testid="emoji-grid">
                       {matches.map((entry) => (
                         <button
                           key={entry.glyph}
@@ -209,7 +310,7 @@ export function FacePanel({
                     />
                   ))}
                 </div>
-              </section>
+              </div>
             </div>
           </Dialog.Content>
         </Dialog.Portal>

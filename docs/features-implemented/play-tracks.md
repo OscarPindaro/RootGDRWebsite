@@ -11,10 +11,13 @@ wounds, fatigue and wear a session leaves on them.
 - **NPCs** show four rows — `Fatica`, `Ferite`, `Usura`, `Morale` — and start
   empty until the master gives them a capacity, because a crowd of extras does
   not all carry the same track.
-- The control is one card under the identity image: a row of square marks on
-  the left, the track's name and its `marked/total` readout under them, as the
-  book prints them. Clicking a box marks up to that box, clicking the last
-  marked box takes the mark back.
+- The control is one card under the identity image, titled `Tracciati`: a row
+  of square marks on the left, the track's name and its `marked/total` readout
+  under them, as the book prints them. Clicking a box marks up to that box,
+  clicking the last marked box takes the mark back.
+- The card answers the keyboard as well as the pointer: `←`/`→` mark and unmark,
+  `Shift+←/→` take a box off or put one on, `↑`/`↓` change row. The row the
+  keyboard is on is drawn with a dashed frame.
 - The `−` / `+` that changes a capacity sits in a fixed column at the right edge
   of the box row, so growing the track never moves the control away from the
   pointer. It appears in writing mode; marks are play state, so whoever may

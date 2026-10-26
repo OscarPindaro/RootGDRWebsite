@@ -1,15 +1,18 @@
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
 
-/** The play tracks, as the manual prints them: a framed card with the boxes
+/** The play tracks, as the manual prints them: a titled card with the boxes
  * left and the track name right. Characters show three rows (Ferite, Fatica,
- * Consumo), NPC four (Fatica, Ferite, Usura, Morale); the panel itself does
- * not know which, it renders the rows it is given, so the two sheets share one
- * control and differ only in data and rights.
+ * Consumo), NPC four (Fatica, Ferite, Usura, Morale); the panel renders the
+ * rows it is given, so the two sheets share one control and differ only in
+ * data and rights.
  *
  * The client is the only writer of its own reads, so saves are ordered by
  * arrival: a response that belongs to an older edit never overwrites a newer
- * one (last write wins). */
+ * one (last write wins).
+ *
+ * Keyboard, on the card: `←`/`→` mark or unmark, `⇧ ←`/`⇧ →` take a box off or
+ * put one on, `↑`/`↓` change row and leave the card at its ends. */
 export type TrackValue = { capacity: number; marked: number };
 export type TracksState = Record<string, TrackValue>;
 
@@ -28,6 +31,10 @@ export function TracksPanel({
   documentKey,
   canManage,
   editable,
+  selected,
+  onFocus,
+  onSelect,
+  onLeave,
 }: {
   config: TracksConfig;
   documentKey: unknown[];
@@ -35,11 +42,16 @@ export function TracksPanel({
   canManage: boolean;
   /** The capacities belong to the sheet's design: only in edit mode. */
   editable: boolean;
+  selected: boolean;
+  onFocus: (element: HTMLElement | null) => void;
+  onSelect: () => void;
+  onLeave: (direction: -1 | 1) => void;
 }) {
   const queryKey = [...documentKey, "tracks"];
   const tracks = useQuery({ queryKey, queryFn: config.load });
 
   const [state, setState] = useState<TracksState | null>(null);
+  const [row, setRow] = useState(0);
   const [error, setError] = useState<string | null>(null);
   const write = useRef(0);
 
@@ -49,6 +61,9 @@ export function TracksPanel({
 
   if (tracks.isError) throw tracks.error;
   if (!state) return null;
+
+  const hasContent = config.rows.some((entry) => (state[entry.key]?.capacity ?? 0) > 0);
+  if (!hasContent && !editable) return null;
 
   const commit = async (next: TracksState) => {
     const sequence = ++write.current;
@@ -81,26 +96,74 @@ export function TracksPanel({
     });
   };
 
+  const current = config.rows[Math.min(row, config.rows.length - 1)];
+
+  const onKeyDown = (event: React.KeyboardEvent) => {
+    if (!canManage || !selected) return;
+    const track = state[current.key];
+    if (event.key === "ArrowRight") {
+      event.preventDefault();
+      if (event.shiftKey) {
+        if (editable) adjust(current.key, 1);
+      } else {
+        setMarked(current.key, Math.min(track.marked + 1, track.capacity));
+      }
+    } else if (event.key === "ArrowLeft") {
+      event.preventDefault();
+      if (event.shiftKey) {
+        if (editable) adjust(current.key, -1);
+      } else {
+        setMarked(current.key, Math.max(track.marked - 1, 0));
+      }
+    } else if (event.key === "ArrowDown") {
+      event.preventDefault();
+      if (row < config.rows.length - 1) setRow(row + 1);
+      else onLeave(1);
+    } else if (event.key === "ArrowUp") {
+      event.preventDefault();
+      if (row > 0) setRow(row - 1);
+      else onLeave(-1);
+    } else if (event.key === "Enter") {
+      event.preventDefault();
+      setMarked(current.key, Math.min(track.marked + 1, track.capacity));
+    } else if (event.key === "Escape") {
+      event.preventDefault();
+      onSelect();
+    }
+  };
+
   return (
-    <div className="tracksCard" data-testid="document-tracks">
-      {config.rows.map((row) => {
-        const track = state[row.key] ?? { capacity: 0, marked: 0 };
-        const empty = track.capacity === 0;
+    <div
+      className={`tracksCard ${selected ? "tracksCardSelected" : ""}`}
+      data-testid="document-tracks"
+      tabIndex={-1}
+      ref={onFocus}
+      onPointerDown={canManage ? onSelect : undefined}
+      onKeyDown={onKeyDown}
+    >
+      <span className="tracksTitle">Tracciati</span>
+      {config.rows.map((entry, index) => {
+        const track = state[entry.key] ?? { capacity: 0, marked: 0 };
         return (
-          <div className="tracksRow" key={row.key}>
+          <div
+            className="tracksRow"
+            key={entry.key}
+            data-focused={selected && index === Math.min(row, config.rows.length - 1) ? "true" : undefined}
+          >
             <div className="tracksMarks">
-              {Array.from({ length: track.capacity }, (_, index) => {
-                const filled = index < track.marked;
+              {Array.from({ length: track.capacity }, (_, mark) => {
+                const filled = mark < track.marked;
                 return (
                   <button
-                    key={index}
+                    key={mark}
                     type="button"
                     className="tracksMark"
                     data-filled={filled ? "true" : undefined}
-                    aria-label={`${row.label} ${index + 1}`}
+                    aria-label={`${entry.label} ${mark + 1}`}
                     aria-pressed={filled}
+                    tabIndex={-1}
                     disabled={!canManage}
-                    onClick={() => setMarked(row.key, filled ? index : index + 1)}
+                    onClick={() => setMarked(entry.key, filled ? mark : mark + 1)}
                   />
                 );
               })}
@@ -112,17 +175,19 @@ export function TracksPanel({
                 <>
                   <button
                     type="button"
-                    aria-label={`Togli un segno a ${row.label}`}
-                    disabled={empty}
-                    onClick={() => adjust(row.key, -1)}
+                    aria-label={`Togli un segno a ${entry.label}`}
+                    tabIndex={-1}
+                    disabled={track.capacity === 0}
+                    onClick={() => adjust(entry.key, -1)}
                   >
                     −
                   </button>
                   <button
                     type="button"
-                    aria-label={`Aggiungi un segno a ${row.label}`}
+                    aria-label={`Aggiungi un segno a ${entry.label}`}
+                    tabIndex={-1}
                     disabled={track.capacity >= config.capacity}
-                    onClick={() => adjust(row.key, +1)}
+                    onClick={() => adjust(entry.key, +1)}
                   >
                     +
                   </button>
@@ -130,7 +195,7 @@ export function TracksPanel({
               ) : null}
             </div>
             <span className="tracksLabel">
-              {row.label}
+              {entry.label}
               {canManage ? (
                 <span className="tracksCount">
                   {track.marked}/{track.capacity}
