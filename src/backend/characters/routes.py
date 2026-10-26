@@ -31,6 +31,7 @@ from .service import (
     get_character_tracks,
     list_characters,
     read_character_image,
+    remove_character_image,
     update_character,
     update_character_tracks,
     upload_character_image,
@@ -79,6 +80,17 @@ async def upload_character_image_route(
         db, world_id, character_id, image, user, filesystem
     )
     return _to_response(character)
+
+
+@router.delete("/{character_id}/image", response_model=CharacterResponse)
+async def remove_character_image_route(
+    world_id: uuid.UUID,
+    character_id: uuid.UUID,
+    user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db_session, scope="function"),
+) -> CharacterResponse:
+    """Drop the character's image, back to the emoji (owner or master)."""
+    return _to_response(await remove_character_image(db, world_id, character_id, user))
 
 
 @router.get("/{character_id}/image", response_class=Response)

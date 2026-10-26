@@ -10,7 +10,12 @@ from ..concurrency import require_expected_version
 from ..files.models import FileModel
 from ..filesystem.base import FileSystem
 from ..images import ImageNotFoundError, read_image
-from ..images.service import purge_owner_revisions, owner_reference, upload_revision
+from ..images.service import (
+    owner_reference,
+    purge_owner_revisions,
+    set_current_image,
+    upload_revision,
+)
 from ..content.constants import ContentKind
 from ..content.policy import ContentLockedException, require_content_update
 from ..content.references import refresh_references
@@ -219,6 +224,28 @@ async def upload_character_image(
         user,
         location_prefix=f"worlds/{world_id}/characters/{character_id}",
     )
+    await db.refresh(character, ["updated_at"])
+    return character
+
+
+async def remove_character_image(
+    db: AsyncSession,
+    world_id: uuid.UUID,
+    character_id: uuid.UUID,
+    user: User,
+) -> CharacterModel:
+    """Drop the current image and go back to the emoji and tint.
+
+    The revisions stay: the image is removed from the sheet, not from the
+    archive, so it can be restored from the history.
+    """
+    world = await readable_world(db, world_id, user)
+    character = await _get(db, world_id, character_id)
+    if character is None:
+        raise CharacterNotFoundException(character_id)
+    await _require_manage(db, world, character, user)
+    set_current_image(character, None)
+    await db.flush()
     await db.refresh(character, ["updated_at"])
     return character
 

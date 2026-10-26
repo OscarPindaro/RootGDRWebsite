@@ -9,7 +9,12 @@ from ..access import master_world, readable_world
 from ..files.models import FileModel
 from ..filesystem.base import FileSystem
 from ..images import ImageNotFoundError, read_image
-from ..images.service import purge_owner_revisions, owner_reference, upload_revision
+from ..images.service import (
+    owner_reference,
+    purge_owner_revisions,
+    set_current_image,
+    upload_revision,
+)
 from ..content.constants import ContentKind
 from ..content.policy import require_content_update
 from ..content.references import refresh_references
@@ -166,6 +171,20 @@ async def upload_place_image(
         user,
         location_prefix=f"worlds/{world_id}/places/{place_id}",
     )
+    await db.refresh(place, ["updated_at"])
+    return place
+
+
+async def remove_place_image(
+    db: AsyncSession, world_id: uuid.UUID, place_id: uuid.UUID, user: User
+) -> PlaceModel:
+    """Drop the current image, back to the shape and tint; revisions stay."""
+    await master_world(db, world_id, user)
+    place = await _get(db, world_id, place_id)
+    if place is None or (place.is_draft and place.created_by_id != user.id):
+        raise PlaceNotFoundException(place_id)
+    set_current_image(place, None)
+    await db.flush()
     await db.refresh(place, ["updated_at"])
     return place
 

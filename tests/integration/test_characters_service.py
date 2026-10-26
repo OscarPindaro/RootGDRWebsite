@@ -22,12 +22,16 @@ from src.backend.characters.service import (
     get_character,
     get_character_tracks,
     list_characters,
+    remove_character_image,
     update_character,
     update_character_tracks,
     upload_character_image,
 )
 from src.backend.db.enums import UserRole, WorldRole
 from src.backend.filesystem.local import LocalFileSystem
+from src.backend.images.models import ImageOwnerKind
+from src.backend.images.schemas import ImageOwner
+from src.backend.images.service import list_revisions
 from src.backend.users.models import UserModel
 from src.backend.users.schemas import User
 from src.backend.worlds.exceptions import WorldNotFoundException
@@ -154,6 +158,17 @@ async def test_character_image_lifecycle(db_session: AsyncSession, tmp_path) -> 
         f"/api/worlds/{world.id}/characters/{character.id}/image"
     )
     assert (tmp_path / updated.image.location).exists()
+
+    # The sheet drops the image and goes back to its emoji; the revision stays.
+    cleared = await remove_character_image(db_session, world.id, character.id, player)
+    assert cleared.image_url is None
+    revisions = await list_revisions(
+        db_session,
+        ImageOwner(
+            world_id=world.id, kind=ImageOwnerKind.CHARACTER, owner_id=character.id
+        ),
+    )
+    assert len(revisions[1]) == 1
 
 
 async def test_delete_requires_ownership_or_master(db_session: AsyncSession) -> None:

@@ -22,6 +22,7 @@ from .service import (
     get_place,
     list_places,
     read_place_image,
+    remove_place_image,
     update_place,
     upload_place_image,
 )
@@ -72,6 +73,17 @@ async def upload_place_image_route(
     return _to_response(
         await upload_place_image(db, world_id, place_id, image, user, filesystem)
     )
+
+
+@router.delete("/{place_id}/image", response_model=PlaceResponse)
+async def remove_place_image_route(
+    world_id: uuid.UUID,
+    place_id: uuid.UUID,
+    user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db_session, scope="function"),
+) -> PlaceResponse:
+    """Drop the place's image, back to the shape (master only)."""
+    return _to_response(await remove_place_image(db, world_id, place_id, user))
 
 
 @router.get("/{place_id}/image", response_class=Response)

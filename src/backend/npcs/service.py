@@ -10,7 +10,12 @@ from ..concurrency import require_expected_version
 from ..files.models import FileModel
 from ..filesystem.base import FileSystem
 from ..images import ImageNotFoundError, read_image
-from ..images.service import purge_owner_revisions, owner_reference, upload_revision
+from ..images.service import (
+    owner_reference,
+    purge_owner_revisions,
+    set_current_image,
+    upload_revision,
+)
 from ..content.constants import ContentKind
 from ..content.policy import ContentLockedException, require_content_update
 from ..content.references import refresh_references
@@ -181,6 +186,20 @@ async def upload_npc_image(
         user,
         location_prefix=f"worlds/{world_id}/npcs/{npc_id}",
     )
+    await db.refresh(npc, ["updated_at"])
+    return npc
+
+
+async def remove_npc_image(
+    db: AsyncSession, world_id: uuid.UUID, npc_id: uuid.UUID, user: User
+) -> NpcModel:
+    """Drop the current image, back to the emoji and tint; revisions stay."""
+    await master_world(db, world_id, user)
+    npc = await _get(db, world_id, npc_id)
+    if npc is None or (npc.is_draft and npc.created_by_id != user.id):
+        raise NpcNotFoundException(npc_id)
+    set_current_image(npc, None)
+    await db.flush()
     await db.refresh(npc, ["updated_at"])
     return npc
 

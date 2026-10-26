@@ -31,6 +31,7 @@ from .service import (
     list_npcs,
     npc_tracks_response,
     read_npc_image,
+    remove_npc_image,
     update_npc,
     update_npc_tracks,
     upload_npc_image,
@@ -79,6 +80,17 @@ async def upload_npc_image_route(
     return _to_response(
         await upload_npc_image(db, world_id, npc_id, image, user, filesystem)
     )
+
+
+@router.delete("/{npc_id}/image", response_model=NpcResponse)
+async def remove_npc_image_route(
+    world_id: uuid.UUID,
+    npc_id: uuid.UUID,
+    user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db_session, scope="function"),
+) -> NpcResponse:
+    """Drop the NPC's image, back to the emoji (master only)."""
+    return _to_response(await remove_npc_image(db, world_id, npc_id, user))
 
 
 @router.get("/{npc_id}/image", response_class=Response)
