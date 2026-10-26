@@ -56,6 +56,8 @@ export function FacePanel({
   const fileInput = useRef<HTMLInputElement>(null);
   const actionsColumn = useRef<HTMLDivElement>(null);
   const choicesColumn = useRef<HTMLDivElement>(null);
+  const emojiButtons = useRef<(HTMLButtonElement | null)[]>([]);
+  const tintButtons = useRef<(HTMLButtonElement | null)[]>([]);
   const isPlace = kind === "shape";
   // The document routes take the collection name, the revision store takes the
   // owner kind's own name: two different vocabularies on purpose.
@@ -78,20 +80,70 @@ export function FacePanel({
     if (file) void send(file);
   };
 
-  // The dialog's own arrows: ←/→ between the columns, ↑/↓ inside them.
+  // The dialog's own arrows. The emoji set is a grid of eight columns, so the
+  // arrows walk it like one: ←/→ along a row, ↑/↓ between rows, and ↓ from the
+  // last row hands over to the tints. ← from the first emoji, or from the tint
+  // strip, moves to the other column.
+  const EMOJI_COLUMNS = 8;
+
   const onDialogKeyDown = (event: React.KeyboardEvent) => {
     const target = event.target as HTMLElement;
-    const inChoices = choicesColumn.current?.contains(target);
-    const inActions = actionsColumn.current?.contains(target);
-    if (event.key === "ArrowLeft" && inChoices) {
+    const inActions = actionsColumn.current?.contains(target) ?? false;
+    const inChoices = choicesColumn.current?.contains(target) ?? false;
+    if (event.key === "ArrowRight" && inActions) {
       event.preventDefault();
-      actionsColumn.current?.querySelector<HTMLElement>("button")?.focus();
-    } else if (event.key === "ArrowRight" && inActions) {
-      event.preventDefault();
-      choicesColumn.current?.querySelector<HTMLElement>("button")?.focus();
-    } else if (event.key === "ArrowLeft" && inActions) {
+      emojiButtons.current[0]?.focus() ?? choicesColumn.current?.querySelector<HTMLElement>("button")?.focus();
+      return;
+    }
+    if (event.key === "ArrowLeft" && inActions) {
       event.preventDefault();
       onOpenChange(false);
+      return;
+    }
+    if (!inChoices) return;
+
+    const emojis = emojiButtons.current.filter((button): button is HTMLButtonElement => Boolean(button));
+    const tints = tintButtons.current.filter((button): button is HTMLButtonElement => Boolean(button));
+    const emojiIndex = emojis.findIndex((button) => button === target);
+    const tintIndex = tints.findIndex((button) => button === target);
+
+    if (emojiIndex >= 0) {
+      const move = (next: number) => {
+        event.preventDefault();
+        emojis[Math.max(0, Math.min(next, emojis.length - 1))]?.focus();
+      };
+      if (event.key === "ArrowRight") move(emojiIndex + 1);
+      else if (event.key === "ArrowLeft") {
+        if (emojiIndex === 0) {
+          event.preventDefault();
+          actionsColumn.current?.querySelector<HTMLElement>("button")?.focus();
+        } else move(emojiIndex - 1);
+      } else if (event.key === "ArrowDown") {
+        const next = emojiIndex + EMOJI_COLUMNS;
+        if (next >= emojis.length) {
+          event.preventDefault();
+          tints[0]?.focus();
+        } else move(next);
+      } else if (event.key === "ArrowUp") move(emojiIndex - EMOJI_COLUMNS);
+      return;
+    }
+
+    if (tintIndex >= 0) {
+      const move = (next: number) => {
+        event.preventDefault();
+        tints[Math.max(0, Math.min(next, tints.length - 1))]?.focus();
+      };
+      if (event.key === "ArrowRight") move(tintIndex + 1);
+      else if (event.key === "ArrowLeft") {
+        if (tintIndex === 0) {
+          event.preventDefault();
+          actionsColumn.current?.querySelector<HTMLElement>("button")?.focus();
+        } else move(tintIndex - 1);
+      } else if (event.key === "ArrowUp") {
+        event.preventDefault();
+        emojis[Math.min(emojis.length - 1, emojis.length - EMOJI_COLUMNS + tintIndex)]?.focus();
+      }
+      // ↓ from the tints stays: the two columns are side by side, not stacked.
     }
   };
 
@@ -272,10 +324,13 @@ export function FacePanel({
                       onChange={(event) => setQuery(event.target.value)}
                     />
                     <div className={styles.emojis} data-testid="emoji-grid">
-                      {matches.map((entry) => (
+                      {matches.map((entry, index) => (
                         <button
                           key={entry.glyph}
                           type="button"
+                          ref={(element) => {
+                            emojiButtons.current[index] = element;
+                          }}
                           className={styles.option}
                           data-selected={entry.glyph === detail.animal ? "true" : undefined}
                           aria-label={entry.keywords}
@@ -294,10 +349,13 @@ export function FacePanel({
 
                 <span className="eyebrow">Tinta</span>
                 <div className={styles.tints}>
-                  {Object.keys(TINT_LABELS).map((tint) => (
+                  {Object.keys(TINT_LABELS).map((tint, index) => (
                     <button
                       key={tint}
                       type="button"
+                      ref={(element) => {
+                        tintButtons.current[index] = element;
+                      }}
                       className={styles.swatch}
                       aria-label={TINT_LABELS[tint]}
                       aria-pressed={tint === detail.tint}

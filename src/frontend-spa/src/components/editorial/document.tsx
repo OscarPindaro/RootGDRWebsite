@@ -225,6 +225,9 @@ function DocumentSurface({
   // button or the page itself can hold the focus and the contract is the same.
   useEffect(() => {
     const handler = (event: KeyboardEvent) => {
+      // A panel owns the keyboard while it is open: the page behind must not
+      // move under the reader's arrows.
+      if (faceOpen || sheetOpen) return;
       if (confirm) {
         if (event.key === "Escape") {
           event.preventDefault();
