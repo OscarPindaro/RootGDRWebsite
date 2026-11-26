@@ -98,6 +98,60 @@ Use the standard parts and write only the small missing one.
    (appearance) can be recreated at will; the hand-written layer (logic)
    imports it. Otherwise regeneration overwrites manual edits.
 
+### Experiment: `tools/penpot2react`
+
+A first compiler from a Penpot file to React exists in `tools/penpot2react/`.
+It was tried on a small file (tokens, a `Button` with two variants, a `Field`,
+and a character edit page made of instances). Tried on Penpot 2.18.6.
+
+```bash
+export PENPOT_BASE=http://127.0.0.1:9001
+export PENPOT_SKILL_SCRIPTS=<ai-utils-pi>/plugins/visual-artifacts/skills/artifacts/penpot/scripts
+uv run --script tools/penpot2react/extract.py "File name" > ir.json   # Plugin API -> JSON
+uv run python tools/penpot2react/compile.py ir.json OUT_DIR            # JSON -> React
+```
+
+- `extract.js` runs in the Penpot workspace through the Plugin API (the same
+  API the MCP `execute_code` tool uses) and serializes tokens, components,
+  variants and pages. `extract.py` opens a file by name with Playwright, using
+  the login helpers of the visual-artifacts plugin.
+- `compile.py` writes `tokens.css`, one `components/<Name>.tsx` + CSS module per
+  component, and one `pages/<Name>.tsx` per top-level board.
+- The output type-checks with `tsc --strict`, renders with `react-dom/server`
+  and matches the layout of the design when viewed in a browser. It was not
+  compared pixel by pixel with Penpot's own render.
+
+What the compiler does by itself:
+
+- variant properties become typed props (`variant?: "primary" | "secondary"`),
+  with one CSS class per variant;
+- a colour or radius bound to a design token becomes `var(--token)`;
+- text layers become string props named after the layer (`label`, `value`);
+- an instance on a page becomes `<Field label="Classe" value="Ranger" />`: the
+  text differences against the component are found and emitted as props;
+- layer names choose the element: `Button` → `<button>`, `Input` → `<input>`,
+  `Form` → `<form>`, `title` → `<h1>`; the rest is `div` and `span`.
+
+Findings that change the earlier plan:
+
+- `generateMarkup` and `generateStyle` are not usable as a generator: the
+  fixed 120×40 size came out as `width: 100%`, the text colour was missing, the
+  text was duplicated and class names carry hashes. The compiler reads the
+  structure directly from the Plugin API instead (`flex`, `fills`, `tokens`,
+  `variantProps`), which is exact.
+- Variants are separate components grouped by `component.variants`;
+  `lib.components` lists one of them per group. A variant container is a
+  board on the page and must be skipped when listing pages.
+- Token bindings are reported per shape (`tokens: {fill: "color.primary"}`);
+  radius keys are `borderRadiusTopLeft` and so on.
+- Layer names `/characters/edit` come back as `characters / edit`.
+
+Not handled yet, printed as warnings or left out: spacing, typography and
+stroke tokens, free positioning (boards without auto layout), images, grids,
+responsive widths, accessibility beyond the element names, interactions, and
+the data and behaviour of the page. A generated file is overwritten on every
+run; logic goes in separate hand-written files that import it.
+
 Do not copy one of the projects above. Build the smallest path first: one
 `Button` with variants and states, through Penpot, extraction, generation and
 use in a page, and check what `generateMarkup` returns on our installation

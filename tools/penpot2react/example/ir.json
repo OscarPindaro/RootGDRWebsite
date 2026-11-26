@@ -1,0 +1,699 @@
+{
+ "tokens": [
+  {
+   "set": "base",
+   "name": "color.primary",
+   "type": "color",
+   "value": "#3b5bdb"
+  },
+  {
+   "set": "base",
+   "name": "color.surface",
+   "type": "color",
+   "value": "#f1f3f5"
+  },
+  {
+   "set": "base",
+   "name": "color.on-primary",
+   "type": "color",
+   "value": "#ffffff"
+  },
+  {
+   "set": "base",
+   "name": "color.text",
+   "type": "color",
+   "value": "#212529"
+  },
+  {
+   "set": "base",
+   "name": "color.border",
+   "type": "color",
+   "value": "#ced4da"
+  },
+  {
+   "set": "base",
+   "name": "radius.md",
+   "type": "borderRadius",
+   "value": "8"
+  },
+  {
+   "set": "base",
+   "name": "space.2",
+   "type": "spacing",
+   "value": "8"
+  },
+  {
+   "set": "base",
+   "name": "space.4",
+   "type": "spacing",
+   "value": "16"
+  },
+  {
+   "set": "base",
+   "name": "space.6",
+   "type": "spacing",
+   "value": "24"
+  }
+ ],
+ "components": [
+  {
+   "id": "986f0085-d2bd-80d4-8009-01c854e8352e",
+   "name": "Button",
+   "path": "",
+   "isVariant": true,
+   "variantProps": {
+    "variant": "primary"
+   },
+   "variantError": null,
+   "tree": {
+    "id": "986f0085-d2bd-80d4-8009-01c854ca61a8",
+    "type": "board",
+    "name": "Button",
+    "width": 120,
+    "height": 40,
+    "fills": [
+     "#3b5bdb"
+    ],
+    "radius": 8,
+    "opacity": null,
+    "tokens": {
+     "fill": "color.primary",
+     "borderRadiusTopLeft": "radius.md",
+     "borderRadiusTopRight": "radius.md",
+     "borderRadiusBottomRight": "radius.md",
+     "borderRadiusBottomLeft": "radius.md"
+    },
+    "flex": {
+     "dir": "row",
+     "wrap": "nowrap",
+     "alignItems": "center",
+     "justifyContent": "center",
+     "rowGap": 0,
+     "columnGap": 0,
+     "pt": 8,
+     "pr": 16,
+     "pb": 8,
+     "pl": 16
+    },
+    "hSizing": "fix",
+    "vSizing": "fix",
+    "children": [
+     {
+      "id": "986f0085-d2bd-80d4-8009-01c854d80c8a",
+      "type": "text",
+      "name": "label",
+      "width": 33,
+      "height": 17,
+      "fills": [
+       "#ffffff"
+      ],
+      "opacity": null,
+      "tokens": {},
+      "text": "Salva",
+      "fontSize": "14",
+      "fontWeight": "600",
+      "fontFamily": "sourcesanspro"
+     }
+    ]
+   }
+  },
+  {
+   "id": "986f0085-d2bd-80d4-8009-01c854e8e35b",
+   "name": "Button",
+   "path": "",
+   "isVariant": true,
+   "variantProps": {
+    "variant": "secondary"
+   },
+   "variantError": null,
+   "tree": {
+    "id": "986f0085-d2bd-80d4-8009-01c854de9392",
+    "type": "board",
+    "name": "Button",
+    "width": 120,
+    "height": 40,
+    "fills": [
+     "#f1f3f5"
+    ],
+    "radius": 8,
+    "opacity": null,
+    "tokens": {
+     "fill": "color.surface"
+    },
+    "flex": {
+     "dir": "row",
+     "wrap": "nowrap",
+     "alignItems": "center",
+     "justifyContent": "center",
+     "rowGap": 0,
+     "columnGap": 0,
+     "pt": 8,
+     "pr": 16,
+     "pb": 8,
+     "pl": 16
+    },
+    "hSizing": "fix",
+    "vSizing": "fix",
+    "children": [
+     {
+      "id": "986f0085-d2bd-80d4-8009-01c854e3ea0f",
+      "type": "text",
+      "name": "label",
+      "width": 47,
+      "height": 17,
+      "fills": [
+       "#212529"
+      ],
+      "opacity": null,
+      "tokens": {},
+      "text": "Annulla",
+      "fontSize": "14",
+      "fontWeight": "600",
+      "fontFamily": "sourcesanspro"
+     }
+    ]
+   }
+  },
+  {
+   "id": "986f0085-d2bd-80d4-8009-01c854fe09e0",
+   "name": "Field",
+   "path": "",
+   "isVariant": false,
+   "variantProps": null,
+   "variantError": null,
+   "tree": {
+    "id": "986f0085-d2bd-80d4-8009-01c854f20473",
+    "type": "board",
+    "name": "Field",
+    "width": 320,
+    "height": 64,
+    "opacity": null,
+    "tokens": {},
+    "flex": {
+     "dir": "column",
+     "wrap": "nowrap",
+     "alignItems": "start",
+     "justifyContent": "start",
+     "rowGap": 4,
+     "columnGap": 4,
+     "pt": 0,
+     "pr": 0,
+     "pb": 0,
+     "pl": 0
+    },
+    "hSizing": "fix",
+    "vSizing": "fix",
+    "children": [
+     {
+      "id": "986f0085-d2bd-80d4-8009-01c854f568c2",
+      "type": "text",
+      "name": "label",
+      "width": 31,
+      "height": 15,
+      "fills": [
+       "#495057"
+      ],
+      "opacity": null,
+      "tokens": {},
+      "text": "Nome",
+      "fontSize": "12",
+      "fontWeight": "600",
+      "fontFamily": "sourcesanspro"
+     },
+     {
+      "id": "986f0085-d2bd-80d4-8009-01c854f865bc",
+      "type": "board",
+      "name": "Input",
+      "width": 320,
+      "height": 40,
+      "fills": [
+       "#ffffff"
+      ],
+      "strokes": [
+       {
+        "color": "#ced4da",
+        "width": 1
+       }
+      ],
+      "radius": 8,
+      "opacity": null,
+      "tokens": {},
+      "flex": {
+       "dir": "row",
+       "wrap": "nowrap",
+       "alignItems": "center",
+       "justifyContent": "start",
+       "rowGap": 0,
+       "columnGap": 0,
+       "pt": 8,
+       "pr": 8,
+       "pb": 8,
+       "pl": 8
+      },
+      "hSizing": "fix",
+      "vSizing": "fix",
+      "children": [
+       {
+        "id": "986f0085-d2bd-80d4-8009-01c854fbf2b1",
+        "type": "text",
+        "name": "value",
+        "width": 37,
+        "height": 17,
+        "fills": [
+         "#212529"
+        ],
+        "opacity": null,
+        "tokens": {},
+        "text": "Valore",
+        "fontSize": "14",
+        "fontWeight": "400",
+        "fontFamily": "sourcesanspro"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "pages": [
+  {
+   "id": "ac9b0181-a4f3-81b2-8009-01c84fd1fbef",
+   "name": "Page 1",
+   "boards": [
+    {
+     "id": "986f0085-d2bd-80d4-8009-01c85500be94",
+     "type": "board",
+     "name": "characters / edit",
+     "width": 900,
+     "height": 600,
+     "fills": [
+      "#ffffff"
+     ],
+     "opacity": null,
+     "tokens": {},
+     "flex": {
+      "dir": "row",
+      "wrap": "nowrap",
+      "alignItems": "start",
+      "justifyContent": "start",
+      "rowGap": 24,
+      "columnGap": 24,
+      "pt": 24,
+      "pr": 24,
+      "pb": 24,
+      "pl": 24
+     },
+     "hSizing": "fix",
+     "vSizing": "fix",
+     "children": [
+      {
+       "id": "986f0085-d2bd-80d4-8009-01c855044014",
+       "type": "rectangle",
+       "name": "CharacterImage",
+       "width": 240,
+       "height": 320,
+       "fills": [
+        "#dee2e6"
+       ],
+       "radius": 8,
+       "opacity": null,
+       "tokens": {}
+      },
+      {
+       "id": "986f0085-d2bd-80d4-8009-01c855065bc4",
+       "type": "board",
+       "name": "Form",
+       "width": 500,
+       "height": 400,
+       "opacity": null,
+       "tokens": {},
+       "flex": {
+        "dir": "column",
+        "wrap": "nowrap",
+        "alignItems": "start",
+        "justifyContent": "start",
+        "rowGap": 16,
+        "columnGap": 16,
+        "pt": 0,
+        "pr": 0,
+        "pb": 0,
+        "pl": 0
+       },
+       "hSizing": "fix",
+       "vSizing": "fix",
+       "children": [
+        {
+         "id": "986f0085-d2bd-80d4-8009-01c855095f4b",
+         "type": "text",
+         "name": "title",
+         "width": 228,
+         "height": 29,
+         "fills": [
+          "#212529"
+         ],
+         "opacity": null,
+         "tokens": {},
+         "text": "Modifica personaggio",
+         "fontSize": "24",
+         "fontWeight": "700",
+         "fontFamily": "sourcesanspro"
+        },
+        {
+         "id": "986f0085-d2bd-80d4-8009-01c8550c6636",
+         "type": "board",
+         "name": "Field",
+         "width": 320,
+         "height": 64,
+         "opacity": null,
+         "tokens": {},
+         "flex": {
+          "dir": "column",
+          "wrap": "nowrap",
+          "alignItems": "start",
+          "justifyContent": "start",
+          "rowGap": 4,
+          "columnGap": 4,
+          "pt": 0,
+          "pr": 0,
+          "pb": 0,
+          "pl": 0
+         },
+         "hSizing": "fix",
+         "vSizing": "fix",
+         "instanceOf": {
+          "id": "986f0085-d2bd-80d4-8009-01c854fe09e0",
+          "name": "Field",
+          "variantProps": null
+         },
+         "children": [
+          {
+           "id": "986f0085-d2bd-80d4-8009-01c8550c9511",
+           "type": "text",
+           "name": "label",
+           "width": 31,
+           "height": 15,
+           "fills": [
+            "#495057"
+           ],
+           "opacity": null,
+           "tokens": {},
+           "text": "Nome",
+           "fontSize": "12",
+           "fontWeight": "600",
+           "fontFamily": "sourcesanspro"
+          },
+          {
+           "id": "986f0085-d2bd-80d4-8009-01c8550c6637",
+           "type": "board",
+           "name": "Input",
+           "width": 320,
+           "height": 40,
+           "fills": [
+            "#ffffff"
+           ],
+           "strokes": [
+            {
+             "color": "#ced4da",
+             "width": 1
+            }
+           ],
+           "radius": 8,
+           "opacity": null,
+           "tokens": {},
+           "flex": {
+            "dir": "row",
+            "wrap": "nowrap",
+            "alignItems": "center",
+            "justifyContent": "start",
+            "rowGap": 0,
+            "columnGap": 0,
+            "pt": 8,
+            "pr": 8,
+            "pb": 8,
+            "pl": 8
+           },
+           "hSizing": "fix",
+           "vSizing": "fix",
+           "children": [
+            {
+             "id": "986f0085-d2bd-80d4-8009-01c8550c6638",
+             "type": "text",
+             "name": "value",
+             "width": 47,
+             "height": 17,
+             "fills": [
+              "#212529"
+             ],
+             "opacity": null,
+             "tokens": {},
+             "text": "Aragorn",
+             "fontSize": "14",
+             "fontWeight": "400",
+             "fontFamily": "sourcesanspro"
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "id": "986f0085-d2bd-80d4-8009-01c8550eba55",
+         "type": "board",
+         "name": "Field",
+         "width": 320,
+         "height": 64,
+         "opacity": null,
+         "tokens": {},
+         "flex": {
+          "dir": "column",
+          "wrap": "nowrap",
+          "alignItems": "start",
+          "justifyContent": "start",
+          "rowGap": 4,
+          "columnGap": 4,
+          "pt": 0,
+          "pr": 0,
+          "pb": 0,
+          "pl": 0
+         },
+         "hSizing": "fix",
+         "vSizing": "fix",
+         "instanceOf": {
+          "id": "986f0085-d2bd-80d4-8009-01c854fe09e0",
+          "name": "Field",
+          "variantProps": null
+         },
+         "children": [
+          {
+           "id": "986f0085-d2bd-80d4-8009-01c8550eba58",
+           "type": "text",
+           "name": "label",
+           "width": 33,
+           "height": 15,
+           "fills": [
+            "#495057"
+           ],
+           "opacity": null,
+           "tokens": {},
+           "text": "Classe",
+           "fontSize": "12",
+           "fontWeight": "600",
+           "fontFamily": "sourcesanspro"
+          },
+          {
+           "id": "986f0085-d2bd-80d4-8009-01c8550eba56",
+           "type": "board",
+           "name": "Input",
+           "width": 320,
+           "height": 40,
+           "fills": [
+            "#ffffff"
+           ],
+           "strokes": [
+            {
+             "color": "#ced4da",
+             "width": 1
+            }
+           ],
+           "radius": 8,
+           "opacity": null,
+           "tokens": {},
+           "flex": {
+            "dir": "row",
+            "wrap": "nowrap",
+            "alignItems": "center",
+            "justifyContent": "start",
+            "rowGap": 0,
+            "columnGap": 0,
+            "pt": 8,
+            "pr": 8,
+            "pb": 8,
+            "pl": 8
+           },
+           "hSizing": "fix",
+           "vSizing": "fix",
+           "children": [
+            {
+             "id": "986f0085-d2bd-80d4-8009-01c8550eba57",
+             "type": "text",
+             "name": "value",
+             "width": 42,
+             "height": 17,
+             "fills": [
+              "#212529"
+             ],
+             "opacity": null,
+             "tokens": {},
+             "text": "Ranger",
+             "fontSize": "14",
+             "fontWeight": "400",
+             "fontFamily": "sourcesanspro"
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "id": "986f0085-d2bd-80d4-8009-01c85510ea31",
+         "type": "board",
+         "name": "Actions",
+         "width": 300,
+         "height": 40,
+         "opacity": null,
+         "tokens": {},
+         "flex": {
+          "dir": "row",
+          "wrap": "nowrap",
+          "alignItems": "start",
+          "justifyContent": "start",
+          "rowGap": 8,
+          "columnGap": 8,
+          "pt": 0,
+          "pr": 0,
+          "pb": 0,
+          "pl": 0
+         },
+         "hSizing": "fix",
+         "vSizing": "fix",
+         "children": [
+          {
+           "id": "986f0085-d2bd-80d4-8009-01c8551435c8",
+           "type": "board",
+           "name": "Button",
+           "width": 120,
+           "height": 40,
+           "fills": [
+            "#3b5bdb"
+           ],
+           "radius": 8,
+           "opacity": null,
+           "tokens": {
+            "fill": "color.primary",
+            "borderRadiusTopRight": "radius.md",
+            "borderRadiusBottomRight": "radius.md",
+            "borderRadiusTopLeft": "radius.md",
+            "borderRadiusBottomLeft": "radius.md"
+           },
+           "flex": {
+            "dir": "row",
+            "wrap": "nowrap",
+            "alignItems": "center",
+            "justifyContent": "center",
+            "rowGap": 0,
+            "columnGap": 0,
+            "pt": 8,
+            "pr": 16,
+            "pb": 8,
+            "pl": 16
+           },
+           "hSizing": "fix",
+           "vSizing": "fix",
+           "instanceOf": {
+            "id": "986f0085-d2bd-80d4-8009-01c854e8352e",
+            "name": "Button",
+            "variantProps": {
+             "variant": "primary"
+            }
+           },
+           "children": [
+            {
+             "id": "986f0085-d2bd-80d4-8009-01c8551435c9",
+             "type": "text",
+             "name": "label",
+             "width": 33,
+             "height": 17,
+             "fills": [
+              "#ffffff"
+             ],
+             "opacity": null,
+             "tokens": {},
+             "text": "Salva",
+             "fontSize": "14",
+             "fontWeight": "600",
+             "fontFamily": "sourcesanspro"
+            }
+           ]
+          },
+          {
+           "id": "986f0085-d2bd-80d4-8009-01c855152b35",
+           "type": "board",
+           "name": "Button",
+           "width": 120,
+           "height": 40,
+           "fills": [
+            "#f1f3f5"
+           ],
+           "radius": 8,
+           "opacity": null,
+           "tokens": {
+            "fill": "color.surface"
+           },
+           "flex": {
+            "dir": "row",
+            "wrap": "nowrap",
+            "alignItems": "center",
+            "justifyContent": "center",
+            "rowGap": 0,
+            "columnGap": 0,
+            "pt": 8,
+            "pr": 16,
+            "pb": 8,
+            "pl": 16
+           },
+           "hSizing": "fix",
+           "vSizing": "fix",
+           "instanceOf": {
+            "id": "986f0085-d2bd-80d4-8009-01c854e8e35b",
+            "name": "Button",
+            "variantProps": {
+             "variant": "secondary"
+            }
+           },
+           "children": [
+            {
+             "id": "986f0085-d2bd-80d4-8009-01c855152b36",
+             "type": "text",
+             "name": "label",
+             "width": 47,
+             "height": 17,
+             "fills": [
+              "#212529"
+             ],
+             "opacity": null,
+             "tokens": {},
+             "text": "Annulla",
+             "fontSize": "14",
+             "fontWeight": "600",
+             "fontFamily": "sourcesanspro"
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
