@@ -148,6 +148,17 @@ rejected or tokenised into individual words. Applying them is different from eve
 This exception is recorded in `AGENTS.md` under the Penpot section so the next agent does not repeat
 the probe sequence.
 
+## The `Tokens` page
+
+The file's single page is named **Tokens** and carries one board, `Tokens`, a token-bound legend of
+the catalog: 17 neutrals, 17 tint swatches, 38 colour roles, 8 typography samples, the 12-step
+spacing scale, four radii, five shadows, four opacities and the main layout dimensions. Every swatch
+and sample is bound to its token, so the legend follows a value change instead of drifting from it.
+The two scratch proof boards were removed once the legend replaced them.
+
+The legend is a reading aid, not the source of truth: the catalog in `penpot.library.local.tokens`
+is. It contains no components and no screens yet.
+
 ## Limits
 
 - The catalog is a snapshot of `tokens.css`. If the CSS changes, the tokens must be updated by hand;
