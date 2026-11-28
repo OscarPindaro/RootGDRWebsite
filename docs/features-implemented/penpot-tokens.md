@@ -1,0 +1,135 @@
+# Penpot token foundation
+
+The Penpot file **Root GDR Website** (`db1d5dc0-6109-80c6-8009-0463f2baba1a`) holds the design
+system used to explore the UI of the React SPA. Its token catalog is a transcription of
+`src/frontend-spa/src/styles/tokens.css`, not a new visual language.
+
+Scope is the SPA only. JinjaX, `src/frontend/static/css/main.css` and the existing UI are untouched:
+this branch stays unmerged until the JinjaX layer is stable and Oscar is satisfied with the shipped
+UI. Work in Penpot is exploration and never changes the application.
+
+## What is built
+
+Three token sets in `penpot.library.local.tokens`, all active:
+
+| Set | Tokens | Contents |
+|-----|--------|----------|
+| `primitives` | 65 | neutral ramp by luminance, 12 entity tints, spacing scale, radius scale, type scale, weights, font families |
+| `modes/light` | 46 | every colour role: surfaces, text, borders, chrome, actions, feedback, permission roles, avatar categories |
+| `semantic` | 97 | spacing/radius aliases, border widths, layout geometry, editorial type sizes, control geometry, icon sizes, mention and drawing-workspace dimensions |
+
+There is no `modes/dark` set. The CSS defines no dark values, and inventing a dark palette is out of
+scope. Adding one later means mirroring every name in `modes/light` into a new set and re-verifying
+contrast.
+
+Shapes bind to `modes/light` and `semantic`. Primitives are referenced by aliases, not applied
+directly, so a future mode switch re-resolves by token name.
+
+## Naming decisions
+
+- **Neutrals are primitives.** `color.neutral.50` … `color.neutral.950` are ordered by luminance and
+  carry the exact hex values from the CSS. Roles such as `color.bg.default`, `color.text.muted` and
+  `color.chrome.bg` reference them. This keeps the dark-mode option open and matches how the CSS
+  already separates values from roles.
+- **Tints are `color.p.<n>.base`, not `color.p.<n>`.** Penpot rejects a token whose path extends an
+  existing token, so `color.p.1.deep` cannot exist next to `color.p.1`. The `.base`/`.deep` pair makes
+  the five hover shades (`p1`, `p3`, `p5`, `p8`, `p10`) expressible without giving up the tree.
+- **One primitive sits outside the naming pattern deliberately resolved:** the rail text colour is
+  `color.chrome.ink` (`#EFE9DA`), referenced by `color.chrome.text`. An earlier `color.chrome-text`
+  kebab-case name was renamed so every token follows dot notation.
+- **`color.action.accent.base`** exists because the kit's `color.action.accent` could not coexist
+  with `.hover` and `.bg`, for the same path-conflict reason. The three `--clr-accent*` variables map
+  onto `.base` / `.hover` / `.bg`.
+- **Per-entity tint is a component variant axis, not twelve semantic tokens.** The SPA sets `--c` at
+  runtime from data (`style={{ "--c": "var(--" + tint + ")" }}` in `timeline`, `face`, `links`,
+  `WorldOverviewPage`, `PlacesPage`, `SessionsPage`, `StoriesPage`). Components that consume it get a
+  `Tint = p1…p12` property; the primitives above supply the values.
+- **The type scale is the project's, not Minor Third.** `font.size.xs…3xl` is 12/14/16/18/22/28/36px,
+  with editorial sizes (`display`, `display-sm`, `display-xl`, `lede`, `prose`, `eyebrow`, `mono`,
+  `hint`) transcribed as `font.size.*` semantics.
+
+## Off-grid exceptions, accepted
+
+The kit's default rule is a 4px grid. These values are kept as the CSS defines them; changing them
+would change the product's character rather than fix a defect.
+
+| Value | Where | Why |
+|-------|-------|-----|
+| `radius.default` = 3px | cards, fields, controls | the barely-rounded corner is part of the identity |
+| `radius.sm` = 2px | switch, mention | M3 transcription |
+| `radius.full` = 999px | pill | circular cap |
+| `layout.rail-mark-band` = 13px | rail | chrome geometry |
+| `layout.navitem-mark` = 18px, `…-sub` = 14px, `rail-mark-phone` = 30px | rail | chrome geometry |
+| `layout.grid-min-cover` = 310px, `…-story` = 330px, `…-quick` = 190px | grids | content-driven minima |
+| `font.size.prose` = 18.56px, `mono` = 12.48px, `hint` = 13.12px, `eyebrow` = 11.2px | editorial type | 1.16rem, 0.78rem, 0.82rem, 0.7rem at 16px root |
+| `border.rule` = 1px, `border.rule-strong` = 2px | rules | hairlines |
+
+No spacing token is off grid: `spacing.0…20` resolves to 0/4/8/12/16/20/24/32/40/48/64/80px and every
+`spacing.inset|stack|inline|grid` alias points at that scale.
+
+## What is not a token
+
+Penpot's token types cannot express these. They stay in CSS and are decided per component when a
+screen is built, instead of being stored as tokens that cannot resolve.
+
+- **Composite borders** `--rule`, `--rule-ink`: represented as a `borderWidth` token plus a colour
+  token applied separately.
+- **Shadows** `--shadow-sm/md/lg`, `--lift-shadow`, `--shadow-focus`, the hard offset and
+  `rgba(23,21,15,…)` scrims: shadow tokens exist in the API but the kit does not govern them yet;
+  recreate from CSS when needed.
+- **Motion** `--dur-fast/base/slow`, `--ease-out`: no Penpot equivalent.
+- **Gradients** `--accent-grad`, `--accent-grad-swap`: the three-stop identity rule is drawn as a
+  shape fill, not a colour token.
+- **`clamp()` values** `--gutter`, `--container-pad-top`, `--grid-document-gap` and the responsive
+  `display`/`lede` sizes: fixed at the reference viewport below.
+- **Aspect ratios** `--media-ratio-*`, **`--z-tooltip`**, **`--mention-pad`**, **`--lift-shift`**:
+  geometry or stacking concerns that Penpot models directly on shapes.
+- **`@theme inline` Tailwind aliases** `--color-*`, `--font-*`, `--radius-default`: build-time
+  mappings onto the same variables, deliberately not duplicated in Penpot.
+
+## Reference viewport
+
+**1440×900.** At that width the `clamp()` expressions resolve to `--gutter` = 48px
+(`layout.gutter`) and `--container-pad-top` = 56px (`layout.container-pad-top`), with
+`--grid-document-gap` at 48px. Display sizes resolve to `display` 54px, `display-sm` 33px,
+`display-xl` 74px and `lede` 21px. A second viewport would need its own frozen values; the tokens
+record one breakpoint, not a fluid range.
+
+## Verification performed
+
+- 208 tokens created, 62 of them references; **0 unresolved references** after resolution.
+- All colour literals are six-digit hex.
+- No off-grid spacing token (checked on `resolvedValue`, not on the raw reference string).
+- Binding proof on a scratch board `token proof` in the file: `color.bg.paper` on fill,
+  `spacing.stack.md` on `rowGap`, `spacing.inset.lg` on the four paddings, `color.action.primary.bg`
+  and `radius.card` on a chip, `color.text.default` / `color.text.on-accent` on text, `font.size.3xl`
+  and `font.size.sm` on font size. Each was re-read in a later call through `shape.tokens` and
+  matched the CSS values. The exported render was inspected.
+
+### Font-family tokens need special handling
+
+`fontFamilies` tokens accept a comma-separated string with quoted multi-word names
+(`'"IBM Plex Sans", system-ui, sans-serif'`). Passing a JSON array string or a bare array is either
+rejected or tokenised into individual words. Applying them is different from every other token type:
+
+- `shape.applyToken(tok, ["fontFamilies"])` fails with *should be a set of strings*.
+- `tok.applyToShapes([shape], ["fontFamilies"])` fails the same way.
+- **`tok.applyToShapes([shape])` with no property list works** and binds `fontFamily`.
+
+This exception is recorded in `AGENTS.md` under the Penpot section so the next agent does not repeat
+the probe sequence.
+
+## Limits
+
+- The catalog is a snapshot of `tokens.css`. If the CSS changes, the tokens must be updated by hand;
+  there is no sync job.
+- Token bindings only cover what has been explicitly bound. Existing wireframe boards in other files
+  are unbound and stay that way unless a bind pass is requested.
+- No components exist yet in the file. They are the next step, built on these tokens.
+- A dark mode would need new values and a contrast pass; none is defined.
+
+## State
+
+The file carries a resumable ledger under the `penpot-ai` namespace, key `tokens-2026-11.ledger`,
+recording the source path, the viewport, the set names and the decisions above. Resume by reading that
+key and re-deriving reality with `penpotUtils.tokenOverview()`.

@@ -417,6 +417,22 @@ uv run harness content rebuild --email <email> [--world <world-id>]
   the handoff lists what to prune, including the abandoned watchdog manual.
   Until then, do not assume the current shape is the intended end state.
 
+## Penpot design work (learned)
+
+- Target file: **Root GDR Website** (`db1d5dc0-6109-80c6-8009-0463f2baba1a`).
+  Tokens come from `src/frontend-spa/src/styles/tokens.css` only; JinjaX and
+  `main.css` are out of scope. `docs/features-implemented/penpot-tokens.md`
+  holds the set layout, the naming decisions and the accepted off-grid
+  exceptions. Reference viewport: 1440x900.
+- Penpot rejects a token whose path extends an existing token
+  (`color.p.1.deep` next to `color.p.1`). Use a `.base`/`.deep` pair.
+- `fontFamilies` tokens take a comma-separated string with quoted multi-word
+  names and are applied with `tok.applyToShapes([shape])` **without** a property
+  list. `applyToken(tok, ["fontFamilies"])` and the explicit-property form both
+  fail with "should be a set of strings".
+- Check off-grid spacing on `resolvedValue`, not on `value`: aliases hold a
+  reference string and a naive modulo check reports false positives.
+
 <!-- penpot-ai-kit:begin -->
 # Penpot AI Kit — project operating rules
 Penpot skills are installed as native, self-contained Codex skills in this project's .agents/skills directory.
