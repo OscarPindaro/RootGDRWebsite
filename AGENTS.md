@@ -432,6 +432,11 @@ uv run harness content rebuild --email <email> [--world <world-id>]
   fail with "should be a set of strings".
 - Check off-grid spacing on `resolvedValue`, not on `value`: aliases hold a
   reference string and a naive modulo check reports false positives.
+- `typography` tokens need **unitless** `letterSpacing`: an `em` value, literal
+  or referenced, makes the whole token silently do nothing while the binding
+  still shows in `shape.tokens`. The `tracking.*` primitives keep the CSS unit;
+  `tracking.unitless.*` exist for the typography tokens. `shadow` tokens take an
+  array of objects, not a CSS string or JSON.
 
 <!-- penpot-ai-kit:begin -->
 # Penpot AI Kit — project operating rules

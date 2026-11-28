@@ -14,9 +14,15 @@ Three token sets in `penpot.library.local.tokens`, all active:
 
 | Set | Tokens | Contents |
 |-----|--------|----------|
-| `primitives` | 65 | neutral ramp by luminance, 12 entity tints, spacing scale, radius scale, type scale, weights, font families |
+| `primitives` | 104 | neutral ramp by luminance, 12 entity tints, spacing scale, radius scale, type scale, weights, font families, letter spacing (em and unitless), opacity, line heights, text case/decoration, the five shadows |
 | `modes/light` | 46 | every colour role: surfaces, text, borders, chrome, actions, feedback, permission roles, avatar categories |
-| `semantic` | 97 | spacing/radius aliases, border widths, layout geometry, editorial type sizes, control geometry, icon sizes, mention and drawing-workspace dimensions |
+| `semantic` | 113 | 16 composite `typography` styles, spacing/radius aliases, border widths, layout geometry, editorial type sizes, control geometry, icon sizes, mention and drawing-workspace dimensions |
+
+The 16 `typography` tokens cover the editorial classes and the control labels:
+`text.display`, `display-sm`, `display-xl`, `lede`, `prose`, `prose-h1`, `prose-h2`, `prose-h3`,
+`eyebrow`, `mono`, `hint`, `body`, `label`, `button`, `field-label`, `field-label-float`. One binding
+sets family, size, weight, line height, tracking, case and decoration together, so a page title does
+not need five separate bindings.
 
 There is no `modes/dark` set. The CSS defines no dark values, and inventing a dark palette is out of
 scope. Adding one later means mirroring every name in `modes/light` into a new set and re-verifying
@@ -74,9 +80,9 @@ screen is built, instead of being stored as tokens that cannot resolve.
 
 - **Composite borders** `--rule`, `--rule-ink`: represented as a `borderWidth` token plus a colour
   token applied separately.
-- **Shadows** `--shadow-sm/md/lg`, `--lift-shadow`, `--shadow-focus`, the hard offset and
-  `rgba(23,21,15,…)` scrims: shadow tokens exist in the API but the kit does not govern them yet;
-  recreate from CSS when needed.
+- **Inset shadows used as borders** (`inset 0 0 0 2px var(--ink)` and similar): a real stroke is
+  clearer in Penpot than an inset shadow, so these stay a per-component decision. The five drop
+  shadows (`shadow.sm/md/lg`, `shadow.lift`, `shadow.focus`) **are** tokens.
 - **Motion** `--dur-fast/base/slow`, `--ease-out`: no Penpot equivalent.
 - **Gradients** `--accent-grad`, `--accent-grad-swap`: the three-stop identity rule is drawn as a
   shape fill, not a colour token.
@@ -97,7 +103,7 @@ record one breakpoint, not a fluid range.
 
 ## Verification performed
 
-- 208 tokens created, 62 of them references; **0 unresolved references** after resolution.
+- 263 tokens created; **0 unresolved references** after resolution, no leftover probe tokens.
 - All colour literals are six-digit hex.
 - No off-grid spacing token (checked on `resolvedValue`, not on the raw reference string).
 - Binding proof on a scratch board `token proof` in the file: `color.bg.paper` on fill,
@@ -105,6 +111,29 @@ record one breakpoint, not a fluid range.
   and `radius.card` on a chip, `color.text.default` / `color.text.on-accent` on text, `font.size.3xl`
   and `font.size.sm` on font size. Each was re-read in a later call through `shape.tokens` and
   matched the CSS values. The exported render was inspected.
+- Second proof board `typography proof`: `text.eyebrow`, `text.display-sm`, `text.prose` and
+  `text.hint` applied to four texts and re-read in a later call (IBM Plex Mono 11.2px / 500 /
+  uppercase / 0.16, Newsreader 33px / 500 / 1.08 / −0.015, Newsreader 18.56px / 1.68, IBM Plex Sans
+  13.12px). `shadow.md` on a card resolves to offset 5/5, blur 0, `#17150f` at opacity 0.9. Render
+  inspected.
+
+### Composite token shapes (verified live)
+
+- `shadow` takes an **array of objects** `{ inset, offsetX, offsetY, blur, spread, color }`. A CSS
+  string throws, a JSON string is rejected as an invalid value. `rgba()` colours are normalised by
+  Penpot to hex plus a separate opacity, so `--shadow-sm/md/lg` keep their 0.9/0.85 alphas and
+  `--shadow-focus` its 0.25. Colour references (`{color.neutral.900}`) are accepted but drop the
+  alpha, so the five shadows use literal colours to match the CSS exactly.
+- `typography` takes an object with `fontFamilies`, `fontSizes`, `fontWeight`, `lineHeight`,
+  `textCase`, `textDecoration`, `letterSpacing`. References to `fontFamilies`, `fontSizes`,
+  `fontWeights`, `number` (line height), `textCase` and `textDecoration` tokens all resolve and
+  apply. Apply with `tok.applyToShapes([shape])`; `shape.applyToken(tok, ["typography"])` also works.
+- **`letterSpacing` inside a `typography` token must be unitless.** An `em` value — literal or
+  through a reference — makes the whole token silently do nothing while `shape.tokens.typography`
+  still shows the binding. This is why the letter-spacing primitives exist twice: `tracking.*` keep
+  the CSS unit for standalone use, `tracking.unitless.*` are referenced from the typography tokens.
+  The numeric value is the same in both (`0.16em` → `0.16`).
+- `letterSpacing` on a Text shape likewise rejects `em`; use the bare number.
 
 ### Font-family tokens need special handling
 
