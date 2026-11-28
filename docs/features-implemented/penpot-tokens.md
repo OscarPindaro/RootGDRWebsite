@@ -173,3 +173,34 @@ is. It contains no components and no screens yet.
 The file carries a resumable ledger under the `penpot-ai` namespace, key `tokens-2026-11.ledger`,
 recording the source path, the viewport, the set names and the decisions above. Resume by reading that
 key and re-deriving reality with `penpotUtils.tokenOverview()`.
+
+## Button component
+
+`Button` is the first library component, on the same `Tokens` page below the legend. It is a variant
+container with axes **Variant** (Primary, Secondary, Danger, Text), **Size** (Small, Medium),
+**State** (Default, Hover, Pressed, Focus, Disabled, Selected, Busy) and 35 unique cells: the full
+seven states on Primary/Medium and Text/Medium, Default/Hover/Disabled everywhere else, plus the
+Pressed and Focus cells needed to keep the matrix unique. `Button specimens` outside the container
+holds four instances of the default state for quick reading.
+
+Rules carried over from `button.module.css`:
+
+- radius stays `radius.control` (3px) in every state — no M3 morphing;
+- Small is 40px high with 16px inline padding and `text.button` (14px), Medium 56px with 24px and
+  `text.button-md` (16px);
+- Primary is vermilion with `#b93622` on hover, Secondary is transparent with a `color.border.*`
+  rule that darkens on hover, Danger is `#b3311d`, Text is the mono uppercase action with a bottom
+  rule instead of a box;
+- Disabled binds `opacity.disabled` (0.45), Focus binds `shadow.focus`, Selected uses a 3px inner
+  ink rule;
+- `lg`/`xl` (96/136px), `block`, `iconOnly` and the icon axis are not ported: the SPA barely uses
+  them and the matrix would triple for no design need.
+
+Building it surfaced three API behaviours now recorded in `AGENTS.md`:
+
+- variant mains are flex children, so assigning `x`/`y` is ignored until `layoutChild.absolute` is
+  set on each main;
+- any shape appended to a variant container becomes a variant, captions included — labels live in
+  the surrounding sheet;
+- a new token is not usable through a cached reference in the same call that created it; re-read
+  the catalog first.

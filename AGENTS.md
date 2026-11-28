@@ -437,6 +437,11 @@ uv run harness content rebuild --email <email> [--world <world-id>]
   still shows in `shape.tokens`. The `tracking.*` primitives keep the CSS unit;
   `tracking.unitless.*` exist for the typography tokens. `shadow` tokens take an
   array of objects, not a CSS string or JSON.
+- Variant mains are flex children: assigning `x`/`y` is ignored until
+  `layoutChild.absolute = true` on each main. Any shape appended to a variant
+  container becomes a variant, captions included — put labels in the
+  surrounding sheet. A token created in a call is not usable through a cached
+  lookup in that same call; re-read the catalog first.
 
 <!-- penpot-ai-kit:begin -->
 # Penpot AI Kit — project operating rules
