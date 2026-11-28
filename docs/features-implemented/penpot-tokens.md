@@ -157,7 +157,12 @@ and sample is bound to its token, so the legend follows a value change instead o
 The two scratch proof boards were removed once the legend replaced them.
 
 The legend is a reading aid, not the source of truth: the catalog in `penpot.library.local.tokens`
-is. It contains no components and no screens yet.
+is.
+
+**Library colours.** The same roles and ramps also exist as `LibraryColor` assets (85 entries under
+Resources → Colors), because tokens and colour assets are separate surfaces in Penpot. Each asset
+carries the token's resolved hex and the token's name, so the two stay recognisable; there is no live
+link between them, so a changed token needs its colour asset updated too. It contains no components and no screens yet.
 
 ## Limits
 
@@ -189,8 +194,13 @@ Rules carried over from `button.module.css`:
 - Small is 40px high with 16px inline padding and `text.button` (14px), Medium 56px with 24px and
   `text.button-md` (16px);
 - Primary is vermilion with `#b93622` on hover, Secondary is transparent with a `color.border.*`
-  rule that darkens on hover, Danger is `#b3311d`, Text is the mono uppercase action with a bottom
-  rule instead of a box;
+  rule that darkens on hover, Text is the mono uppercase action with a bottom rule instead of a box;
+- **Danger is outlined, not filled** (`#b3311d` on text and border, transparent surface, hover at
+  `opacity.muted` 0.85): a filled vermilion primary and a filled brick danger were nearly the same
+  colour, so the destructive action no longer competes with the main one. This is a deliberate
+  deviation from `button.module.css`, approved by Oscar;
+- cell labels are real copy from the SPA — *Crea mondo*, *Annulla*, *Elimina*, *Esci* — not
+  placeholders; Focus binds the same cobalt `shadow.focus` on every variant that has a Focus cell;
 - Disabled binds `opacity.disabled` (0.45), Focus binds `shadow.focus`, Selected uses a 3px inner
   ink rule;
 - `lg`/`xl` (96/136px), `block`, `iconOnly` and the icon axis are not ported: the SPA barely uses
