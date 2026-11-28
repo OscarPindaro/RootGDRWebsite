@@ -41,6 +41,16 @@ are the moves and the traps, not the file.
   second row.
 - **`fill` sizing on a flex child** takes the parent width, which is what a
   full-width rail block needs; it is not the same control as `stretch`.
+- **`shape.x` is absolute, `boardX` is relative.** A shape appended to a board
+  keeps canvas coordinates: setting `x = 320` on a child of a board placed at
+  7800 puts it at canvas 320, outside the board, where the board's clipping
+  hides it. Nothing warns. The design panel still shows the board-relative
+  number, so the shape looks placed. Fix: offset the child by the board's own
+  `x`/`y`, or read `boardX` back after writing and assert it.
+- **A clipped board exports blank** (`export_shape` returns the board fill with
+  no content), which is how the mistake above surfaces. Blank exports from a
+  board that has children mean those children are outside its bounds, not that
+  the exporter is broken.
 
 ## Where the exercise stands
 
