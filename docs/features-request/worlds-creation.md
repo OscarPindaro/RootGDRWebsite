@@ -211,7 +211,11 @@ wireframe language, one kit for the seven boards:
   bound to the `spacing.*` tokens; no absolute `x`/`y` except the panel veil and
   the panel itself, which are genuine overlays over the archive.
 - the rail is drawn as its own structure (back link, swatch, name, seven nav rows,
-  section label, commands, rule, user row), not as the real component.
+  section label, commands, rule, user row), not as the real component;
+- the card is a wireframe component of its own: **`WF Card`** on the page
+  `WF / components`, axis `Role` (Master, Player), so a card reads as one unit and
+  cannot drift between boards. The name is prefixed `WF` on purpose: it lives in the
+  same library as the real components and must never be confused with them.
 
 | Board | What it asks |
 |-------|--------------|
