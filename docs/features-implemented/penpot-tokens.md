@@ -369,3 +369,55 @@ Three layout lessons from these two:
 Eight components exist: Button, Field, Pill, Alert, Icon, Avatar, SectionHead, EntityCard. Sheets
 occupy two columns to the right of `Tokens` — A: Button, Pill, Icon, SectionHead; B: Field, Alert,
 Avatar, EntityCard. 316 tokens, file `validate()` clean, every sheet sized to its matrix.
+
+## The `Screens` page
+
+The second page holds composed screens rather than component matrices. It currently has one board,
+`Worlds / desktop` (1440×900), a reconstruction of `/worlds` with the seeded world *Il Boschetto di
+Smeraldo*:
+
+- the rail (276px, `color.chrome.bg`) with the brand mark, three nav items, a filling spacer and the
+  footer rows plus the user line;
+- the masthead: eyebrow `ARCHIVIO · 1 MONDO`, display title in Newsreader 54px, the 76×6 vermilion
+  accent rule, the lede at 21px, and the aside cell with the vertical rule and the plus button;
+- one `WorldCard`: 340px wide, a 16:7 media plate built from `src/frontend/static/img/plate-1.svg`
+  via `createShapeFromSvg`, the volume badge, then meta, title, description and a **`Pill` instance**
+  in its `master` variant.
+
+Instantiating `Pill` inside the screen is what proves the component library works in composition,
+not just in its own matrix.
+
+## Comparison with the running app
+
+Captured with `.venv/bin/harness screenshot` against the work stack (`:8001`), since `uv` cannot run
+the CLI on this machine. Three screens: `/worlds` (empty on the showcase DB, populated on work),
+`/worlds/:id/characters` and a 404.
+
+**What matches.** Column geometry (rail 276, content starting at 276+48), the masthead rule and its
+aside cell, the accent rule under the title, card width and the 4:5 media crop, the ink `MASTER`
+pill, the owner line above a hairline rule. Comparing the rendered `/characters` page against the
+`EntityCard` component confirmed the 260×325 media and the 2px separator are right.
+
+**What the Penpot screen does not have.** Nav icons (the rail items are text only in Penpot), the
+`collection-create` dashed card, the phone breakpoint, and hover/focus states — the board is one
+static frame of the default state.
+
+**What this exercise exposed.** `verticalSizing: auto` does not recompute when a text child grows
+after the parent's height was set: the masthead kept 148px while its content needed 171, so the card
+overlapped the lede. Fixed by measuring the content and setting the height explicitly. The same
+pattern broke the card, which stayed 430 tall around 294 of content.
+
+## Decisions ported to the SPA
+
+The two choices made in Penpot are now in `src/frontend-spa/src`:
+
+- `components/ui/button.module.css` — `.primary` uses `--ink` / `--ink-soft` instead of
+  `--clr-accent`. Deliberately **not** changed: `--clr-accent` still drives the field focus border,
+  the login and worlds links and the accent pill, because the decision was about the main command,
+  not the identity accent.
+- `components/ui/pill.module.css` — the status and role variants use the full status colour as fill
+  with the measured label colour (`--surface` everywhere except `warning` and `roleAdmin`, which use
+  `--ink` at 4.90:1). Alerts keep the pastel backgrounds: a large surface needs the lighter tint.
+
+Verified with `npm test` (5 files, 20 tests) and `npm run build`, then re-captured `/worlds` and the
+404 page: the plus button and the primary actions are ink, the accent rule is still vermilion.

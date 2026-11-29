@@ -13,19 +13,19 @@
   white-space: nowrap;
 }
 
-/* Status and role variants. The 12px mono label needs 4.5:1, which the
-   lighter status hues do not reach on their own tint: each variant keeps its
-   fill and derives a text-safe ink from its own semantic colour. */
-.neutral { background: var(--status-neutral-bg); color: color-mix(in srgb, var(--status-neutral) 70%, var(--ink)); }
-.success { background: var(--status-success-bg); color: color-mix(in srgb, var(--status-success) 70%, var(--ink)); }
-.danger { background: var(--status-danger-bg); color: var(--status-danger); }
-.warning { background: var(--status-warning-bg); color: color-mix(in srgb, var(--status-warning) 70%, var(--ink)); }
-.info { background: var(--status-info-bg); color: var(--status-info); }
-.accent { background: var(--clr-accent-bg); color: color-mix(in srgb, var(--clr-accent) 70%, var(--ink)); }
+/* Status and role variants. The fill is the full status colour and the label
+   colour is chosen by measured contrast, so a 12px mono label stays above
+   4.5:1: surface on every hue except warning/admin, where ink reads 4.90:1. */
+.neutral { background: var(--status-neutral); color: var(--surface); }
+.success { background: var(--status-success); color: var(--surface); }
+.danger { background: var(--status-danger); color: var(--surface); }
+.warning { background: var(--status-warning); color: var(--ink); }
+.info { background: var(--status-info); color: var(--surface); }
+.accent { background: var(--clr-accent); color: var(--surface); }
 
-.roleAdmin { background: var(--role-admin-bg); color: color-mix(in srgb, var(--role-admin) 70%, var(--ink)); }
-.roleDev { background: var(--role-dev-bg); color: var(--role-dev); }
-.roleMember { background: var(--role-member-bg); color: color-mix(in srgb, var(--role-member) 70%, var(--ink)); }
+.roleAdmin { background: var(--role-admin); color: var(--ink); }
+.roleDev { background: var(--role-dev); color: var(--surface); }
+.roleMember { background: var(--role-member); color: var(--surface); }
 
 /* Product variants. */
 .master { background: var(--ink); color: var(--paper); }

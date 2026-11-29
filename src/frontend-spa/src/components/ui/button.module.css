@@ -78,14 +78,17 @@
 }
 
 /* Variants. */
+/* The main command is ink, not the identity accent: vermilion stays available
+   for the rail, the masthead and the pills, and red stays free for danger.
+   Contrast of --surface on --ink is 15.9:1. */
 .primary {
-  background: var(--clr-accent);
-  color: var(--clr-text-on-accent);
-  border-color: var(--clr-accent);
+  background: var(--ink);
+  color: var(--surface);
+  border-color: var(--ink);
 }
 .primary:hover:not(:disabled) {
-  background: var(--clr-accent-hover);
-  border-color: var(--clr-accent-hover);
+  background: var(--ink-soft);
+  border-color: var(--ink-soft);
 }
 .secondary {
   background: transparent;
