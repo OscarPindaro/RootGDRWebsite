@@ -188,9 +188,12 @@ does not steal focus.
 - **The creation command lives in the operations row** under the masthead (03). The
   masthead `+` alone is too easy to miss and too small a target; the dashed card
   fights the ordering by last use.
-- **The cast is shown as cards with a crop on the head**, not as name rows: a
-  portrait is what makes a character recognisable at a glance. Whether the crop is
-  detected or set by hand is out of scope for now; the circle is the slot.
+- **The cast has two candidate presentations, still open.** `A · carte con
+  ritaglio`: three 4:5 portraits with a circle on the head, recognisable at a
+  glance, heavy. `B · avatar e nome`: a 40px circle and a name, the compact view
+  that fits more people. Both are drawn in `06 · Mondo appena creato`, side by
+  side, to be chosen by looking. Whether the crop is detected or set by hand is out
+  of scope for now; the circle is the slot.
 - **"Scena corrente" stays** even though the abstraction does not exist yet: it is
   the place the world is in, and the landing is weaker without it.
 - **A new world only shows what is missing.** The other three zones appear when
