@@ -259,7 +259,10 @@ Four more API behaviours found while building it:
 - a Board paints its stroke **above** its children, so a paper rectangle inside the `box` never hides
   the top rule. The notch and the floating label are therefore siblings of `box`, in that order;
 - `setParentIndex` does not reorder children of a flex Board. To put a title above a flex child, give
-  the title `layoutChild.absolute` and the child a `topMargin`.
+  the title `layoutChild.absolute` and the child a `topMargin`;
+- a `topMargin` on a flex child moves it *after* the call returns, so absolute captions positioned
+  from the old `container.y` end up beside the icons instead of under them. Change the margin first,
+  read the new position in the next call, then place the labels.
 
 ## Pill and Alert components
 
@@ -305,7 +308,12 @@ failed run.
 
 **Icon** — one axis, `Size` 16/18/20/24/32/40/48, seven cells, each a 72px board holding a Lucide
 glyph built with `penpot.createShapeFromSvg`. The glyph is **content, not an axis**: swapping the
-icon means replacing the SVG inside each variant. The sample is the `plus` glyph.
+icon means replacing the SVG inside each variant. The sample is the `plus` glyph, repeated seven
+times on purpose — without a caption the row reads as seven identical icons, so each cell carries its
+pixel size underneath and a subtitle names the axis ("Asse: Size — la stessa icona in sette misure").
+
+Rule for every component sheet: state the axis in words and label each row or cell. A matrix that
+needs the Tokens panel open to be understood is not a reference.
 
 `createShapeFromSvg` ignores the `width`/`height` attributes and returns a 24×24 group; the size has
 to be applied with `group.resize(size, size)` afterwards, which scales the stroke with it — the same
