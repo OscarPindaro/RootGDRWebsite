@@ -231,3 +231,4 @@ data/
 .playwright-browsers/
 .devin/afk-runtime/
 .devin/afk-watchdog.local.json
+penpot-artifacts/

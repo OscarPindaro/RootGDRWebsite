@@ -32,7 +32,8 @@ MCP_CONFIG = Path("~/.pi/agent/mcp.json").expanduser()
 SAVE_VERSION = (
     "const label = __LABEL__;\n"
     "const version = await penpot.currentFile.saveVersion(label);\n"
-    "return { label, file: penpot.currentFile.name, revn: penpot.currentFile.revn,"
+    "return { label, file: penpot.currentFile.name, id: penpot.currentFile.id,"
+    " revn: penpot.currentFile.revn,"
     " version: version && version.id ? version.id : null };\n"
 )
 
@@ -159,9 +160,64 @@ def take_snapshot(url: str, commit: str) -> dict[str, Any]:
         "subject": subject,
         "label": label,
         "file": result.get("file"),
+        "file_id": result.get("id"),
         "revn": result.get("revn"),
         "version": result.get("version"),
     }
+
+
+def rpc_url() -> str:
+    return os.environ.get("PENPOT_URL", "http://localhost:9001").rstrip("/")
+
+
+def rpc_token() -> str | None:
+    """The RPC access token of the profile that owns the file, if present."""
+    from_env = os.environ.get("PENPOT_TOKEN")
+    if from_env:
+        return from_env.strip()
+    path = Path("~/.config/penpot/token").expanduser()
+    try:
+        token = path.read_text(encoding="utf-8").strip()
+    except OSError:
+        return None
+    return token or None
+
+
+def export_binfile(
+    dest: Path, file_id: str, token: str, base: str | None = None
+) -> int:
+    """Write the file's .penpot archive and return its size in bytes."""
+    url = (base or rpc_url()) + "/api/rpc/command/export-binfile"
+    payload = json.dumps(
+        {"file-id": file_id, "include-libraries": False, "embed-assets": True}
+    ).encode()
+    request = urllib.request.Request(url, data=payload, method="POST")
+    request.add_header("Content-Type", "application/json")
+    request.add_header("Accept", "text/event-stream")
+    request.add_header("Authorization", f"Token {token}")
+    with urllib.request.urlopen(request, timeout=300) as response:
+        body = response.read().decode()
+    uri = ""
+    for line in body.splitlines():
+        if line.startswith("data: ") and '"~#uri"' in line:
+            uri = json.loads(line[6:])["~#uri"]
+    if not uri:
+        raise SnapshotError("the export returned no download link")
+    download = urllib.request.Request(uri)
+    download.add_header("Authorization", f"Token {token}")
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    with urllib.request.urlopen(download, timeout=300) as response:
+        data = response.read()
+    dest.write_bytes(data)
+    return len(data)
+
+
+def prune_exports(directory: Path, keep: int) -> list[Path]:
+    files = sorted(directory.glob("*.penpot"), key=lambda p: p.stat().st_mtime)
+    removed = files[: max(0, len(files) - keep)]
+    for path in removed:
+        path.unlink()
+    return removed
 
 
 def register_commands(app: typer.Typer) -> None:
@@ -189,6 +245,17 @@ def register_commands(app: typer.Typer) -> None:
                 "--manifest/--no-manifest", help="Append to docs/penpot/versions.jsonl."
             ),
         ] = True,
+        binfile: Annotated[
+            bool,
+            typer.Option(
+                "--binfile/--no-binfile",
+                help="Also download the .penpot archive when a token is available.",
+            ),
+        ] = True,
+        keep: Annotated[
+            int,
+            typer.Option("--keep", help="Archives to keep in the export directory."),
+        ] = 10,
     ) -> None:
         """Create a Penpot version labelled with a commit."""
         try:
@@ -200,9 +267,27 @@ def register_commands(app: typer.Typer) -> None:
                 raise typer.Exit(code=0) from exc
             err_console.print(f"[red]{message}[/red]")
             raise typer.Exit(code=1) from exc
+        token = rpc_token() if binfile else None
+        if token and row.get("file_id"):
+            archive = Path("penpot-artifacts") / f"{row['commit']}.penpot"
+            try:
+                size = export_binfile(REPO_ROOT / archive, str(row["file_id"]), token)
+            except (
+                SnapshotError,
+                urllib.error.URLError,
+                TimeoutError,
+                KeyError,
+            ) as exc:
+                err_console.print(f"[yellow]Penpot archive skipped: {exc}[/yellow]")
+            else:
+                row["archive"] = str(archive)
+                row["archive_bytes"] = size
+                prune_exports(REPO_ROOT / "penpot-artifacts", keep)
         if manifest:
             append_manifest(row)
         console.print(
             f"Penpot version [bold]{row['label']}[/bold] "
             f"(revn {row['revn']}, id {row['version']})"
         )
+        if row.get("archive"):
+            console.print(f"Penpot archive [bold]{row['archive']}[/bold]")

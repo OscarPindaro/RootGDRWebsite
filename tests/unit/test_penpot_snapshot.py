@@ -106,3 +106,86 @@ def test_missing_config_is_reported(tmp_path, monkeypatch):
     monkeypatch.setattr(penpot, "MCP_CONFIG", Path(tmp_path / "absent.json"))
     with pytest.raises(penpot.SnapshotError):
         penpot.mcp_url(None)
+
+
+def test_rpc_token_prefers_the_environment(monkeypatch):
+    monkeypatch.setenv("PENPOT_TOKEN", " from-env ")
+    assert penpot.rpc_token() == "from-env"
+
+
+def test_rpc_token_reads_the_private_file(tmp_path, monkeypatch):
+    monkeypatch.delenv("PENPOT_TOKEN", raising=False)
+    token = tmp_path / "token"
+    token.write_text("from-file\n", encoding="utf-8")
+    monkeypatch.setattr(
+        penpot.Path,
+        "expanduser",
+        lambda self: token if "penpot/token" in str(self) else self,
+    )
+    assert penpot.rpc_token() == "from-file"
+
+
+def test_rpc_token_is_absent_without_a_file(monkeypatch):
+    monkeypatch.delenv("PENPOT_TOKEN", raising=False)
+    missing = Path("/nonexistent/penpot/token")
+    monkeypatch.setattr(
+        penpot,
+        "Path",
+        lambda value: type("PathLike", (), {"expanduser": lambda self: missing})(),
+    )
+    assert penpot.rpc_token() is None
+
+
+class _Reply:
+    def __init__(self, body: bytes):
+        self._body = body
+
+    def read(self) -> bytes:
+        return self._body
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *_) -> None:
+        return None
+
+
+def test_export_binfile_follows_the_stream_to_the_archive(tmp_path, monkeypatch):
+    seen = []
+
+    def fake_urlopen(request, timeout=0):
+        seen.append(request.full_url)
+        if "export-binfile" in request.full_url:
+            return _Reply(b'event: end\ndata: {"~#uri":"http://bridge/assets/1"}\n')
+        return _Reply(b"zip-bytes")
+
+    monkeypatch.setattr(penpot.urllib.request, "urlopen", fake_urlopen)
+    dest = tmp_path / "out.penpot"
+    size = penpot.export_binfile(dest, "file-1", "token", base="http://bridge")
+    assert size == len(b"zip-bytes")
+    assert dest.read_bytes() == b"zip-bytes"
+    assert seen == [
+        "http://bridge/api/rpc/command/export-binfile",
+        "http://bridge/assets/1",
+    ]
+
+
+def test_export_binfile_needs_a_link(tmp_path, monkeypatch):
+    monkeypatch.setattr(
+        penpot.urllib.request,
+        "urlopen",
+        lambda request, timeout=0: _Reply(b"event: end\n"),
+    )
+    with pytest.raises(penpot.SnapshotError):
+        penpot.export_binfile(
+            tmp_path / "x.penpot", "file-1", "token", base="http://bridge"
+        )
+
+
+def test_prune_exports_keeps_the_newest(tmp_path):
+    for name in ("a.penpot", "b.penpot", "c.penpot"):
+        path = tmp_path / name
+        path.write_bytes(b"x")
+    removed = penpot.prune_exports(tmp_path, 2)
+    assert [p.name for p in removed] == ["a.penpot"]
+    assert sorted(p.name for p in tmp_path.glob("*.penpot")) == ["b.penpot", "c.penpot"]
