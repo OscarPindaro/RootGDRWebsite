@@ -163,11 +163,11 @@ pattern for any future page split.
 ## Page layout
 
 The `Tokens` page is the legend at the origin, 1440 wide. On `Components` the sheets flow in a
-**two-column grid**: column A starts at x 1560, column B at 3360, rows advance by the tallest board in
-the row plus 120. Button sits in A, Field in B, so the page grows rightwards and downwards as
-components are added instead of becoming one endless strip. Each board sizes to its content, because a
-Board clips what overflows it — an undersized board silently hides whole rows of a variant matrix.
-`Rail` is 900px tall and sits in a column of its own at x 3570.
+**two-column grid**: column A at x 1560, column B at x 3360, rows advancing by the tallest board in the
+row plus about 80. `RailItem` is 1424 wide after growing the Mark axis, so its row stays empty on the
+right; `Rail` (900 tall) and `UserMenu` sit beside it at x 3570 and 4060. Each board sizes to its
+content, because a Board clips what overflows it — an undersized board silently hides whole rows of a
+variant matrix.
 
 Sheets are plain boards and their children are movable, with one caveat learned the hard way: a child
 carries a `layoutChild` whose `absolute` is false even when the sheet has no flex layout, and the
