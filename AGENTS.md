@@ -445,6 +445,12 @@ uv run harness content rebuild --email <email> [--world <world-id>]
 - `penpot.createText("")` returns `null`: do not create empty Text shapes for
   empty inputs. A component named `Field / Variant=…` is stored under the last
   path segment, so look it up by `Variant=`, not by the full name.
+- A Board clips by default (`clipContent = true`). Anything drawn outside a
+  board's bounds — a floating field label, the notch above it — is sliced
+  unless every board in the chain sets `clipContent = false`. A board sized
+  smaller than its content silently hides whole rows.
+- `setParentIndex` does not reorder children of a flex Board: give the title
+  `layoutChild.absolute` and push the sibling down with `topMargin`.
 
 <!-- penpot-ai-kit:begin -->
 # Penpot AI Kit — project operating rules

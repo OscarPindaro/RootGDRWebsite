@@ -148,6 +148,12 @@ rejected or tokenised into individual words. Applying them is different from eve
 This exception is recorded in `AGENTS.md` under the Penpot section so the next agent does not repeat
 the probe sequence.
 
+## Page layout
+
+The three boards sit side by side, top-aligned: `Tokens` (1440 wide) at x 0, `Button` (1564) at
+1560, `Field` (1714) at 3244. Each board sizes to its content, because a Board clips what overflows
+it — an undersized board silently hides whole rows of a variant matrix.
+
 ## The `Tokens` page
 
 The file's single page is named **Tokens** and carries one board, `Tokens`, a token-bound legend of
@@ -240,8 +246,12 @@ The M3 floating label is kept, because it is the one recognisable M3 trait in th
 `Textarea` and `Select` are not separate components: the CSS only changes height and a chevron, and
 the select always floats its label. Add them when a screen needs them.
 
-Two more API behaviours found while building it:
+Four more API behaviours found while building it:
 
 - `penpot.createText("")` returns `null`, so an empty input must not be created as a Text shape;
 - a component created as `Field / Variant=…` is stored under the **last** path segment, so lookup by
-  the full name fails. Match on `Variant=` instead.
+  the full name fails. Match on `Variant=` instead;
+- the floating label sits above the field's own bounds, and a Board clips by default: every variant
+  board and its `box` need `clipContent = false`, or the label is sliced at the border;
+- `setParentIndex` does not reorder children of a flex Board. To put a title above a flex child, give
+  the title `layoutChild.absolute` and the child a `topMargin`.
