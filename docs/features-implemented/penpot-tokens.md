@@ -354,6 +354,10 @@ Three layout lessons from these two:
 
 - a card whose height is fixed clips its body: resize the card from `260 + body.height` after the
   body has settled, in a later call;
+- **all four EntityCard variants share one height** (`362`), so a grid of cards does not stagger when
+  some entities have no owner. The body hugs its content and the leftover space falls below it; the
+  alternative — reserving the owner slot with a rule in every card — was left out because an empty
+  rule reads as a missing value rather than a design choice;
 - a caption placed from `m.x + m.width` lands outside the card when the text layer is wider than its
   content — position badges from the card's right edge instead;
 - `flex.verticalSizing` is reset to `fix` by every `resize()`, so it has to be set again afterwards
