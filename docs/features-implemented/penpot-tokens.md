@@ -342,7 +342,8 @@ child rather than a board stroke, which would frame all four sides. Title in `te
 Each cell carries a caption naming its axis values.
 
 **EntityCard** — axes `Kind` (Character, NPC) and `Owner` (None, Set), four cells of 260px. Structure
-follows `.entityCard`: a 260×260 media area holding the shield mark on a `color.p.5.base` field, then
+follows `.entityCard`: a 260×325 media area (the CSS `aspect-ratio: 4/5`) holding the shield mark on a
+`color.p.5.base` field with a 2px rule separating it from the text block, then
 a body with the name in `text.card-name` (Newsreader 22px), the title in `text.card-title`, and — when
 `Owner=Set` — a 1px rule plus the owner line in `text.card-meta`. `Kind=NPC` adds the dashed-style
 `NPC` badge next to the name; the CSS generates it with `::after`, so here it is a separate text layer.
@@ -354,7 +355,7 @@ Three layout lessons from these two:
 
 - a card whose height is fixed clips its body: resize the card from `260 + body.height` after the
   body has settled, in a later call;
-- **all four EntityCard variants share one height** (`362`), so a grid of cards does not stagger when
+- **all four EntityCard variants share one height** (`419`), so a grid of cards does not stagger when
   some entities have no owner. The body hugs its content and the leftover space falls below it; the
   alternative — reserving the owner slot with a rule in every card — was left out because an empty
   rule reads as a missing value rather than a design choice;
