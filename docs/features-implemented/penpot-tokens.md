@@ -265,10 +265,24 @@ Four more API behaviours found while building it:
 
 **Pill** — one axis, 16 values, from `pill.module.css`: neutral, success, danger, warning, info,
 accent, admin, dev, member, master, plain, npc, draft, act1, act2, act3. Mono uppercase 12px with
-0.08 tracking, 1px ink rule, full radius, 4px vertical and 8px horizontal padding. The CSS derives
-the label colour with `color-mix(in srgb, <status> 70%, var(--ink))`; those mixes are resolved to
-concrete tokens (`#534F42`, `#315C3E`, `#825C11`, `#993322`) because Penpot tokens hold values, not
-expressions. `npc` and `draft` keep the dashed rule.
+0.08 tracking, 1px ink rule, full radius, 4px vertical and 8px horizontal padding.
+
+The status and role pills are **saturated**, which departs from the pastel tints in the CSS: Oscar
+asked for stronger colour after seeing the legend. Each one uses its status colour as the fill and a
+text colour chosen by measured contrast, so the 12px mono label stays above 4.5:1:
+
+| Pill | Fill | Label | Contrast |
+|------|------|-------|----------|
+| neutral | `#6D6858` | surface | 5.47:1 |
+| success, member | `#3C7A52` | surface | 5.04:1 |
+| danger | `#B3311D` | surface | 6.12:1 |
+| warning, admin | `#B07A12` | ink | 4.90:1 |
+| info, dev | `#2C46A8` | surface | 8.10:1 |
+| accent | `#D1402A` | surface | 4.61:1 |
+
+`plain`, `npc` and `draft` stay outlined, `master` stays ink, and the act pills keep the p1/p3/p8
+tints with ink or surface text. The CSS `color-mix(… 70%, ink)` values are no longer used, so those
+tokens are gone rather than left behind as dead entries.
 
 **Alert** — one axis, 4 values, from `alert.module.css`: a 600px board with 8/12 padding, `radius.card`
 and the status background, message in `text.alert`.
