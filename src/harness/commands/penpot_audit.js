@@ -112,7 +112,9 @@ for (const { page, children } of pages) {
 // 5. Screens: fixed width, a rail, a content column, labelled navigation.
 const screens = penpot.currentFile.pages.find((p) => p.name === "Screens");
 if (screens && screens.root && screens.root.children) {
-  for (const frame of screens.root.children.filter((c) => c.type === "board" && !c.name.startsWith("group /"))) {
+  for (const frame of screens.root.children.filter(
+    (c) => c.type === "board" && !c.name.startsWith("group /") && !c.name.startsWith("nota /"),
+  )) {
     if (Math.round(frame.width) !== 1440) add("error", "screen-width", frame.name + " is " + Math.round(frame.width) + "px");
     const bare = frame.name === "Login / desktop" || frame.name === "Error 404 / desktop";
     const rail = frame.children.find((c) => c.name === "rail" || c.name === "Rail");

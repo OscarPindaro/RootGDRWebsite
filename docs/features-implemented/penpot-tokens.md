@@ -628,14 +628,16 @@ Two layout rules the screens depend on:
 - masthead offsets are fixed constants rather than measured heights. A text's height is not final until
   a later call, so a measured stack lets the lede land on top of the title.
 
-## Comments mark the guesses
+## Sticky notes mark the guesses
 
 Every screen carries a few decisions that are mine and not the app's: the dashed create card on
 *I tuoi mondi*, the quick tiles and the timeline composed by hand, the card tint chosen by index, the
 document surface without the editing affordances, the invented story card, the fake users in the admin
-table. Each of them has a comment thread next to the element, created with
-`page.addCommentThread(text, {x, y})`, so the file says out loud where it is guessing instead of
-leaving the difference to a review round.
+table. Each of them has a note beside the frame instead of a native comment.
 
-The threads are attached to the frame, not to a plugin: native comments survive a reload, are
-resolvable, and do not add shapes to the canvas the way the Sticky Notes plugin does.
+The note is a 300px board named `nota / <screen>`, paper yellow (`#F4E9C8`) with a 1px ink rule, a mono
+`NOTA` tag and the text, placed in the free margin to the right of the frame and aligned with the
+element it talks about. Native comments were the first attempt and they are wrong for this: the plugin
+runs with Oscar's identity, so a thread he did not write appears in his name. A board is an object in
+the file, it can be hidden or deleted in one selection, and `harness penpot check` ignores anything
+whose name starts with `nota /`.

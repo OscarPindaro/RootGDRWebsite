@@ -459,12 +459,14 @@ uv run harness content rebuild --email <email> [--world <world-id>]
   smaller than its content silently hides whole rows.
 - `setParentIndex` does not reorder children of a flex Board: give the title
   `layoutChild.absolute` and push the sibling down with `topMargin`.
-- **A guess gets a comment, not a silent choice.** When a screen shows something
-  the app does not have — an invented card, a tint picked by index, fake rows —
-  leave a comment thread next to the element with `page.addCommentThread(text,
-  {x, y})` saying what is invented and what the alternative is. Oscar reads them
-  as the list of open questions; a design that hides its guesses costs him a
-  review round. Remove probe threads before finishing.
+- **A guess gets a sticky note, not a silent choice.** When a screen shows
+  something the app does not have — an invented card, a tint picked by index,
+  fake rows — leave a note beside the frame saying what is invented and what the
+  alternative is. Draw it as a board named `nota / <screen>` in the free margin
+  to the right of the frame (300px, paper `#F4E9C8`, 1px ink rule, mono `NOTA`
+  tag, 12px text), not as a native comment: comments are written with Oscar's
+  own identity, so they read as his own notes. The audit skips boards whose name
+  starts with `nota /`.
 - A child of a Board carries `layoutChild.absolute = false` even when the Board
   has no flex layout, and `x`/`y` assignments are silently ignored until it is
   set to `true`. The same applies inside a component main instance, which is how
