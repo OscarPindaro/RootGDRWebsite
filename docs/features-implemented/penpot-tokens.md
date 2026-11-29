@@ -627,3 +627,15 @@ Two layout rules the screens depend on:
   `head.width - action.width - 32` after the text is set, and the title with it;
 - masthead offsets are fixed constants rather than measured heights. A text's height is not final until
   a later call, so a measured stack lets the lede land on top of the title.
+
+## Comments mark the guesses
+
+Every screen carries a few decisions that are mine and not the app's: the dashed create card on
+*I tuoi mondi*, the quick tiles and the timeline composed by hand, the card tint chosen by index, the
+document surface without the editing affordances, the invented story card, the fake users in the admin
+table. Each of them has a comment thread next to the element, created with
+`page.addCommentThread(text, {x, y})`, so the file says out loud where it is guessing instead of
+leaving the difference to a review round.
+
+The threads are attached to the frame, not to a plugin: native comments survive a reload, are
+resolvable, and do not add shapes to the canvas the way the Sticky Notes plugin does.
