@@ -451,6 +451,13 @@ uv run harness content rebuild --email <email> [--world <world-id>]
   smaller than its content silently hides whole rows.
 - `setParentIndex` does not reorder children of a flex Board: give the title
   `layoutChild.absolute` and push the sibling down with `topMargin`.
+- A child of a Board carries `layoutChild.absolute = false` even when the Board
+  has no flex layout, and `x`/`y` assignments are silently ignored until it is
+  set to `true`. The same applies inside a component main instance, which is how
+  a component's internals can be rearranged in place instead of rebuilt.
+- Removing a variant container can take the page root with it: a cleanup loop
+  that walks `parent` while `type === "board"` passes the root, because the
+  plugin reports the page root as a board. Never walk above the sheet you own.
 
 <!-- penpot-ai-kit:begin -->
 # Penpot AI Kit — project operating rules

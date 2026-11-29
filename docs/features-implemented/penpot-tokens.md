@@ -534,3 +534,49 @@ answers `object-not-found`. `penpot.currentFile.export("penpot")` exists in the
 plugin typings but fails at runtime with `No matching clause` on 2.18.3. A file
 on disk therefore means a manual File → Export in Penpot, or an RPC token of the
 profile that owns the file, which the command does not read yet.
+
+## The screens
+
+`Screens` carries one desktop frame (1440 wide) for every page the SPA routes to, nineteen in all,
+composed from instances of the components on the `Components` page:
+
+| Screen | Size | What it carries |
+|--------|------|-----------------|
+| `Worlds / desktop` | 1440×900 | Masthead *I tuoi mondi*, one `WorldCard` (Master) and the dashed create card |
+| `World overview / desktop` | 1440×1180 | World masthead, six quick counters, the diary timeline of three sessions, the open story, the current place |
+| `Characters / desktop` | 1440×1240 | Five `EntityCard` (Character), two with an owner line |
+| `Character detail / desktop` | 1440×900 | Crumbs, title, status pills, prose with a list, links |
+| `NPCs / desktop` | 1440×1180 | Three `EntityCard` (NPC) |
+| `NPC detail / desktop` | 1440×900 | Document surface, no face column |
+| `Places / desktop` | 1440×1180 | Three place cards with tinted faces, then the *altre radure* section |
+| `Place detail / desktop` | 1440×900 | Document surface with the current-scene pill |
+| `Sessions / desktop` | 1440×1180 | Three tinted rows, newest first, then the drafts section |
+| `Session detail / desktop` | 1440×900 | Document surface |
+| `Stories / desktop` | 1440×900 | One story card with its `IN CORSO` pill |
+| `Story detail / desktop` | 1440×900 | Document surface |
+| `Pages / desktop` | 1440×900 | Two reference pages with slug and description |
+| `Page detail / desktop` | 1440×900 | Document surface |
+| `Settings / desktop` | 1440×900 | Symbol preference rows, theme |
+| `Admin users / desktop` | 1440×900 | User rows with role pills, invites |
+| `Worlds new / desktop` | 1440×900 | Two `Field` and the create/cancel commands |
+| `Login / desktop` | 1440×900 | Centred card: brand, title, two fields, submit, recovery link |
+| `Error 404 / desktop` | 1440×900 | Display code, title, explanation, link |
+
+The shell is the same everywhere: a `Rail` instance (Context=Archive for the platform pages,
+Context=World inside a world), a content column at x 324 (rail 276 plus the 48px gutter) 1068 wide, and
+a masthead of eyebrow, display title, lede, an accent rule and an optional command on the right. The
+rail is stretched to the frame height and its foot moved to the bottom; the spacer absorbs the
+difference, exactly as the app's flex column does.
+
+The content comes from the committed reference world (`seed/boschetto-di-smeraldo.yaml`), so the
+screens and the seed tell the same story.
+
+Limits worth knowing:
+
+- components the SPA has and the file does not — `Cover`, `Quick`, `Timeline`, `StoryCard`, `Ledger`,
+  `Docbar`, `Links` — are composed here from text, rules and tinted boards in the same visual language.
+  They are candidates for the next component batch, not accidental drawings.
+- every screen is one static frame of the default state: no hover, no focus, no empty world, no phone
+  breakpoint.
+- the detail screens show the document surface without the in-place editing affordances (the edit
+  toggle, the dirty indicator), which live in the app's state rather than in a frame.
