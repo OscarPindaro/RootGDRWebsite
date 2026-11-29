@@ -377,9 +377,10 @@ Three layout lessons from these two:
 
 ## Component inventory
 
-Eight components exist: Button, Field, Pill, Alert, Icon, Avatar, SectionHead, EntityCard. Sheets
-occupy two columns to the right of `Tokens` — A: Button, Pill, Icon, SectionHead; B: Field, Alert,
-Avatar, EntityCard. 316 tokens, file `validate()` clean, every sheet sized to its matrix.
+Thirteen components exist: Button, Field, Pill, Alert, Icon, Avatar, SectionHead, EntityCard,
+RailItem, Rail, WorldCard, UserMenu, RailCommand. Sheets occupy two columns to the right of `Tokens`,
+with `Rail` in a column of its own because it is 900px tall. 316 tokens, file `validate()` clean,
+every sheet sized to its matrix.
 
 ## Three more components: RailItem, Rail, WorldCard
 
@@ -479,18 +480,32 @@ The two choices made in Penpot are now in `src/frontend-spa/src`:
 Verified with `npm test` (5 files, 20 tests) and `npm run build`, then re-captured `/worlds` and the
 404 page: the plus button and the primary actions are ink, the accent rule is still vermilion.
 
-## Next changes (agreed, not yet built)
+## RailCommand
 
-The rail footer commands are drawn as ad-hoc text rows; Oscar's correction is that *Cerca* and
-*Segnala un problema* are rail elements and must be a component like `RailItem`:
+The footer of the rail carries two commands, and they are a component of their own rather than a third
+axis on `RailItem`. `RailItem` is a 40px navigation row with an active bar, a 15px sans label and a
+count; a command is a 24px-ish button with a mono uppercase label, no active state and a trailing
+shortcut. Merging them would have doubled the matrix with cells nobody draws.
 
-- add a `Trailing` axis to `RailItem` with `Count` and `Shortcut` as values, so the footer command can
-  show `Alt+Spazio · Ctrl K` where a nav entry shows its count; or a sibling `RailCommand` component if
-  the axis makes the matrix unreadable;
-- *Cerca* gets the magnifier icon — the CSS already has the slot, `rail.tsx` simply passes no icon to
-  the first button — then the label *Cerca*, then the shortcut in parentheses (or revealed on hover);
-- *Segnala un problema* already has its document icon in `rail.tsx`; it needs the same component, not
-  a hand-built row.
+`RailCommand` has `Command` (Search, Report) and `State` (Default, Hover), four cells at 276x40,
+20px inline padding so the label aligns with the nav labels, a 24px icon slot with an 18px Lucide
+glyph, `text.button-text` for both the label and the shortcut, and the shortcut in parentheses after
+the label. Hover is `color.chrome.bg-raised` and nothing else, exactly like `.railButton:hover` in
+`rail.module.css`; at this size the two rows look almost identical, which is what the CSS does.
+
+The `Rail` component carries the commands as instances in its `foot`, above the hairline and the user
+row: 12px from the foot's top, 40px per row, 8px between them, the rule at 108 and the user row at
+117 with a 32px round avatar, name above email and the chevron. The foot is 161px tall and the spacer
+absorbs the difference. The app still renders the two buttons `disabled` (search and report are not
+implemented); the design shows the enabled state, which is what the component is for.
+
+Decisions worth remembering:
+
+- the rows are flush with the rail and pad themselves, so a 276px command lines up with a 276px
+  `RailItem`; the app instead insets the hover fill by the foot's 20px padding, a difference only
+  visible while hovering;
+- the shortcut sits right after the label, not pushed to the far edge: `Cerca (Alt+Spazio · Ctrl K)`
+  reads as one phrase, and the label is what the eye finds first.
 
 ## A snapshot per commit
 
