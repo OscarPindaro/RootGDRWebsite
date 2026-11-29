@@ -238,7 +238,9 @@ wireframe language, one kit for the seven boards:
   panel anatomy kept for every dialog: 720 wide, 32 padding, grey title bar with
   the copy inside, content slot, 1px divider, actions on the right with a ghost
   and a filled command. The archive creation panel is the reference; the rest of
-  the mocks use the same anatomy;
+  the mocks use the same anatomy. It has three variants — `Body=Create | Conflict |
+  Error` — because a component copy cannot grow new children in Penpot, so the
+  content is part of the variant; `04`, `05` and `10` are instances of it;
 - the card is a wireframe component of its own: **`WF Card`** on the page
   `WF / components`, axis `Role` (Master, Player), so a card reads as one unit and
   cannot drift between boards. The name is prefixed `WF` on purpose: it lives in the
