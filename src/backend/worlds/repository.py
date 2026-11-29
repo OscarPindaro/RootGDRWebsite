@@ -99,6 +99,7 @@ class WorldRepository:
         page: int,
         page_size: int,
         include_members: bool = False,
+        search: str = "",
     ) -> tuple[list[WorldModel], int]:
         if page < 1 or page_size < 1:
             raise ValueError("page and page_size must be positive")
@@ -108,6 +109,13 @@ class WorldRepository:
         if not is_admin:
             count_stmt = count_stmt.where(visibility)
             stmt = stmt.where(visibility)
+        if search := search.strip():
+            matches = or_(
+                WorldModel.name.icontains(search, autoescape=True),
+                WorldModel.description.icontains(search, autoescape=True),
+            )
+            count_stmt = count_stmt.where(matches)
+            stmt = stmt.where(matches)
         total = await self.db.scalar(count_stmt)
         worlds = list(
             (

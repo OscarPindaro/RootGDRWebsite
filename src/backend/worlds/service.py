@@ -62,9 +62,10 @@ async def get_worlds(
     page: int = 1,
     page_size: int = 20,
     include_members: bool = False,
+    search: str = "",
 ) -> tuple[list[WorldModel], int]:
     return await WorldRepository(db).get_page(
-        user.id, _is_admin(user), page, page_size, include_members
+        user.id, _is_admin(user), page, page_size, include_members, search
     )
 
 

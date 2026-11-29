@@ -1,11 +1,28 @@
+export type Account = { id: string; name: string; email: string; role: "admin" | "member" };
+
 export type World = {
   id: string;
   name: string;
   description: string;
-  access: string;
-  role: "master" | "player";
-  cover: CoverStyle;
-  newWorld?: boolean;
+  updatedAt: string;
+  createdAt: string;
+  imageUrl: string | null;
+  viewerRole: "master" | "player" | null;
+  createdBy: Account;
+  members: { user: Account; role: "master" | "player" }[] | null;
+};
+
+export type WorldPage = { data: World[]; total: number; page: number; pageSize: number };
+
+export type WorldOverview = {
+  context: { id: string; name: string; role: string };
+  overview: {
+    counts: Record<string, number>;
+    diary: { title: string; href: string; when: string | null }[];
+    open_story: { title: string; href: string } | null;
+    current_place: { title: string; href: string } | null;
+  };
+  description_html: string | null;
 };
 
 export type CoverStyle = { colors: number[]; variant: number; image?: string };
@@ -18,32 +35,15 @@ export const palette = [
 
 export const defaultCover: CoverStyle = { colors: [1, 3, 8], variant: 0 };
 
-const archiveNames = [
-  "Il Boschetto di Smeraldo", "Le Isole di Vetro", "La Città delle Maree",
-  "Il Passo del Corvo", "La Corona di Sale", "Le Terre del Nord",
-  "La Valle delle Ceneri", "Il Porto Sommerso", "I Bastioni Rossi",
-  "Il Sentiero d’Inverno", "Il Regno delle Radici", "Le Chiavi di Ottone",
-  "La Costa degli Aironi", "La Luna di Rame", "L’Oltreponte",
-  "Le Colline del Vento", "Riva Oscura", "Il Nido d’Ambra",
-  "La Torre Franta", "Vento del Sud", "Le Porte di Neve",
-  "La Via del Gesso", "La Rada dei Fari", "La Cava del Sole",
-  "Il Bosco dei Nomi", "L’Ultimo Guado",
-];
-
-const combinations = [
-  [1, 3, 8], [7, 8, 3], [9, 6, 3], [9, 2, 7], [3, 8, 2], [7, 5, 9],
-  [2, 12, 6], [5, 8, 7], [1, 12, 4], [8, 6, 11], [4, 5, 3], [12, 3, 1],
-];
-
-export const demoWorlds: World[] = archiveNames.map((name, index) => ({
-  id: `world-${index + 1}`, name,
-  description: index === 0 ? "Un bosco di frontiera conteso da quattro fazioni." : "",
-  access: ["Oggi", "Ieri", "24/11/2026", "22/11/2026", "19/11/2026", "16/11/2026", "12/11/2026",
-    "09/11/2026", "04/11/2026", "01/11/2026", "28/10/2026", "23/10/2026"][index] ?? "20/10/2026",
-  role: index % 2 === 1 ? "player" : "master",
-  cover: { colors: combinations[index % combinations.length], variant: index === 1 || index === 2 ? index : 0 },
-}));
+export function worldCover(world: World): CoverStyle {
+  if (world.imageUrl) return { ...defaultCover, image: world.imageUrl };
+  const seed = Number.parseInt(world.id.slice(-5), 16) || 0;
+  return {
+    colors: [seed % 12 + 1, (seed + 4) % 12 + 1, (seed + 7) % 12 + 1],
+    variant: seed % 3,
+  };
+}
 
 export function normalize(value: string) {
-  return value.trim().toLocaleLowerCase("it").normalize("NFD").replace(/\p{M}/gu, "");
+  return value.trim().toLocaleLowerCase("it");
 }

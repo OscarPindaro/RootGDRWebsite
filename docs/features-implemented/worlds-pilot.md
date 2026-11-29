@@ -4,11 +4,9 @@ The new React app lives in `frontend/`. Its `/worlds` archive follows the
 approved desktop design on Penpot's **Flows / worlds** page. It has a narrow
 layout so the pilot remains usable on a phone; there is no approved phone design.
 
-The archive starts with 26 sample worlds. Search matches names and descriptions
-before pagination. The creation dialog uses Radix for keyboard and focus
-behavior, CodeMirror for the Markdown description, and local image or Mondrian
-cover previews. Generating alternatives preserves the selected cover. Successful
-creation prepends a world in memory; reloading restores the sample archive.
+The authenticated archive loads visible worlds from FastAPI. Search matches
+names and descriptions before server pagination; the page and search are
+encoded in the URL. World cards link to real overview and collection routes.
 
 The Penpot compiler was tested on `Masthead`, `WorldCard` and `Pill`. Its WorldCard
 output exposed a hidden volume badge and lost the cover's positioning. It also
@@ -16,8 +14,8 @@ emitted unresolved token references, so this pilot uses handwritten TSX and a
 snapshot of selected resolved Penpot tokens. The Penpot boards remain the visual
 reference for layout and states.
 
-Account access, backend persistence, invitations and the full world overview
-are outside the pilot. No production data is fetched or written.
+The overview reads campaign summaries and links to collections. The initial
+archive integration does not yet submit the creation form or manage invites.
 
 FastAPI serves `frontend/dist` in the local and Docker configurations. The
 legacy React app is no longer served. Unimplemented client routes show an

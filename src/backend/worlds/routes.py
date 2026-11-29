@@ -10,7 +10,6 @@ from ..dependencies import get_db_session
 from ..filesystem.base import FileSystem
 from ..filesystem.dependencies import get_filesystem
 from ..navigation import PageLink, WorldContext
-from ..navigation import PageLink, WorldContext, WorldContext as _WC
 from ..schemas import PagedResponse
 from ..users.schemas import User
 from ..db.enums import WorldRole
@@ -60,11 +59,12 @@ async def list_worlds(
     page: int = Query(1, ge=1),
     page_size: int = Query(20, ge=1, le=100),
     include_members: bool = Query(False),
+    q: str = Query("", max_length=255),
     user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db_session, scope="function"),
 ) -> PagedResponse[WorldResponse]:
     """List the worlds accessible to the current user."""
-    worlds, total = await get_worlds(db, user, page, page_size, include_members)
+    worlds, total = await get_worlds(db, user, page, page_size, include_members, q)
     return PagedResponse(
         data=[await _to_response(db, world, user) for world in worlds],
         total=total,

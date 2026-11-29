@@ -1,11 +1,14 @@
 import * as Dialog from "@radix-ui/react-dialog";
 import * as Toast from "@radix-ui/react-toast";
 import { ArrowLeft, ArrowRight, Check, Globe, ImageIcon, Menu, Search, X } from "lucide-react";
-import { lazy, Suspense, useId, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useId, useRef, useState } from "react";
 import type { ChangeEvent, CSSProperties, FormEvent } from "react";
 import { createRoot } from "react-dom/client";
-import { defaultCover, demoWorlds, normalize, palette } from "./worlds";
-import type { CoverStyle, World } from "./worlds";
+import { BrowserRouter, Link, Navigate, Route, Routes, useLocation, useParams, useSearchParams } from "react-router";
+import { ApiError, api, useApi } from "./api";
+import { Login } from "./Login";
+import { defaultCover, palette, worldCover } from "./worlds";
+import type { Account, CoverStyle, World, WorldOverview, WorldPage } from "./worlds";
 import "./tokens.css";
 import "./styles.css";
 
@@ -35,8 +38,8 @@ function Masthead({ title, eyebrow }: { title: string; eyebrow: string }) {
   return <header className="masthead"><small>{eyebrow}</small><h1>{title}</h1></header>;
 }
 
-function CreateWorld({ worlds, onCreate, onCancel }: {
-  worlds: World[]; onCreate: (world: World) => void; onCancel: () => void;
+function CreateWorld({ onCreate, onCancel }: {
+  onCreate: (name: string, description: string, cover: CoverStyle) => Promise<void>; onCancel: () => void;
 }) {
   const initialPalette = defaultCover.colors;
   const [name, setName] = useState("");
@@ -51,7 +54,7 @@ function CreateWorld({ worlds, onCreate, onCancel }: {
   const input = useRef<HTMLInputElement>(null);
   const readId = useRef(0);
   const errorId = useId();
-  const duplicate = worlds.some(world => normalize(world.name) === normalize(name));
+  const [duplicate, setDuplicate] = useState(false);
   const valid = name.trim().length > 0 && !duplicate;
   const [generation, setGeneration] = useState(0);
 
@@ -81,15 +84,20 @@ function CreateWorld({ worlds, onCreate, onCancel }: {
     reader.readAsDataURL(file);
   }
 
-  function submit(event: FormEvent<HTMLFormElement>) {
+  async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!valid || busy) return;
     setBusy(true);
-    const world: World = {
-      id: crypto.randomUUID(), name: name.trim(), description, access: "Oggi", role: "master", newWorld: true,
-      cover: { ...chosen, image },
-    };
-    window.setTimeout(() => onCreate(world), 350);
+    setToast("");
+    try {
+      await onCreate(name.trim(), description, { ...chosen, image });
+    } catch (error) {
+      if (error instanceof ApiError && error.status === 409) setDuplicate(true);
+      else setToast(error instanceof ApiError && [401, 403].includes(error.status)
+        ? "Non hai il permesso di creare un mondo." : "Creazione non riuscita. Riprova.");
+    } finally {
+      setBusy(false);
+    }
   }
 
   return <Toast.Provider>
@@ -100,11 +108,11 @@ function CreateWorld({ worlds, onCreate, onCancel }: {
           onEscapeKeyDown={event => { if (busy) event.preventDefault(); }}
           onInteractOutside={event => { if (busy) event.preventDefault(); }}>
           <Dialog.Title>Nuovo mondo</Dialog.Title>
-          <form onSubmit={submit}>
+          <form onSubmit={event => void submit(event)}>
             <fieldset disabled={busy}>
               <div className="name-block">
                 <label htmlFor="world-name">Nome</label>
-                <input id="world-name" name="name" value={name} onChange={event => setName(event.target.value)}
+                <input id="world-name" name="name" value={name} onChange={event => { setName(event.target.value); setDuplicate(false); }}
                   placeholder="Nome del mondo" required maxLength={255}
                   aria-invalid={duplicate} aria-describedby={duplicate ? errorId : undefined} />
                 <p className="name-error" id={errorId} aria-live="polite">
@@ -180,28 +188,14 @@ function CreateWorld({ worlds, onCreate, onCancel }: {
 }
 
 function App() {
-  const [worlds, setWorlds] = useState(demoWorlds);
-  const [search, setSearch] = useState("");
-  const [page, setPage] = useState(1);
-  const [open, setOpen] = useState(false);
-  const [selected, setSelected] = useState<World>();
   const [navOpen, setNavOpen] = useState(false);
-  const searchInput = useRef<HTMLInputElement>(null);
-  const matches = worlds.filter(world => normalize(`${world.name} ${world.description}`).includes(normalize(search)));
-  const pageCount = Math.ceil(matches.length / pageSize);
-  const current = Math.min(page, pageCount || 1);
-  const start = (current - 1) * pageSize;
-
-  function create(world: World) {
-    setWorlds(previous => [world, ...previous]);
-    setOpen(false);
-    if (!normalize(search)) setPage(1);
+  const session = useApi<Account>("/auth/me");
+  const location = useLocation();
+  if (session.error instanceof ApiError && session.error.status === 401) {
+    return <Navigate replace to={`/login?${new URLSearchParams({ next: location.pathname + location.search })}`} />;
   }
-
-  function paginate(next: number) {
-    setPage(next);
-    searchInput.current?.focus();
-  }
+  if (!session.data) return <main className="unavailable"><Status error={session.error} retry={session.reload} /></main>;
+  const account = session.data;
 
   return <>
     <a className="skip" href="#main">Vai al contenuto</a>
@@ -213,84 +207,206 @@ function App() {
       <div className="rail-top">Root GDR</div>
       <div className="rail-title"><span className="seal" aria-hidden="true" /><div>Archivio<small>Root GDR</small></div></div>
       <nav aria-label="Archivio">
-        <a className="rail-active" href="/worlds" aria-current={!selected ? "page" : undefined}
-          onClick={event => { event.preventDefault(); setSelected(undefined); setNavOpen(false); }}>
+        <Link className="rail-active" to="/worlds" aria-current={location.pathname === "/worlds" ? "page" : undefined}
+          onClick={() => setNavOpen(false)}>
           <Globe size={17} /> Mondi
-        </a>
+        </Link>
       </nav>
       <div className="rail-foot">
-        <button onClick={() => {
-          setSelected(undefined);
+        <Link className="rail-search" to="/worlds#search-worlds" onClick={() => {
           setNavOpen(false);
-          requestAnimationFrame(() => searchInput.current?.focus());
-        }}><Search size={18} /> Cerca</button>
-        <div className="profile"><span className="avatar">OG</span><span>Oscar<small>Account demo</small></span></div>
+          requestAnimationFrame(() => document.getElementById("search-worlds")?.focus());
+        }}><Search size={18} /> Cerca</Link>
+        <div className="profile">
+          <span className="avatar" aria-hidden="true">{account.name.split(/\s+/).slice(0, 2).map(part => part[0]).join("").toUpperCase()}</span>
+          <span>{account.name}<small>{account.email}</small></span>
+        </div>
+        <button className="sign-out" onClick={async () => {
+          try { await api("/auth/logout", { method: "POST" }); session.reload(); }
+          catch { /* Keep the current view when the session cannot be closed. */ }
+        }}>Esci</button>
       </div>
     </aside>
     <main id="main">
-      {selected ? <>
-        <button className="button quiet back" onClick={() => setSelected(undefined)}><ArrowLeft size={16} /> Tutti i mondi</button>
-        <Masthead title={selected.name} eyebrow={selected.role === "master" ? "Master" : "Giocatore"} />
-        {selected.description && <p className="world-description">{selected.description}</p>}
-        {selected.newWorld && <section>
-          <h2>Da dove iniziare</h2>
-          <div className="first-steps">{["Personaggi", "Luoghi", "Sessioni"].map(label => <h3 key={label}>{label}</h3>)}</div>
-        </section>}
-      </> : <>
-        <Masthead title="I tuoi mondi" eyebrow="Archivio" />
-        <Dialog.Root open={open} onOpenChange={setOpen}>
-          <div className="operations">
-            <input ref={searchInput} aria-label="Cerca per nome o descrizione" type="search"
-              placeholder="Cerca per nome o descrizione" value={search} onChange={event => {
-                setSearch(event.target.value); setPage(1);
-              }} />
-            <Dialog.Trigger asChild><button className="button primary new-world">Nuovo mondo</button></Dialog.Trigger>
-          </div>
-          {open && <CreateWorld worlds={worlds} onCreate={create} onCancel={() => setOpen(false)} />}
-        </Dialog.Root>
-        {matches.length ? <>
+      <Routes>
+        <Route path="/worlds" element={<Archive />} />
+        <Route path="/worlds/:id" element={<Overview />} />
+        <Route path="/worlds/:id/:section/:entry?" element={<WorldSection account={account} />} />
+        <Route path="*" element={<Missing />} />
+      </Routes>
+    </main>
+  </>;
+}
+
+function Archive() {
+  const [params, setParams] = useSearchParams();
+  const search = params.get("q") ?? "";
+  const current = Math.min(100_000, Math.max(1, Number.parseInt(params.get("page") ?? "1") || 1));
+  const [query, setQuery] = useState(search);
+  useEffect(() => {
+    const timer = window.setTimeout(() => setQuery(search.trim()), 180);
+    return () => window.clearTimeout(timer);
+  }, [search]);
+  const queryParams = new URLSearchParams({ page: String(current), page_size: String(pageSize), q: query });
+  const archive = useApi<WorldPage>(`/api/worlds/?${queryParams}`);
+  const pageCount = Math.ceil((archive.data?.total ?? 0) / pageSize);
+  const start = (current - 1) * pageSize;
+  const searchInput = useRef<HTMLInputElement>(null);
+  const location = useLocation();
+  useEffect(() => {
+    if (location.hash === "#search-worlds") searchInput.current?.focus();
+  }, [location.hash]);
+  useEffect(() => {
+    if (archive.data && typeof location.state?.scroll === "number") window.scrollTo(0, location.state.scroll);
+  }, [archive.data, location.state]);
+  useEffect(() => {
+    if (archive.data && query === search.trim() && current > (pageCount || 1)) {
+      setParams(search ? { q: search, ...(pageCount > 1 ? { page: String(pageCount) } : {}) }
+        : pageCount > 1 ? { page: String(pageCount) } : {}, { replace: true });
+    }
+  }, [archive.data, current, pageCount, query, search, setParams]);
+  function pageLink(next: number) {
+    return `?${new URLSearchParams({ ...(search ? { q: search } : {}), ...(next > 1 ? { page: String(next) } : {}) })}`;
+  }
+  const worlds = archive.data?.data ?? [];
+  const pending = query !== search.trim() || (!archive.data && !archive.error);
+
+  return <>
+    <Masthead title="I tuoi mondi" eyebrow="Archivio" />
+    <div className="operations">
+      <input ref={searchInput} id="search-worlds" aria-label="Cerca per nome o descrizione" type="search"
+        maxLength={255} placeholder="Cerca per nome o descrizione" value={search}
+        onChange={event => setParams(event.target.value ? { q: event.target.value } : {}, { replace: true })} />
+    </div>
+    {archive.error || pending ? <Status error={archive.error} retry={archive.reload} /> : worlds.length ? <>
           <ul className="grid" aria-label="Mondi">
-            {matches.slice(start, start + pageSize).map(world => <li key={world.id}>
+            {worlds.map(world => <li key={world.id}>
               <article className="world-card">
-                <Cover cover={world.cover} />
+                <Cover cover={worldCover(world)} />
                 <div className="card-body">
-                  <p className="last-access">Ultimo accesso · {world.access}</p>
-                  <h2><button className="card-link" onClick={() => {
-                    setSelected(world); window.scrollTo(0, 0);
-                  }}>{world.name}</button></h2>
-                  <span className={`role ${world.role}`}>{world.role === "master" ? "Master" : "Giocatore"}</span>
+                  <p className="last-access">Aggiornato · {new Date(world.updatedAt).toLocaleDateString("it-IT")}</p>
+                  <h2><Link className="card-link" to={`/worlds/${world.id}`} state={{ archive: location.search, scroll: window.scrollY }}
+                    onClick={() => window.scrollTo(0, 0)}>{world.name}</Link></h2>
+                  <span className={`role ${world.viewerRole ?? ""}`}>{world.viewerRole === "master" ? "Master" : "Giocatore"}</span>
                 </div>
               </article>
             </li>)}
           </ul>
           <nav className="pagination" aria-label="Pagine dell’archivio">
             {pageCount > 1 && <div>
-              <button className="button" aria-label="Pagina precedente" disabled={current === 1}
-                onClick={() => paginate(current - 1)}><ArrowLeft size={15} /></button>
-              {Array.from({ length: pageCount }, (_, i) => i + 1).map(value =>
-                <button key={value} className={`button${value === current ? " primary" : ""}`}
+              {current > 1 ? <Link className="button" aria-label="Pagina precedente" to={pageLink(current - 1)}
+                onClick={() => searchInput.current?.focus()}><ArrowLeft size={15} /></Link>
+                : <button className="button" aria-label="Pagina precedente" disabled><ArrowLeft size={15} /></button>}
+              {Array.from({ length: Math.min(5, pageCount) }, (_, i) => Math.max(1, Math.min(current - 2, pageCount - 4)) + i).map(value =>
+                <Link key={value} className={`button${value === current ? " primary" : ""}`}
                   aria-label={`Pagina ${value}`} aria-current={value === current ? "page" : undefined}
-                  onClick={() => paginate(value)}>{value}</button>)}
-              <button className="button" aria-label="Pagina successiva" disabled={current === pageCount}
-                onClick={() => paginate(current + 1)}><ArrowRight size={15} /></button>
+                  to={pageLink(value)} onClick={() => searchInput.current?.focus()}>{value}</Link>)}
+              {current < pageCount ? <Link className="button" aria-label="Pagina successiva" to={pageLink(current + 1)}
+                onClick={() => searchInput.current?.focus()}><ArrowRight size={15} /></Link>
+                : <button className="button" aria-label="Pagina successiva" disabled><ArrowRight size={15} /></button>}
             </div>}
-            <p>{start + 1}–{Math.min(start + pageSize, matches.length)} di {matches.length} {matches.length === 1 ? "mondo" : "mondi"}</p>
+            <p>{start + 1}–{start + worlds.length} di {archive.data!.total} {archive.data!.total === 1 ? "mondo" : "mondi"}</p>
           </nav>
         </> : <section className="empty" aria-live="polite">
           <ImageIcon size={24} aria-hidden="true" />
-          <h2>Nessun mondo corrisponde alla ricerca</h2>
-          <button className="button" onClick={() => { setSearch(""); setPage(1); searchInput.current?.focus(); }}>
+          <h2>{search.trim() ? "Nessun mondo corrisponde alla ricerca" : "L’archivio è vuoto"}</h2>
+          {search.trim() && <button className="button" onClick={() => { setParams({}); searchInput.current?.focus(); }}>
             Azzera ricerca
-          </button>
+          </button>}
         </section>}
-      </>}
-    </main>
   </>;
 }
 
-const archiveRoute = /^\/(?:worlds\/?)?$/.test(location.pathname);
-createRoot(document.getElementById("root")!).render(archiveRoute ? <App /> :
-  <main className="unavailable">
-    <Masthead title="Pagina non disponibile" eyebrow="Root GDR" />
-    <a href="/worlds">Vai all’archivio dei mondi</a>
-  </main>);
+function Status({ error, retry }: { error?: Error; retry?: () => void }) {
+  if (!error) return <p className="status" role="status">Caricamento…</p>;
+  if (error instanceof ApiError && [403, 404, 422].includes(error.status)) return <Missing />;
+  return <div className="status" role="alert">
+    <p>Impossibile caricare i dati.</p>
+    {retry && <button className="button" onClick={retry}>Riprova</button>}
+  </div>;
+}
+
+function Missing() {
+  return <section><Masthead title="Pagina non disponibile" eyebrow="Root GDR" />
+    <Link className="button" to="/worlds">Vai all’archivio dei mondi</Link></section>;
+}
+
+const sections = {
+  characters: { title: "Personaggi", count: "personaggi" },
+  npcs: { title: "PNG", count: "npc" },
+  places: { title: "Luoghi", count: "luoghi" },
+  sessions: { title: "Sessioni", count: "sessioni" },
+  stories: { title: "Storie", count: "storie" },
+} as const;
+type Section = keyof typeof sections;
+type Entry = { id: string; name?: string; title?: string; shortDescription?: string; imageUrl?: string | null };
+
+function Overview() {
+  const { id } = useParams();
+  const location = useLocation();
+  const world = useApi<WorldOverview>(`/api/worlds/${id}/overview`);
+  const cast = useApi<{ data: Entry[] }>(world.data?.overview.counts.personaggi ? `/api/worlds/${id}/characters/` : null);
+  if (!world.data) return <Status error={world.error} retry={world.reload} />;
+  const { context, overview } = world.data;
+  const latest = overview.diary[0];
+  return <div className="overview">
+    <Link className="button quiet back" to={`/worlds${location.state?.archive ?? ""}`} state={{ scroll: location.state?.scroll }}>
+      <ArrowLeft size={16} /> Tutti i mondi
+    </Link>
+    <Masthead title={context.name} eyebrow={context.role} />
+    {world.data.description_html && <div className="world-description" dangerouslySetInnerHTML={{ __html: world.data.description_html }} />}
+    <nav className="world-links" aria-label="Sezioni del mondo">
+      {(Object.entries(sections)).map(([key, section]) =>
+        <Link key={key} className="button" to={key}>{section.title} <small>{overview.counts[section.count] ?? 0}</small></Link>)}
+      {context.role === "Master" && <Link className="button" to="members">Membri e inviti</Link>}
+    </nav>
+    {!overview.counts.personaggi && !overview.counts.luoghi && !overview.counts.sessioni && context.role === "Master" &&
+      <section><h2>Da dove iniziare</h2><div className="first-steps">
+        {(["characters", "places", "sessions"] as const).map(key =>
+          <Link key={key} to={key}>{sections[key].title}</Link>)}
+      </div></section>}
+    {(latest || overview.open_story || overview.current_place) && <div className="world-highlights">
+      {latest && <Link to={latest.href}><small>Ultima sessione · {latest.when}</small><h2>{latest.title}</h2></Link>}
+      {overview.open_story && <Link to={overview.open_story.href}><small>Storia attiva</small><h2>{overview.open_story.title}</h2></Link>}
+      {overview.current_place && <Link to={overview.current_place.href}><small>Scena corrente</small><h2>{overview.current_place.title}</h2></Link>}
+    </div>}
+    {!!cast.data?.data.length && <section>
+      <h2>Cast</h2><ul className="entry-list">{cast.data.data.slice(0, 7).map(member =>
+        <li key={member.id}><Link to={`characters/${member.id}`}>{member.name ?? member.title}</Link></li>)}</ul>
+    </section>}
+  </div>;
+}
+
+function WorldSection({ account }: { account: Account }) {
+  const { id, section, entry } = useParams();
+  const key = section && Object.hasOwn(sections, section) ? section as Section : null;
+  const data = useApi<{ data: Entry[] } | Entry>(key ? `/api/worlds/${id}/${key}/${entry ?? ""}` : null);
+  const world = useApi<World>(section === "members" ? `/api/worlds/${id}?include_members=true` : null);
+  const back = <Link className="button quiet back" to={entry ? `/worlds/${id}/${section}` : `/worlds/${id}`}><ArrowLeft size={16} /> Torna indietro</Link>;
+  if (section === "members") {
+    if (!world.data) return <>{back}<Status error={world.error} retry={world.reload} /></>;
+    if (account.id !== world.data.createdBy.id && account.role !== "admin") return <Missing />;
+    return <>{back}<Masthead title="Membri e inviti" eyebrow={world.data.name} />
+      <table className="members"><thead><tr><th>Nome</th><th>Ruolo</th></tr></thead>
+        <tbody>{world.data.members?.map(member => <tr key={member.user.id}>
+          <td>{member.user.name}<small>{member.user.email}</small></td><td>{member.role === "master" ? "Master" : "Giocatore"}</td>
+        </tr>)}</tbody></table></>;
+  }
+  if (!key) return <Missing />;
+  if (!data.data) return <>{back}<Status error={data.error} retry={data.reload} /></>;
+  if ("data" in data.data) return <>{back}<Masthead title={sections[key].title} eyebrow="Mondo" />
+    {data.data.data.length ? <ul className="entry-list">{data.data.data.map(item =>
+      <li key={item.id}><Link to={item.id}>{item.name ?? item.title}</Link></li>)}</ul>
+      : <p className="status">Non ci sono ancora elementi in questa sezione.</p>}</>;
+  return <>{back}<Masthead title={data.data.name ?? data.data.title ?? sections[key].title} eyebrow={sections[key].title} />
+    {data.data.imageUrl && <img className="entry-image" src={data.data.imageUrl} alt="" />}
+    {data.data.shortDescription && <p className="world-description">{data.data.shortDescription}</p>}</>;
+}
+
+createRoot(document.getElementById("root")!).render(
+  <BrowserRouter><Routes>
+    <Route path="/" element={<Navigate to="/worlds" replace />} />
+    <Route path="/login" element={<Login />} />
+    <Route path="*" element={<App />} />
+  </Routes></BrowserRouter>,
+);

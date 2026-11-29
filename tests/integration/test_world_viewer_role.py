@@ -162,3 +162,26 @@ async def test_the_list_and_detail_carry_the_viewer_role(
         ) as oc:
             denied = await oc.get(f"/api/worlds/{world['world_id']}")
             assert denied.status_code in (404, 403)
+
+
+async def test_archive_search_filters_before_pagination(
+    app_config: AppConfig, db_manager: DatabaseManager, world: dict
+) -> None:
+    url = "/api/worlds/?q=RUOLO&page_size=1"
+    async with AsyncClient(
+        transport=ASGITransport(app=_app(app_config, db_manager, world["member"])),
+        base_url="http://test",
+    ) as client:
+        matched = (await client.get(url)).json()
+        assert matched["total"] == 1
+        assert [item["id"] for item in matched["data"]] == [world["world_id"]]
+        assert (await client.get(url + "&page=2")).json()["data"] == []
+        assert (await client.get("/api/worlds/", params={"q": "%"})).json()[
+            "total"
+        ] == 0
+
+    async with AsyncClient(
+        transport=ASGITransport(app=_app(app_config, db_manager, world["outsider"])),
+        base_url="http://test",
+    ) as client:
+        assert (await client.get(url)).json()["total"] == 0
