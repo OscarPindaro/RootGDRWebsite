@@ -1,0 +1,29 @@
+/* Resolved light values from the Root GDR Website Penpot file. */
+:root {
+  --color-bg-paper: #f3efe4;
+  --color-bg-default: #fffdf6;
+  --color-text-default: #17150f;
+  --color-text-muted: #6d6858;
+  --color-border-ink: #17150f;
+  --color-border-default: #d6cfbc;
+  --color-action-accent-base: #d1402a;
+  --color-feedback-danger-text: #b3311d;
+  --spacing-inline-lg: 24px;
+  --spacing-stack-lg: 24px;
+  --layout-gutter: 48px;
+  --layout-container-pad-top: 56px;
+  --border-rule-strong: 2px;
+  --radius-control: 3px;
+  --color-p-1-base: #d1402a;
+  --color-p-2-base: #d97a26;
+  --color-p-3-base: #e0a327;
+  --color-p-4-base: #8a9a2b;
+  --color-p-5-base: #3c7a52;
+  --color-p-6-base: #1f7a7a;
+  --color-p-7-base: #3f7fb0;
+  --color-p-8-base: #2c46a8;
+  --color-p-9-base: #4a3f8f;
+  --color-p-10-base: #7b3f8f;
+  --color-p-11-base: #c2506f;
+  --color-p-12-base: #8a5a3c;
+}
