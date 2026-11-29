@@ -213,5 +213,13 @@ and pills for identity, a note under each board that carries a question.
 | `Landing / new world` | A new world is not a blank page: each empty section offers its first step, the invite band is visible |
 | `Archive / player` | No creation command for a player, worlds arrive by invitation |
 
+Then the same seven as lo-fi twins (`… (lo-fi)`, drawn under the first block): rail as a silhouette,
+title and lede as labelled boxes, buttons as outlines, covers dashed, no accent colour, no component
+instances. The pair stays side by side on purpose — the house-style boards are the reference for the
+mockup, the lo-fi ones are what the structural questions are judged on.
+
+Rule taken from this round: a wireframe answers *where* and *what*, the mockup answers *how it looks*.
+Mixing the two moves the judgement to the finish, which is the wrong question while the flow is open.
+
 The next step is choosing the direction (the operations row is the leaning) and
 drawing the mockup with the real components for the archive and the panel.
