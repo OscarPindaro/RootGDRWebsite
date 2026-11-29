@@ -142,10 +142,24 @@ def label_for(sha: str, subject: str) -> str:
 
 
 def append_manifest(row: dict[str, Any]) -> None:
+    """Append the row and stage it.
+
+    The row belongs to the commit that was just made, so it cannot travel with
+    it; staging keeps the working tree clean and the next commit picks it up.
+    """
     path = REPO_ROOT / MANIFEST
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open("a", encoding="utf-8") as handle:
         handle.write(json.dumps(row, ensure_ascii=False) + "\n")
+    try:
+        subprocess.run(
+            ["git", "add", str(MANIFEST)],
+            cwd=REPO_ROOT,
+            check=False,
+            capture_output=True,
+        )
+    except OSError:
+        pass
 
 
 def take_snapshot(url: str, commit: str) -> dict[str, Any]:
