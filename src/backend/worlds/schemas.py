@@ -1,7 +1,7 @@
 from datetime import datetime
 from typing import Annotated
 
-from pydantic import Field
+from pydantic import EmailStr, Field
 
 from ..concurrency import VersionedResponse, VersionedUpdate
 from ..db.enums import WorldRole
@@ -31,12 +31,11 @@ class WorldCreate(AppBaseModel):
     description: Annotated[
         str,
         Field(
-            min_length=1,
             max_length=10_000,
             examples=["An archipelago recovering from a century-old magical storm."],
             description="World description (Markdown)",
         ),
-    ]
+    ] = ""
     members: Annotated[
         list[WorldMemberInput],
         Field(
@@ -85,6 +84,7 @@ class WorldResponse(AppBaseModel, TimestampMixin, VersionedResponse):
     description: Annotated[
         str, Field(max_length=10_000, description="World description (Markdown)")
     ]
+    last_opened_at: datetime | None = None
     image_url: Annotated[
         str | None, Field(default=None, description="Authenticated world image URL")
     ]
@@ -105,6 +105,21 @@ class WorldResponse(AppBaseModel, TimestampMixin, VersionedResponse):
             ),
         ),
     ]
+
+
+class WorldArchiveCapabilities(AppBaseModel):
+    can_create: bool
+
+
+class WorldInviteCreate(AppBaseModel):
+    email: EmailStr
+
+
+class WorldInviteResponse(AppBaseModel):
+    email: EmailStr
+    role: WorldRole
+    expires_at: datetime
+    accepted_at: datetime | None
 
 
 class WorldSummary(AppBaseModel):

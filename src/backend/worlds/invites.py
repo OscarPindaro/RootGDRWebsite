@@ -67,17 +67,13 @@ async def invite_email(
 
 
 async def list_world_invites(
-    db: AsyncSession, world_id: uuid.UUID
+    db: AsyncSession, world_id: uuid.UUID, *, include_accepted: bool = False
 ) -> list[WorldInviteModel]:
     """Pending invites of one world, oldest first."""
-    result = await db.execute(
-        select(WorldInviteModel)
-        .where(
-            WorldInviteModel.world_id == world_id,
-            WorldInviteModel.accepted_at.is_(None),
-        )
-        .order_by(WorldInviteModel.created_at)
-    )
+    stmt = select(WorldInviteModel).where(WorldInviteModel.world_id == world_id)
+    if not include_accepted:
+        stmt = stmt.where(WorldInviteModel.accepted_at.is_(None))
+    result = await db.execute(stmt.order_by(WorldInviteModel.created_at))
     return list(result.scalars().all())
 
 

@@ -25,3 +25,19 @@ class SharedUserNotFoundException(HTTPException):
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="One or more members do not exist",
         )
+
+
+class WorldNameConflict(HTTPException):
+    def __init__(self):
+        super().__init__(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="A world with this name already exists in your archive",
+        )
+
+
+class WorldCreationDenied(HTTPException):
+    def __init__(self):
+        super().__init__(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Accounts that only play in existing worlds cannot create worlds",
+        )

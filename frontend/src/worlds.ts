@@ -6,6 +6,7 @@ export type World = {
   description: string;
   updatedAt: string;
   createdAt: string;
+  lastOpenedAt: string | null;
   imageUrl: string | null;
   viewerRole: "master" | "player" | null;
   createdBy: Account;
@@ -42,8 +43,4 @@ export function worldCover(world: World): CoverStyle {
     colors: [seed % 12 + 1, (seed + 4) % 12 + 1, (seed + 7) % 12 + 1],
     variant: seed % 3,
   };
-}
-
-export function normalize(value: string) {
-  return value.trim().toLocaleLowerCase("it");
 }

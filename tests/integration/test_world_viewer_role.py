@@ -18,6 +18,8 @@ from src.backend.config import AppConfig
 from src.backend.db.db import DatabaseManager
 from src.backend.db.enums import UserRole, WorldRole
 from src.backend.dependencies import get_db_session
+from src.backend.filesystem.dependencies import get_filesystem
+from src.backend.filesystem.local import LocalFileSystem
 from src.backend.server import create_app
 from src.backend.users.models import UserModel
 from src.backend.users.schemas import User
@@ -185,3 +187,86 @@ async def test_archive_search_filters_before_pagination(
         base_url="http://test",
     ) as client:
         assert (await client.get(url)).json()["total"] == 0
+
+
+async def test_world_creation_retry_keeps_one_world_and_cover(
+    app_config: AppConfig, db_manager: DatabaseManager, world: dict, tmp_path
+) -> None:
+    owner_app = _app(app_config, db_manager, world["owner"])
+    owner_app.dependency_overrides[get_filesystem] = lambda: LocalFileSystem(tmp_path)
+    name = f"New world {uuid.uuid4()}"
+    request_id = str(uuid.uuid4())
+    png = b"\x89PNG\r\n\x1a\n" + b"0" * 8
+    async with AsyncClient(
+        transport=ASGITransport(app=owner_app), base_url="http://test"
+    ) as client:
+        path = "/api/worlds/with-cover"
+        payload = {"name": name, "request_id": request_id}
+        failed = await client.post(
+            path,
+            data=payload,
+            files={"image": ("cover.png", b"not an image", "image/png")},
+        )
+        assert failed.status_code == 400
+        assert (await client.get("/api/worlds/", params={"q": name})).json()[
+            "total"
+        ] == 0
+        created = await client.post(
+            path, data=payload, files={"image": ("cover.png", png, "image/png")}
+        )
+        assert created.status_code == 201, created.text
+        saved = created.json()
+        try:
+            assert saved["description"] == ""
+            retry = await client.post(
+                path, data=payload, files={"image": ("cover.png", png, "image/png")}
+            )
+            assert retry.json()["id"] == saved["id"]
+            duplicate = await client.post("/api/worlds/", json={"name": name.upper()})
+            assert duplicate.status_code == 409
+            assert (await client.get(saved["imageUrl"])).content == png
+            old = await client.get(f"/api/worlds/{world['world_id']}/overview")
+            assert old.status_code == 200
+            result = (await client.get("/api/worlds/?recent=true")).json()
+            assert [item["id"] for item in result["data"]] == [
+                world["world_id"],
+                saved["id"],
+            ]
+            assert result["data"][0]["lastOpenedAt"]
+        finally:
+            await client.delete(f"/api/worlds/{saved['id']}")
+
+
+async def test_player_can_open_world_but_not_create_or_invite(
+    app_config: AppConfig, db_manager: DatabaseManager, world: dict
+) -> None:
+    async with AsyncClient(
+        transport=ASGITransport(app=_app(app_config, db_manager, world["member"])),
+        base_url="http://test",
+    ) as client:
+        assert (await client.get("/api/worlds/capabilities")).json() == {
+            "canCreate": False
+        }
+        assert (
+            await client.post("/api/worlds/", json={"name": "Forbidden"})
+        ).status_code == 403
+        assert (
+            await client.get(f"/api/worlds/{world['world_id']}/invites")
+        ).status_code == 403
+
+
+async def test_owner_can_record_and_see_a_pending_invite(
+    app_config: AppConfig, db_manager: DatabaseManager, world: dict
+) -> None:
+    path = f"/api/worlds/{world['world_id']}/invites"
+    async with AsyncClient(
+        transport=ASGITransport(app=_app(app_config, db_manager, world["owner"])),
+        base_url="http://test",
+    ) as client:
+        response = await client.post(path, json={"email": world["outsider"].email})
+        assert response.status_code == 201
+        [invite] = (await client.get(path)).json()["data"]
+        assert invite["email"] == world["outsider"].email
+        assert invite["acceptedAt"] is None
+        duplicate = await client.post(path, json={"email": world["member"].email})
+        assert duplicate.status_code == 409

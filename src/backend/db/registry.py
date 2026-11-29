@@ -45,6 +45,7 @@ from ..worlds.models import (  # noqa: F401
     WorldInviteModel,
     WorldMembershipModel,
     WorldModel,
+    WorldVisitModel,
 )
 
 __all__ = [
@@ -73,4 +74,5 @@ __all__ = [
     "WorldInviteModel",
     "WorldMembershipModel",
     "WorldModel",
+    "WorldVisitModel",
 ]

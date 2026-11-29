@@ -14,6 +14,8 @@ from ..users.schemas import User
 from .exceptions import (
     SharedUserNotFoundException,
     WorldAccessDeniedException,
+    WorldCreationDenied,
+    WorldNameConflict,
     WorldNotFoundException,
 )
 from .models import WorldModel
@@ -32,12 +34,49 @@ def _ensure_owner(world: WorldModel, user: User) -> None:
         raise WorldAccessDeniedException(world.id)
 
 
-async def create_world(db: AsyncSession, data: WorldCreate, user: User) -> WorldModel:
+async def can_create_world(db: AsyncSession, user: User) -> bool:
+    return _is_admin(user) or await WorldRepository(db).can_create(user.id)
+
+
+async def create_world(
+    db: AsyncSession,
+    data: WorldCreate,
+    user: User,
+    *,
+    request_id: uuid.UUID | None = None,
+) -> WorldModel:
+    repository = WorldRepository(db)
+    await repository.lock_creation(user.id)
+    if request_id is not None:
+        existing = await repository.by_creation_request(user.id, request_id)
+        if existing is not None:
+            return existing
+    if not await can_create_world(db, user):
+        raise WorldCreationDenied()
+    if await repository.has_archive_name(user.id, data.name, _is_admin(user)):
+        raise WorldNameConflict()
     try:
-        world = await WorldRepository(db).create(data, user.id)
+        world = await repository.create(data, user.id, request_id)
     except ValueError as exc:
         raise SharedUserNotFoundException() from exc
     logger.info("World created", world_id=world.id, created_by_id=user.id)
+    return world
+
+
+async def create_world_with_cover(
+    db: AsyncSession,
+    data: WorldCreate,
+    user: User,
+    request_id: uuid.UUID,
+    image: UploadFile | None,
+    filesystem: FileSystem,
+) -> WorldModel:
+    world = await create_world(db, data, user, request_id=request_id)
+    if image is not None and world.image_file_id is None:
+        await upload_revision(
+            db, filesystem, image, world, user, location_prefix=f"worlds/{world.id}"
+        )
+        await db.refresh(world, ["updated_at", "version"])
     return world
 
 
@@ -63,9 +102,10 @@ async def get_worlds(
     page_size: int = 20,
     include_members: bool = False,
     search: str = "",
+    order_by_use: bool = False,
 ) -> tuple[list[WorldModel], int]:
     return await WorldRepository(db).get_page(
-        user.id, _is_admin(user), page, page_size, include_members, search
+        user.id, _is_admin(user), page, page_size, include_members, search, order_by_use
     )
 
 

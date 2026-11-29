@@ -156,6 +156,12 @@ input::placeholder { color: var(--color-text-muted); }
 .login label { display: grid; gap: 4px; }
 .login input { min-height: 44px; border: 1px solid var(--control-border); padding: 0 12px; background: var(--color-bg-default); }
 .login a { margin-right: 16px; }
+.section-create { margin-top: 24px; }
+.entry-form, .invite-form { display: grid; align-items: end; gap: 12px; margin-top: 24px; max-width: 560px; }
+.invite-form { grid-template-columns: minmax(0, 1fr) auto; }
+.entry-form label, .invite-form label { display: grid; gap: 4px; }
+.entry-form :is(input, textarea), .invite-form input { min-width: 0; min-height: 44px; font: inherit; border: 1px solid var(--control-border); padding: 8px 12px; background: var(--color-bg-default); }
+.members td { overflow-wrap: anywhere; }
 .veil { position: fixed; inset: 0; z-index: 3; background: rgb(23 21 15 / 35%); }
 .dialog-position {
   position: fixed; z-index: 4; inset: 0 0 0 var(--rail-width);

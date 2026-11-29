@@ -259,4 +259,5 @@ async def login_with_password(db: AsyncSession, email: str, password: str) -> Us
     pwd = result.scalar_one_or_none()
     if pwd is None or not verify_password(password, pwd.password_hash):
         raise InvalidCredentials()
+    await apply_pending_invites(db, user)
     return user

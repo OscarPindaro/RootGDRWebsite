@@ -1,7 +1,14 @@
 import uuid
 from datetime import datetime
 
-from sqlalchemy import DateTime, Enum as SAEnum, ForeignKey, String, UniqueConstraint
+from sqlalchemy import (
+    DateTime,
+    Enum as SAEnum,
+    ForeignKey,
+    Index,
+    String,
+    UniqueConstraint,
+)
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from ..db.db import Base
@@ -71,7 +78,28 @@ class WorldMembershipModel(Base, TimestampMixin):
     user: Mapped[UserModel] = relationship(lazy="select")
 
 
+class WorldVisitModel(Base):
+    """The last time an account opened a world, independent of its role."""
+
+    __tablename__ = "world_visits"
+    __table_args__ = (Index("ix_world_visits_world_id", "world_id"),)
+
+    user_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), primary_key=True
+    )
+    world_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("worlds.id", ondelete="CASCADE"), primary_key=True
+    )
+    opened_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+
+
 class WorldModel(Base, UUIDv7PrimaryKeyMixin, TimestampMixin, OptimisticLockMixin):
+    __table_args__ = (
+        UniqueConstraint(
+            "created_by_id", "creation_request_id", name="uq_world_creation_request"
+        ),
+    )
+
     name: Mapped[str] = mapped_column(nullable=False)
     description: Mapped[str] = mapped_column(nullable=False)
     image_file_id: Mapped[uuid.UUID | None] = mapped_column(
@@ -81,6 +109,7 @@ class WorldModel(Base, UUIDv7PrimaryKeyMixin, TimestampMixin, OptimisticLockMixi
     created_by_id: Mapped[uuid.UUID] = mapped_column(
         ForeignKey("users.id"), nullable=False
     )
+    creation_request_id: Mapped[uuid.UUID | None] = mapped_column(nullable=True)
     created_by: Mapped[UserModel] = relationship(
         foreign_keys=[created_by_id], lazy="select"
     )

@@ -6,7 +6,11 @@ import pytest
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.backend.auth.schemas import InvitationCreate, RegisterRequest
-from src.backend.auth.service import create_invitation, register_with_password
+from src.backend.auth.service import (
+    create_invitation,
+    login_with_password,
+    register_with_password,
+)
 from src.backend.config import AppConfig
 from src.backend.db.enums import UserRole, WorldRole
 from src.backend.users.models import UserModel
@@ -92,3 +96,25 @@ async def test_expired_invite_is_not_applied(db_session: AsyncSession) -> None:
 
     assert await apply_pending_invites(db_session, guest) == 0
     assert await db_session.get(WorldMembershipModel, (world_id, guest.id)) is None
+
+
+async def test_invited_existing_account_joins_at_next_password_login(
+    db_session: AsyncSession, app_config: AppConfig
+) -> None:
+    owner = await _user(db_session, "owner")
+    world_id = await _world(db_session, owner)
+    email = f"guest-{uuid.uuid4()}@example.com"
+    await create_invitation(
+        db_session, InvitationCreate(email=email, role=UserRole.MEMBER), owner.id
+    )
+    guest = await register_with_password(
+        db_session,
+        RegisterRequest(name="Guest", email=email, password="password123"),
+        app_config,
+    )
+    await invite_email(db_session, world_id, email, WorldRole.PLAYER, owner.id)
+    assert await db_session.get(WorldMembershipModel, (world_id, guest.id)) is None
+    await login_with_password(db_session, email, "password123")
+    assert await db_session.get(WorldMembershipModel, (world_id, guest.id)) is not None
+    [accepted] = await list_world_invites(db_session, world_id, include_accepted=True)
+    assert accepted.accepted_at is not None
