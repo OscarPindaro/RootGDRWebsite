@@ -164,9 +164,8 @@ input::placeholder { color: var(--color-text-muted); }
 .members td { overflow-wrap: anywhere; }
 .veil { position: fixed; inset: 0; z-index: 3; background: rgb(23 21 15 / 35%); }
 .dialog-position {
-  position: fixed; z-index: 4; inset: 0 0 0 var(--rail-width);
-  display: grid; place-items: center start; padding: 16px 24px 16px var(--layout-gutter); pointer-events: none;
-  max-width: var(--main-width);
+  position: fixed; z-index: 4; inset: 0;
+  display: grid; place-items: center; padding: 16px 24px; pointer-events: none;
 }
 .dialog {
   pointer-events: auto; width: min(720px, 100%); max-height: 100%; min-height: 0; overflow: auto;
@@ -239,9 +238,8 @@ input::placeholder { color: var(--color-text-muted); }
   .rail-top { padding-left: 60px; }
   .mobile-menu.button { display: inline-flex !important; position: fixed; z-index: 3; inset: 12px auto auto 12px; background: var(--color-bg-paper); padding-inline: 10px; }
   main { width: 100%; margin: 0; }
-  .dialog-position { inset-inline-start: 0; place-items: center; padding: 12px; }
   .veil { z-index: 4; }
-  .dialog-position { z-index: 5; }
+  .dialog-position { z-index: 5; padding: 12px; }
 }
 @media (max-width: 530px) {
   .grid, .cover-options { grid-template-columns: 1fr; }
