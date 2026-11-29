@@ -370,22 +370,31 @@ Eight components exist: Button, Field, Pill, Alert, Icon, Avatar, SectionHead, E
 occupy two columns to the right of `Tokens` — A: Button, Pill, Icon, SectionHead; B: Field, Alert,
 Avatar, EntityCard. 316 tokens, file `validate()` clean, every sheet sized to its matrix.
 
-## The `Screens` page
+## Three more components: RailItem, Rail, WorldCard
 
-The second page holds composed screens rather than component matrices. It currently has one board,
-`Worlds / desktop` (1440×900), a reconstruction of `/worlds` with the seeded world *Il Boschetto di
-Smeraldo*:
+The first version of the `/worlds` screen drew the rail and the card as raw boards. That was wrong:
+the rail, its entries and the world card are components in the SPA, so they have to be components
+here or every screen re-draws them.
 
-- the rail (276px, `color.chrome.bg`) with the brand mark, three nav items, a filling spacer and the
-  footer rows plus the user line;
-- the masthead: eyebrow `ARCHIVIO · 1 MONDO`, display title in Newsreader 54px, the 76×6 vermilion
-  accent rule, the lede at 21px, and the aside cell with the vertical rule and the plus button;
-- one `WorldCard`: 340px wide, a 16:7 media plate built from `src/frontend/static/img/plate-1.svg`
-  via `createShapeFromSvg`, the volume badge, then meta, title, description and a **`Pill` instance**
-  in its `master` variant.
+**RailItem** — axes `State` (Default, Active) and `Count` (None, Set), four cells. A 276×40 row:
+24px icon slot, 15px label filling the middle, mono count on the right. Active is the inverted state
+from `rail.module.css` — paper background, ink label, vermilion icon and a 3px vermilion left bar.
+The icon is a Lucide glyph built with `createShapeFromSvg`; its stroke colour is set per variant.
+`Level = Sub` (14px icon) is not a variant yet: the two Pagine entries in the world rail still use
+the main size.
 
-Instantiating `Pill` inside the screen is what proves the component library works in composition,
-not just in its own matrix.
+**Rail** — axis `Context` (Archive, World), two cells at 276×900: the mono top line (ROOT GDR or
+← TUTTI I MONDI), the identity cell with the ochre swatch and its vermilion band, the nav built from
+**RailItem instances**, a filling spacer, and the foot with the two text commands and the user row.
+Swapping `Context` swaps the whole navigation, which is the point of making it a component.
+
+**WorldCard** — axis `Role` (Master, Player), two cells of 340px. Media at the CSS 16:7 crop, the
+volume badge, then meta, title, description and a **Pill instance** in `master` or `player`. The
+`player` pill did not exist and was added to `Pill` for this.
+
+The `Screens` page now shows `Worlds / desktop` built from a `Rail` instance and three `WorldCard`
+instances with overridden name, description, volume and role — the first two are placeholder content,
+only *Il Boschetto di Smeraldo* exists in the seed.
 
 ## Comparison with the running app
 
@@ -398,9 +407,10 @@ aside cell, the accent rule under the title, card width and the 4:5 media crop, 
 pill, the owner line above a hairline rule. Comparing the rendered `/characters` page against the
 `EntityCard` component confirmed the 260×325 media and the 2px separator are right.
 
-**What the Penpot screen does not have.** Nav icons (the rail items are text only in Penpot), the
-`collection-create` dashed card, the phone breakpoint, and hover/focus states — the board is one
-static frame of the default state.
+**What the Penpot screen does not have.** The `collection-create` dashed card, the phone breakpoint,
+the world-context rail on this screen, and hover/focus states — the board is one static frame of the
+default state. The rail icons are Lucide glyphs rebuilt by hand, not the app's SVG set, so a few
+differ in stroke weight.
 
 **What this exercise exposed.** `verticalSizing: auto` does not recompute when a text child grows
 after the parent's height was set: the masthead kept 148px while its content needed 171, so the card
