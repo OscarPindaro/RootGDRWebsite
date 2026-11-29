@@ -148,6 +148,17 @@ rejected or tokenised into individual words. Applying them is different from eve
 This exception is recorded in `AGENTS.md` under the Penpot section so the next agent does not repeat
 the probe sequence.
 
+## Pages
+
+`Components` holds the token legend (`Tokens` board, at the origin) and the twelve component sheets in
+a two-column grid. `Screens` holds the composed screens.
+
+The legend still sits on the components page: **the plugin API cannot reparent a shape to another
+page** — `page.root.appendChild(shape)` fails with *cannot modify a page that is not currently active*
+whichever page is active, because the move has to read one page and write the other. Splitting it into
+a dedicated `Tokens` page means rebuilding the legend there (it is bound to tokens, so a rebuild is a
+copy of the same builders), not moving it.
+
 ## Page layout
 
 `Tokens` is anchored at x 0 and the component sheets flow in a **two-column grid** to its right:
