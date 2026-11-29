@@ -213,9 +213,10 @@ and pills for identity, a note under each board that carries a question.
 | `Landing / new world` | A new world is not a blank page: each empty section offers its first step, the invite band is visible |
 | `Archive / player` | No creation command for a player, worlds arrive by invitation |
 
-Then the same seven as lo-fi twins (`… (lo-fi)`, drawn under the first block): rail as a silhouette,
-title and lede as labelled boxes, buttons as outlines, covers dashed, no accent colour, no component
-instances. The pair stays side by side on purpose — the house-style boards are the reference for the
+Then the same seven as lo-fi twins (`… (lo-fi)`, drawn under the first block): the rail as its own
+structure — back link, swatch, name and role, seven nav rows with icon and label blocks, the section
+label, the two commands, the rule and the user row — title and lede as labelled boxes, buttons as
+outlines, covers dashed, no accent colour, no component instances. The pair stays side by side on purpose — the house-style boards are the reference for the
 mockup, the lo-fi ones are what the structural questions are judged on.
 
 Rule taken from this round: a wireframe answers *where* and *what*, the mockup answers *how it looks*.
