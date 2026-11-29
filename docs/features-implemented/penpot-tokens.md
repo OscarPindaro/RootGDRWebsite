@@ -405,6 +405,12 @@ visible; the app viewport is 900 and scrolls.
 Each `RailItem` now carries 20px horizontal padding and a 12px gap, so the icon starts 20px after the
 vermilion bar, and the count is 12px instead of 10.9 with 20px of breathing room on the right.
 
+**Duplicate boards.** Rebuilding the screen left the old 1440×900 board underneath the new
+1440×1180 one, both at the origin, plus three orphan shapes (`eyebrow`, `collection`, `active-bar`)
+dropped at 0,0 by failed calls. They were invisible as separate objects because they coincided, and
+the page looked unchanged. Before exporting, list `penpot.currentPage.root.children` and confirm the
+page holds exactly the boards it should.
+
 **Masthead fixes.** The header was drawn as a box (a board stroke on all four sides) while the app
 has a rule above and below plus a single vertical rule before the aside cell; the strokes are gone and
 the three rules are 1px rectangles. The plus button is vertically centred in its cell instead of
