@@ -333,8 +333,34 @@ cat4 (5.88) and this file uses black for both to keep one exception colour.
 Photo avatars are not a variant: the CSS renders an `<img>` with a 1px line border, so an instance
 swaps its fill image instead of switching variant.
 
+## SectionHead and EntityCard components
+
+**SectionHead** — axes `Eyebrow` (None, Set) and `Action` (None, Set), four cells. The rule is only
+on the bottom edge, as `border-bottom: var(--rule-ink)` in the CSS, and is drawn as a 1px rectangle
+child rather than a board stroke, which would frame all four sides. Title in `text.section-head`
+(Newsreader 28px), eyebrow above it in `text.eyebrow`, action on the right in `text.button-text`.
+Each cell carries a caption naming its axis values.
+
+**EntityCard** — axes `Kind` (Character, NPC) and `Owner` (None, Set), four cells of 260px. Structure
+follows `.entityCard`: a 260×260 media area holding the shield mark on a `color.p.5.base` field, then
+a body with the name in `text.card-name` (Newsreader 22px), the title in `text.card-title`, and — when
+`Owner=Set` — a 1px rule plus the owner line in `text.card-meta`. `Kind=NPC` adds the dashed-style
+`NPC` badge next to the name; the CSS generates it with `::after`, so here it is a separate text layer.
+
+The tint is content, not an axis: `Face` reads `--c` from the entity data at runtime, exactly like the
+`Tint` decision taken for the tokens. An instance swaps its fill instead of switching variant.
+
+Three layout lessons from these two:
+
+- a card whose height is fixed clips its body: resize the card from `260 + body.height` after the
+  body has settled, in a later call;
+- a caption placed from `m.x + m.width` lands outside the card when the text layer is wider than its
+  content — position badges from the card's right edge instead;
+- `flex.verticalSizing` is reset to `fix` by every `resize()`, so it has to be set again afterwards
+  if the container should hug its content.
+
 ## Component inventory
 
-Six components exist: Button, Field, Pill, Alert, Icon, Avatar. Sheets occupy two columns to the
-right of `Tokens`, in this order — A: Button, Pill, Icon; B: Field, Alert, Avatar. `SectionHead` and
-`EntityCard` remain, and they compose the six above rather than introducing new primitives.
+Eight components exist: Button, Field, Pill, Alert, Icon, Avatar, SectionHead, EntityCard. Sheets
+occupy two columns to the right of `Tokens` — A: Button, Pill, Icon, SectionHead; B: Field, Alert,
+Avatar, EntityCard. 316 tokens, file `validate()` clean, every sheet sized to its matrix.
