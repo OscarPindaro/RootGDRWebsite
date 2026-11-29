@@ -580,3 +580,11 @@ Limits worth knowing:
   breakpoint.
 - the detail screens show the document surface without the in-place editing affordances (the edit
   toggle, the dirty indicator), which live in the app's state rather than in a frame.
+
+Two layout rules the screens depend on:
+
+- a `SectionHead` instance clips its title: the inner `heading` board keeps the width the component
+  was built with, so any title longer than that is cut mid-word. Every instance is widened to
+  `head.width - action.width - 32` after the text is set, and the title with it;
+- masthead offsets are fixed constants rather than measured heights. A text's height is not final until
+  a later call, so a measured stack lets the lede land on top of the title.
