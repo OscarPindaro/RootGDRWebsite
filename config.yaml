@@ -16,9 +16,9 @@ auth:
   redirect_uri: http://localhost:8000/auth/callback
 
 frontend:
-  # Keep serving the legacy SPA while the new UI is designed.
+  # Serve the Worlds React pilot. The JinjaX views remain disabled.
   enabled: false
-  spa_dir: legacy/frontend-spa/dist
+  spa_dir: frontend/dist
   components_dir: src/frontend/components
   static_dir: src/frontend/static
 

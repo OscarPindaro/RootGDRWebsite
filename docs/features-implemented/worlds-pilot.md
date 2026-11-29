@@ -19,6 +19,10 @@ reference for layout and states.
 Account access, backend persistence, invitations and the full world overview
 are outside the pilot. No production data is fetched or written.
 
+FastAPI serves `frontend/dist` in the local and Docker configurations. The
+legacy React app is no longer served. Unimplemented client routes show an
+unavailable page; backend API routes are unchanged.
+
 ```sh
 npm --prefix frontend ci
 npm --prefix frontend run dev

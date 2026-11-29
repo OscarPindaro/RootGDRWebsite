@@ -124,7 +124,8 @@ full instructions only when the user explicitly invokes the skill.
 Keep the repository organized by responsibility rather than listing every module here:
 
 - `src/backend/` contains the FastAPI application. Keep each domain in a self-contained feature module.
-- `src/frontend/` contains JinjaX components and static assets.
+- `frontend/` contains the served React pilot for the Worlds archive.
+- `src/frontend/` contains legacy JinjaX components and shared static assets.
 - `alembic/` contains database migrations; `deploy/` contains deployment configuration.
 - `docs/` contains workflows and project-specific technical guidance.
 - Root configuration belongs in files such as `config.yaml`, `pyproject.toml`, and `alembic.ini`.
@@ -149,7 +150,14 @@ Features under `src/backend/` should be self-contained. Routes and views handle 
 
 ### Frontend
 
-The frontend uses [JinjaX](https://jinjax.scaletti.dev/) for server-rendered components and [htmx](https://htmx.org/) for dynamic interactions — no client-side framework. The [`json-enc`](https://github.com/bigskysoftware/htmx-extensions/blob/main/src/json-enc/README.md) htmx extension encodes form submissions as JSON payloads.
+The served frontend is the [React Worlds pilot](docs/features-implemented/worlds-pilot.md).
+Its visual reference is the approved Penpot design. Keep application behavior
+in React, separate from exported design data. The previous SPA in
+`legacy/frontend-spa/` is a reference and is not served.
+
+The conventions below apply only when maintaining the older
+[JinjaX](https://jinjax.scaletti.dev/)/[htmx](https://htmx.org/) templates
+or the assets under `src/frontend/`. Those views are disabled by default.
 
 - **`common/`** — Reusable primitives, no domain knowledge: Button, Card, Field, Dialog, Alert, Divider, Pill, Table, Icon, Avatar, Menu, Tooltip, ChoiceGrid, ButtonGroup, Grid, VStack, HStack, IconButton, MediaFrame, EmptyState, Switch, Tabs, SaveIndicator, Combobox
 - **`editorial/`** — The product's vocabulary and its atlas identity: Masthead, Crumbs, Cover, Quick, Timeline, Plogo, Face, EntityCard, StoryCard, StoryBand, Ledger, Row, RowList, CollectionCreate, Docbar, DocIdentity, DocEdit, DocSummary, ImageEditor, Links, Metadata, SectionHead

@@ -12,8 +12,8 @@ migrator:
   db: backend
 
 frontend:
-  # Keep serving the legacy SPA from the image while the new UI is designed.
+  # Serve the Worlds React pilot built into the image.
   enabled: false
   components_dir: src/frontend/components
   static_dir: src/frontend/static
-  spa_dir: legacy/frontend-spa/dist
+  spa_dir: frontend/dist

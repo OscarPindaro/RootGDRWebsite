@@ -69,9 +69,8 @@ docker-compose.yml
 !uv.lock
 !src/
 !src/**
-!legacy/
-!legacy/frontend-spa/
-!legacy/frontend-spa/**
+!frontend/
+!frontend/**
 !alembic/
 !alembic/**
 !alembic.ini

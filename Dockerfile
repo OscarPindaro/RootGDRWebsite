@@ -1,9 +1,10 @@
-# Build the legacy SPA while it still serves as the live frontend.
+# Build the current React frontend and bundle its fonts from the shared sources.
 FROM node:22-slim AS spa
-WORKDIR /build
-COPY legacy/frontend-spa/package.json legacy/frontend-spa/package-lock.json ./
+WORKDIR /build/frontend
+COPY frontend/package.json frontend/package-lock.json ./
 RUN npm ci --no-audit --no-fund
-COPY legacy/frontend-spa/ .
+COPY frontend/ .
+COPY src/frontend/static/fonts/ /build/src/frontend/static/fonts/
 RUN npm run build
 
 FROM python:3.14-slim
@@ -37,7 +38,7 @@ RUN uv sync --frozen --no-dev --no-install-project && uv cache clean
 COPY --chown=appuser:appuser src/ ./src/
 COPY --chown=appuser:appuser alembic/ ./alembic/
 COPY --chown=appuser:appuser alembic.ini LICENSE ./
-COPY --from=spa --chown=appuser:appuser /build/dist ./legacy/frontend-spa/dist/
+COPY --from=spa --chown=appuser:appuser /build/frontend/dist ./frontend/dist/
 
 RUN uv sync --frozen --no-dev && uv cache clean
 
