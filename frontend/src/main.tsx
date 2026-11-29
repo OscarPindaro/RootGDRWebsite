@@ -331,14 +331,17 @@ function Archive() {
   const worlds = archive.data?.data ?? [];
   const pending = query !== search.trim() || (!archive.data && !archive.error);
   const firstWorld = !search.trim() && archive.data?.total === 0;
+  const archiveState = { archive: location.search, archiveKey: location.key };
+
+  function leaveArchive() {
+    archiveScroll.set(location.key, window.scrollY);
+    window.scrollTo(0, 0);
+  }
 
   function created(world: World) {
+    leaveArchive();
     setOpen(false);
-    if (firstWorld) navigate(`/worlds/${world.id}`);
-    else {
-      if (current > 1 && !search.trim()) setParams({}, { replace: true, state: { scroll: window.scrollY } });
-      archive.reload();
-    }
+    navigate(`/worlds/${world.id}`, { state: archiveState });
   }
 
   return <Dialog.Root open={open} onOpenChange={setOpen}>
@@ -356,11 +359,10 @@ function Archive() {
                 <Cover cover={worldCover(world)} />
                 <div className="card-body">
                   <p className="last-access">{world.lastOpenedAt ? "Ultimo accesso" : "Creato"} · {new Date(world.lastOpenedAt ?? world.createdAt).toLocaleDateString("it-IT")}</p>
-                  <h2><Link className="card-link" to={`/worlds/${world.id}`} state={{ archive: location.search, archiveKey: location.key }}
+                  <h2><Link className="card-link" to={`/worlds/${world.id}`} state={archiveState}
                     onClick={event => {
                       if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-                      archiveScroll.set(location.key, window.scrollY);
-                      window.scrollTo(0, 0);
+                      leaveArchive();
                     }}>{world.name}</Link></h2>
                   <span className={`role ${world.viewerRole ?? ""}`}>{world.viewerRole === "master" ? "Master" : "Giocatore"}</span>
                 </div>

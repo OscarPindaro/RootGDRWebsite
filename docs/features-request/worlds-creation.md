@@ -76,10 +76,11 @@ place.*
    operations row under the masthead.
 2. The master activates `Nuovo mondo` from that row (or the `+` in the masthead).
 3. The panel opens over the archive; the list stays visible behind it.
-4. Creating closes the panel and inserts the new cover first, without a reload.
+4. Creating closes the panel and opens the new world's overview.
 
-**Acceptance.** The scroll position and the search term survive the flow; the new
-world appears in the list immediately.
+**Acceptance.** Returning to the archive restores the current page, search
+term, and scroll position. The new world is visible when it matches the
+current search and page.
 
 ### US-3 · Landing inside a new world
 

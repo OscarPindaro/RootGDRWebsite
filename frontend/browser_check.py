@@ -68,6 +68,9 @@ with sync_playwright() as playwright:
     desktop.keyboard.press("Escape")
     expect(dialog).to_have_count(0)
     expect(trigger).to_be_focused()
+    search.fill(existing["name"])
+    expect(desktop).to_have_url(re.compile(r"[?&]q="))
+    archive_url = desktop.url
     trigger.click()
 
     title = f"Porto delle Lanterne {uuid.uuid4().hex[:8]}"
@@ -88,15 +91,24 @@ with sync_playwright() as playwright:
     expect(name).to_have_value(title)
     submit.click()
     expect(dialog).to_have_count(0)
-    item = worlds.get_by_role("listitem").first.get_by_role("link", name=title)
-    expect(item).to_be_visible()
+    expect(desktop.get_by_role("heading", name=title, exact=True)).to_be_visible()
     persisted = desktop.request.get(f"{base}/api/worlds/", params={"q": title}).json()
     assert persisted["total"] == 1
     saved = persisted["data"][0]
+    world_url = f"{base}/worlds/{saved['id']}"
+    expect(desktop).to_have_url(world_url)
     assert saved["description"].startswith("# Il porto")
     cover = desktop.request.get(f"{base}{saved['imageUrl']}")
     assert cover.ok and cover.headers["content-type"] == "image/png"
-    item.click()
+    desktop.go_back()
+    expect(desktop).to_have_url(archive_url)
+    expect(search).to_have_value(existing["name"])
+    desktop.go_forward()
+    expect(desktop).to_have_url(world_url)
+    desktop.get_by_role("link", name="Tutti i mondi").click()
+    expect(desktop).to_have_url(archive_url)
+    search.fill("")
+    worlds.get_by_role("link", name=title, exact=True).click()
     desktop.get_by_role("link", name="Crea personaggio").click()
     desktop.get_by_role("textbox", name="Nome").fill("Custode del porto")
     desktop.get_by_role("button", name="Salva").click()

@@ -18,7 +18,9 @@ reference for layout and states.
 
 The creation dialog saves the name, optional Markdown, and chosen upload or
 Mondrian cover in one request. Retrying an unchanged submission uses the same
-request ID. The server allows administrators, existing masters, and accounts
+request ID. After any successful creation, the app opens the new world's
+overview. Returning to the archive restores its search, page, and scroll.
+The server allows administrators, existing masters, and accounts
 with no memberships to create worlds; player-only accounts cannot create.
 
 The overview reads campaign summaries and links to collections, with first
