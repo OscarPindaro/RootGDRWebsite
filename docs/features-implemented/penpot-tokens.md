@@ -2,7 +2,7 @@
 
 The Penpot file **Root GDR Website** (`db1d5dc0-6109-80c6-8009-0463f2baba1a`) holds the design
 system used to explore the UI of the React SPA. Its token catalog is a transcription of
-`src/frontend-spa/src/styles/tokens.css`, not a new visual language.
+`legacy/frontend-spa/src/styles/tokens.css`, not a new visual language.
 
 Scope is the SPA only. JinjaX, `src/frontend/static/css/main.css` and the existing UI are untouched:
 this branch stays unmerged until the JinjaX layer is stable and Oscar is satisfied with the shipped
@@ -255,7 +255,7 @@ Rules carried over from `button.module.css`:
 
 The primary colour is a **deviation from `tokens.css`**, which still maps `--clr-accent` to
 vermilion. If the ink command is kept, the SPA change is `--clr-accent: var(--ink)` and
-`--clr-accent-hover: var(--ink-soft)` in `src/frontend-spa/src/styles/tokens.css`; nothing else
+`--clr-accent-hover: var(--ink-soft)` in `legacy/frontend-spa/src/styles/tokens.css`; nothing else
 needs to move. It is not applied here, because this branch does not touch the shipped UI.
 - `lg`/`xl` (96/136px), `block`, `iconOnly` and the icon axis are not ported: the SPA barely uses
   them and the matrix would triple for no design need.
@@ -502,7 +502,7 @@ valid. `uv run harness …` and the pre-commit hooks work again.
 
 ## Decisions ported to the SPA
 
-The two choices made in Penpot are now in `src/frontend-spa/src`:
+The two choices made in Penpot are now in `legacy/frontend-spa/src`:
 
 - `components/ui/button.module.css` — `.primary` uses `--ink` / `--ink-soft` instead of
   `--clr-accent`. Deliberately **not** changed: `--clr-accent` still drives the field focus border,

@@ -29,7 +29,7 @@ wounds, fatigue and wear a session leaves on them.
 
 ## How it is built
 
-`src/frontend-spa/src/components/editorial/Tracks.tsx` renders the rows it is
+`legacy/frontend-spa/src/components/editorial/Tracks.tsx` renders the rows it is
 given — the two sheets differ only in data and rights. The kinds pass a
 `TracksConfig` (`rows`, `capacity`, `load`, `save`) to `DocumentPage`, which
 places the card under the face.

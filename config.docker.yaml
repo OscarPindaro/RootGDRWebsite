@@ -12,13 +12,8 @@ migrator:
   db: backend
 
 frontend:
-  # Cutover trial (react plan, E8): the SPA is the application; the JinjaX
-  # view layer is off. The bundle is baked into the image at /src/frontend-spa/dist
-  # and bind-mounted fresh in the dev stack.
+  # Keep serving the legacy SPA from the image while the new UI is designed.
   enabled: false
   components_dir: src/frontend/components
   static_dir: src/frontend/static
-  # The SPA bundle is copied into the image (Dockerfile spa stage); the
-  # catch-all serves client routes the JinjaX views do not own, so enabling
-  # it now is safe — at cutover the views switch off and it takes over.
-  spa_dir: src/frontend-spa/dist
+  spa_dir: legacy/frontend-spa/dist

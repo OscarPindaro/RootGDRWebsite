@@ -44,7 +44,7 @@ The reading page is where a document is written: no separate edit form, no
 
 ## How it is built
 
-`DocumentPage` in `src/frontend-spa/src/components/editorial/document.tsx`
+`DocumentPage` in `legacy/frontend-spa/src/components/editorial/document.tsx`
 owns the mode and the open field; `IdentityField` renders the name and the title,
 `BodyEditor` the markdown body and its autosave. The pages hand it their
 mutation API (`update`, `toggle`, `remove`), so the six kinds share one surface.

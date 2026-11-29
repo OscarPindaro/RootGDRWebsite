@@ -23,13 +23,13 @@ reflow contract and one spacing contract.
 
 ## How it is built
 
-- `DocumentPage` (`src/frontend-spa/src/components/editorial/document.tsx`)
+- `DocumentPage` (`legacy/frontend-spa/src/components/editorial/document.tsx`)
   renders `.documentSized` → `.documentLayout` → `.documentFaceColumn` +
   `.documentId`, then `<Links>`.
 - `.documentSized` is the named inline-size container (`document-column`) the
   reflow query measures; the thresholds are in rem, so they follow the reader's
   default text size.
-- The rules live in `src/frontend-spa/src/styles/editorial.css`: the layout,
+- The rules live in `legacy/frontend-spa/src/styles/editorial.css`: the layout,
   the face box (`.documentFace`, the printed 4:5), the identity column, the
   tracks card, and the citations row.
 - The portrait is a button that opens the image panel; at rest it is a picture.

@@ -31,11 +31,11 @@ structure the arrows follow.
 ## How it is built
 
 The handlers live on `window` in `DocumentSurface`
-(`src/frontend-spa/src/components/editorial/document.tsx`), so they work whether
+(`legacy/frontend-spa/src/components/editorial/document.tsx`), so they work whether
 the focus holds the page, an editor or a button. The page is described once as
 two functions — `neighbourOf` for a chain, `acrossColumns` for the step between
 them — and the keys call those instead of re-deriving the layout.
-`src/frontend-spa/src/lib/shortcuts.ts` is the single table behind both the menu
+`legacy/frontend-spa/src/lib/shortcuts.ts` is the single table behind both the menu
 labels and the sheet.
 
 ## Limits

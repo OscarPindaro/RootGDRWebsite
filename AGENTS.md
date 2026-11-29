@@ -428,7 +428,7 @@ uv run harness content rebuild --email <email> [--world <world-id>]
   agent verifies it, exactly like the tests. The command exits non-zero on
   errors; `--strict` also fails on warnings.
 - Target file: **Root GDR Website** (`db1d5dc0-6109-80c6-8009-0463f2baba1a`).
-  Tokens come from `src/frontend-spa/src/styles/tokens.css` only; JinjaX and
+  Tokens were imported from `legacy/frontend-spa/src/styles/tokens.css`; JinjaX and
   `main.css` are out of scope. `docs/features-implemented/penpot-tokens.md`
   holds the set layout, the naming decisions and the accepted off-grid
   exceptions. Reference viewport: 1440x900.
