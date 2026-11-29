@@ -233,9 +233,12 @@ wireframe language, one kit for the seven boards:
 - **ink means action, grey means text**: a heading is a grey bar, not a black one. A
   black bar that says nothing reads as a button, which is what happened to the
   panel's title in the first draw;
-- the wireframe kit has two components on `WF / components`: **`WF Card`** (axis
-  `Role`) and **`WF Row`** (a 24px square and a text bar), so repeated blocks are
-  instances and cannot drift apart;
+- the wireframe kit has three components on `WF / components`: **`WF Card`** (axis
+  `Role`), **`WF Row`** (a 24px square and a text bar) and **`WF Dialog`**, the
+  panel anatomy kept for every dialog: 720 wide, 32 padding, grey title bar with
+  the copy inside, content slot, 1px divider, actions on the right with a ghost
+  and a filled command. The archive creation panel is the reference; the rest of
+  the mocks use the same anatomy;
 - the card is a wireframe component of its own: **`WF Card`** on the page
   `WF / components`, axis `Role` (Master, Player), so a card reads as one unit and
   cannot drift between boards. The name is prefixed `WF` on purpose: it lives in the
