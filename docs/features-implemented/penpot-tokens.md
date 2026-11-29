@@ -391,10 +391,13 @@ The first version of the `/worlds` screen drew the rail and the card as raw boar
 the rail, its entries and the world card are components in the SPA, so they have to be components
 here or every screen re-draws them.
 
-**RailItem** — axes `State` (Default, Active) and `Count` (None, Set), four cells. A 276×40 row:
-24px icon slot, 15px label filling the middle, mono count on the right. Active is the inverted state
-from `rail.module.css` — paper background, ink label, vermilion icon and a 3px vermilion left bar.
-The icon is a Lucide glyph built with `createShapeFromSvg`; its stroke colour is set per variant.
+**RailItem** — axes `State` (Default, Active), `Count` (None, Set) and `Mark` (Globo, Bussola, Persona,
+Utenti, Pin, Calendario, Libro, Documento), 32 cells. A 276×40 row: 24px icon slot, 15px label filling
+the middle, mono count on the right. Active is the inverted state from `rail.module.css` — paper
+background, ink label, vermilion icon and a 3px vermilion left bar. The mark is an axis rather than
+content because a rail row *is* its section: the eight glyphs are the app's role marks, built with
+`createShapeFromSvg` and coloured per state. Switching the Mark property on an instance resets the
+other overrides, so the labels are set again after the switch.
 `Level = Sub` (14px icon) is not a variant yet: the two Pagine entries in the world rail still use
 the main size.
 
@@ -539,3 +542,66 @@ Without a token the command still succeeds and prints a warning: the version in
 Penpot is the safety net, the archive is the portable copy. `penpot.currentFile.export("penpot")`
 exists in the plugin typings but fails at runtime with `No matching clause` on
 2.18.3, so the RPC is the only way to get a file on disk.
+
+## The screens
+
+`Screens` carries one desktop frame (1440 wide) for every page the SPA routes to, nineteen in all,
+composed from instances of the components on the `Components` page:
+
+| Screen | Size | What it carries |
+|--------|------|-----------------|
+| `Worlds / desktop` | 1440×900 | Masthead *I tuoi mondi*, one `WorldCard` (Master) and the dashed create card |
+| `World overview / desktop` | 1440×1180 | World masthead, six quick counters, the diary timeline of three sessions, the open story, the current place |
+| `Characters / desktop` | 1440×1240 | Five `EntityCard` (Character), two with an owner line |
+| `Character detail / desktop` | 1440×900 | Crumbs, title, status pills, prose with a list, links |
+| `NPCs / desktop` | 1440×1180 | Three `EntityCard` (NPC) |
+| `NPC detail / desktop` | 1440×900 | Document surface, no face column |
+| `Places / desktop` | 1440×1180 | Three place cards with tinted faces, then the *altre radure* section |
+| `Place detail / desktop` | 1440×900 | Document surface with the current-scene pill |
+| `Sessions / desktop` | 1440×1180 | Three tinted rows, newest first, then the drafts section |
+| `Session detail / desktop` | 1440×900 | Document surface |
+| `Stories / desktop` | 1440×900 | One story card with its `IN CORSO` pill |
+| `Story detail / desktop` | 1440×900 | Document surface |
+| `Pages / desktop` | 1440×900 | Two reference pages with slug and description |
+| `Page detail / desktop` | 1440×900 | Document surface |
+| `Settings / desktop` | 1440×900 | Symbol preference rows, theme |
+| `Admin users / desktop` | 1440×900 | User rows with role pills, invites |
+| `Worlds new / desktop` | 1440×900 | Two `Field` and the create/cancel commands |
+| `Login / desktop` | 1440×900 | Centred card: brand, title, two fields, submit, recovery link |
+| `Error 404 / desktop` | 1440×900 | Display code, title, explanation, link |
+
+The shell is the same everywhere: a `Rail` instance (Context=Archive for the platform pages,
+Context=World inside a world), a content column at x 324 (rail 276 plus the 48px gutter) 1068 wide, and
+the masthead drawn the way `masthead.module.css` draws it — a 3px ink rule on top, the body on the left
+with eyebrow, display title, the 76x6 vermilion accent rule and the lede, an aside cell on the right
+with its own vertical rule and the page's command centred in it (the plus on the pages that create
+something, nothing on the ones that do not), and a 1px rule at the foot. The rail stretches to the
+frame height and its foot moves to the bottom; the spacer absorbs the difference, as the app's flex
+column does.
+
+The world overview carries the five quick tiles from `buildQuicks()`: one tint per content type
+(vermilion characters, plum NPC, forest places, cobalt sessions, ochre stories), each with its mark in
+a bordered square, the serif title, the mono count and a foot line with the label and the arrow.
+
+The page groups the frames by use case, with a mono label and a rule over each band: *Archivio e
+mondi* (worlds, new world, overview), *Dentro un mondo* (characters, NPCs, places and their documents),
+*Documenti* (sessions, stories, pages), *Account e accesso* (settings, users, login), *Errori* (404).
+Two frames per row, 1800px apart, rows advancing by the tallest frame plus 140.
+
+Limits worth knowing:
+
+- components the SPA has and the file does not — `Cover`, `Quick`, `Timeline`, `StoryCard`, `Ledger`,
+  `Docbar`, `Links` — are composed here from text, rules and tinted boards in the same visual language.
+  They are candidates for the next component batch, not accidental drawings.
+- every screen is one static frame of the default state: no hover, no focus, no empty world, no phone
+  breakpoint.
+- the detail screens show the document surface without the in-place editing affordances (the edit
+  toggle, the dirty indicator), which live in the app's state rather than in a frame.
+
+Two layout rules the screens depend on:
+
+- a `SectionHead` instance clips its title: the inner `heading` board keeps the width the component
+  was built with, so any title longer than that is cut mid-word. Every instance is widened to
+  `head.width - action.width - 32` after the text is set, and the title with it;
+- masthead offsets are fixed constants rather than measured heights. A text's height is not final until
+  a later call, so a measured stack lets the lede land on top of the title.
