@@ -311,6 +311,8 @@ glyph built with `penpot.createShapeFromSvg`. The glyph is **content, not an axi
 icon means replacing the SVG inside each variant. The sample is the `plus` glyph, repeated seven
 times on purpose — without a caption the row reads as seven identical icons, so each cell carries its
 pixel size underneath and a subtitle names the axis ("Asse: Size — la stessa icona in sette misure").
+Captions are centred on each cell's axis (`x = cell.x + width/2 − caption.width/2`), not left-aligned
+to the cell, or they read as detached from the glyph they describe.
 
 Rule for every component sheet: state the axis in words and label each row or cell. A matrix that
 needs the Tokens panel open to be understood is not a reference.
