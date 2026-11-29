@@ -183,6 +183,19 @@ survives the creation panel.
 **Acceptance.** The error is actionable, it does not replace the form, and it
 does not steal focus.
 
+## Decisions from the wireframe review
+
+- **The creation command lives in the operations row** under the masthead (03). The
+  masthead `+` alone is too easy to miss and too small a target; the dashed card
+  fights the ordering by last use.
+- **The cast is shown as cards with a crop on the head**, not as name rows: a
+  portrait is what makes a character recognisable at a glance. Whether the crop is
+  detected or set by hand is out of scope for now; the circle is the slot.
+- **"Scena corrente" stays** even though the abstraction does not exist yet: it is
+  the place the world is in, and the landing is weaker without it.
+- **A new world only shows what is missing.** The other three zones appear when
+  there is something to put in them.
+
 ## Questions still open
 
 - **Viewer role.** Does it exist as a third membership, or as a second kind of
@@ -224,12 +237,11 @@ wireframe language, one kit for the seven boards:
 |-------|--------------|
 | `01 · Archivio vuoto` | Does the empty state carry the command? |
 | `02 · Archivio pieno` | Operations row (search + command) over the grid, covers 16:9, order by last access |
-| `03A · Ingresso dalla testata` | The `+` in the masthead, as today |
-| `03B · Card tratteggiata` | A dashed card in the grid, first cell |
-| `03C · Barra di operazioni` | Search and command in a row under the masthead |
+| `03 · Ingresso dalla barra di operazioni` | **Chosen.** Search and command in a row under the masthead; the masthead `+` and the dashed card were drawn and discarded |
 | `04 · Pannello di creazione` | Panel over the archive: name, Markdown, cover with upload/generate |
 | `05 · Nome già usato` | Conflict message under the field, command disabled |
 | `06 · Mondo appena creato` | Four zones: last session with its events, the active story with its sessions, who is here and where, what is missing |
+| `06B · Primo accesso` | A brand-new world: the other zones do not exist, only *what is missing*, each block explaining what the piece is for |
 | `07 · Archivio del giocatore` | No creation command, worlds arrive by invitation |
 
 Each board on the page carries a title band above it — number, name and a rule —
