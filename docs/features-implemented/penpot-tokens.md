@@ -150,9 +150,12 @@ the probe sequence.
 
 ## Page layout
 
-The three boards sit side by side, top-aligned: `Tokens` (1440 wide) at x 0, `Button` (1564) at
-1560, `Field` (1714) at 3244. Each board sizes to its content, because a Board clips what overflows
-it — an undersized board silently hides whole rows of a variant matrix.
+`Tokens` is anchored at x 0 and the component sheets flow in a **two-column grid** to its right:
+column A starts at `Tokens.width + 120`, column B one column later (1800px), rows advance by the
+tallest board in the row plus 120. Button sits in A, Field in B, so the page grows rightwards and
+downwards as components are added instead of becoming one endless strip. Each board sizes to its
+content, because a Board clips what overflows it — an undersized board silently hides whole rows of
+a variant matrix.
 
 ## The `Tokens` page
 
@@ -253,5 +256,7 @@ Four more API behaviours found while building it:
   the full name fails. Match on `Variant=` instead;
 - the floating label sits above the field's own bounds, and a Board clips by default: every variant
   board and its `box` need `clipContent = false`, or the label is sliced at the border;
+- a Board paints its stroke **above** its children, so a paper rectangle inside the `box` never hides
+  the top rule. The notch and the floating label are therefore siblings of `box`, in that order;
 - `setParentIndex` does not reorder children of a flex Board. To put a title above a flex child, give
   the title `layoutChild.absolute` and the child a `topMargin`.
