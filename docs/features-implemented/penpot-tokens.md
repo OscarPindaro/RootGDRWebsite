@@ -392,9 +392,23 @@ Swapping `Context` swaps the whole navigation, which is the point of making it a
 volume badge, then meta, title, description and a **Pill instance** in `master` or `player`. The
 `player` pill did not exist and was added to `Pill` for this.
 
-The `Screens` page now shows `Worlds / desktop` built from a `Rail` instance and three `WorldCard`
-instances with overridden name, description, volume and role — the first two are placeholder content,
-only *Il Boschetto di Smeraldo* exists in the seed.
+The `Screens` page shows `Worlds / desktop` built from a `Rail` instance and **six `WorldCard`
+instances** with overridden name, description, volume and role; only *Il Boschetto di Smeraldo*
+exists in the seed, the other five are placeholder content.
+
+The collection is a flex row with `wrap = wrap` and a fixed width equal to the content column, so
+three 340px cards fill a row and the rest fall to the next one — the responsive behaviour the app gets
+from `grid-template-columns: repeat(auto-fill, …)`. `Worlds / desktop` is 1440×1180 so both rows are
+visible; the app viewport is 900 and scrolls.
+
+**Rail fixes.** The nav row was touching the active bar and the counts sat against the rail edge.
+Each `RailItem` now carries 20px horizontal padding and a 12px gap, so the icon starts 20px after the
+vermilion bar, and the count is 12px instead of 10.9 with 20px of breathing room on the right.
+
+**Masthead fixes.** The header was drawn as a box (a board stroke on all four sides) while the app
+has a rule above and below plus a single vertical rule before the aside cell; the strokes are gone and
+the three rules are 1px rectangles. The plus button is vertically centred in its cell instead of
+sitting at the top.
 
 ## Comparison with the running app
 
