@@ -115,7 +115,7 @@ for (const { page, children } of pages) {
 const byValue = { color: new Map(), radius: new Map(), spacing: new Map(), fontSize: new Map() };
 const remember = (kind, value, name) => {
   if (value === null || value === undefined) return;
-  const key = typeof value === "number" ? Math.round(value * 100) / 100 : String(value).toLowerCase();
+  const key = kind === "color" ? String(value).toLowerCase() : Math.round(Number(value) * 100) / 100;
   if (!byValue[kind].has(key)) byValue[kind].set(key, []);
   if (byValue[kind].get(key).length < 4) byValue[kind].get(key).push(name);
 };
@@ -132,7 +132,7 @@ const coverage = { colour: { literal: 0, match: 0, orphan: 0 }, radius: { litera
 const examples = [];
 const noteLiteral = (category, kind, value, where, tokenHint) => {
   coverage[category].literal += 1;
-  const key = typeof value === "number" ? Math.round(value * 100) / 100 : String(value).toLowerCase();
+  const key = kind === "color" ? String(value).toLowerCase() : Math.round(Number(value) * 100) / 100;
   const hits = byValue[kind].get(key);
   if (hits) {
     coverage[category].match += 1;
@@ -142,9 +142,18 @@ const noteLiteral = (category, kind, value, where, tokenHint) => {
   }
 };
 
+// Values inside a component instance come from the component: counting them
+// measures the library, not the screens, and the instance does not expose the
+// bindings. Stop at the instance.
+const visitLiteral = (shape, visit) => {
+  if (shape.isComponentInstance && shape.isComponentInstance()) return;
+  visit(shape);
+  for (const child of shape.children || []) visitLiteral(child, visit);
+};
+
 for (const { page, children } of pages) {
   for (const board of children) {
-    walk(board, (shape) => {
+    visitLiteral(board, (shape) => {
       for (const fill of shape.fills || []) {
         if (fill.fillColor && !fill.fillColorRefId && !fill.fillColorGradient && !fill.fillImage) {
           noteLiteral("colour", "color", fill.fillColor, page.name + " / " + shape.name, "fill");
