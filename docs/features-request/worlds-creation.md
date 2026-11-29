@@ -212,6 +212,9 @@ wireframe language, one kit for the seven boards:
   the panel itself, which are genuine overlays over the archive.
 - the rail is drawn as its own structure (back link, swatch, name, seven nav rows,
   section label, commands, rule, user row), not as the real component;
+- **ink means action, grey means text**: a heading is a grey bar, not a black one. A
+  black bar that says nothing reads as a button, which is what happened to the
+  panel's title in the first draw;
 - the card is a wireframe component of its own: **`WF Card`** on the page
   `WF / components`, axis `Role` (Master, Player), so a card reads as one unit and
   cannot drift between boards. The name is prefixed `WF` on purpose: it lives in the
@@ -221,10 +224,12 @@ wireframe language, one kit for the seven boards:
 |-------|--------------|
 | `01 · Archivio vuoto` | Does the empty state carry the command? |
 | `02 · Archivio pieno` | Operations row (search + command) over the grid, covers 16:9, order by last access |
-| `03 · Tre ingressi` | Masthead `+`, dashed card, operations row, side by side |
+| `03A · Ingresso dalla testata` | The `+` in the masthead, as today |
+| `03B · Card tratteggiata` | A dashed card in the grid, first cell |
+| `03C · Barra di operazioni` | Search and command in a row under the masthead |
 | `04 · Pannello di creazione` | Panel over the archive: name, Markdown, cover with upload/generate |
 | `05 · Nome già usato` | Conflict message under the field, command disabled |
-| `06 · Mondo appena creato` | Empty sections with their first step, invite band |
+| `06 · Mondo appena creato` | Four zones: last session with its events, the active story with its sessions, who is here and where, what is missing |
 | `07 · Archivio del giocatore` | No creation command, worlds arrive by invitation |
 
 Each board on the page carries a title band above it — number, name and a rule —
