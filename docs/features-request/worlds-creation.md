@@ -198,6 +198,9 @@ does not steal focus.
 - **A new world only shows what is missing.** The other three zones appear when
   there is something to put in them.
 
+All eleven stories have a board. The wireframing phase is closed: what remains is
+the mockup with the real components, and the open questions below.
+
 ## Questions still open
 
 - **Viewer role.** Does it exist as a third membership, or as a second kind of
@@ -248,6 +251,9 @@ wireframe language, one kit for the seven boards:
 | `06A · Mondo · carte` | The four zones with the cast as full 4:5 cards |
 | `06B · Mondo · avatar e nome` | The same zones with the cast as avatar and name, one row each |
 | `06C · Primo accesso` | A brand-new world: the other zones do not exist, only *what is missing*, each block explaining what the piece is for |
+| `08 · Membri e inviti` | One invitation surface for both cases: an account that exists enters at once, an email without one receives the invite; each row shows `accettato`, `in attesa` or `scaduto` |
+| `09 · Giocatore senza inviti` | The player's empty archive: no create command, and the state explains that a world arrives with an invitation |
+| `10 · Errore di creazione` | A side toast that explains and goes away, with the panel keeping its values so the retry is one click |
 | `07 · Archivio del giocatore` | No creation command, worlds arrive by invitation |
 
 Each board on the page carries a title band above it — number, name and a rule —
