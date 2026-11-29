@@ -109,6 +109,74 @@ for (const { page, children } of pages) {
   }
 }
 
+// 4b. Token coverage: a literal that equals a token but is not bound to it,
+// or a literal no token covers. This is the idea worth keeping from Token Lint:
+// the catalog can be perfect while every screen paints raw hex.
+const byValue = { color: new Map(), radius: new Map(), spacing: new Map(), fontSize: new Map() };
+const remember = (kind, value, name) => {
+  if (value === null || value === undefined) return;
+  const key = typeof value === "number" ? Math.round(value * 100) / 100 : String(value).toLowerCase();
+  if (!byValue[kind].has(key)) byValue[kind].set(key, []);
+  if (byValue[kind].get(key).length < 4) byValue[kind].get(key).push(name);
+};
+for (const [name, token] of tokenNames) {
+  const resolved = token.resolvedValue;
+  if (resolved === null || resolved === undefined) continue;
+  if (token.type === "color") remember("color", resolved, name);
+  if (token.type === "borderRadius") remember("radius", resolved, name);
+  if (token.type === "spacing") remember("spacing", resolved, name);
+  if (token.type === "fontSizes") remember("fontSize", resolved, name);
+}
+
+const coverage = { colour: { literal: 0, match: 0, orphan: 0 }, radius: { literal: 0, match: 0, orphan: 0 }, spacing: { literal: 0, match: 0, orphan: 0 }, fontSize: { literal: 0, match: 0, orphan: 0 } };
+const examples = [];
+const noteLiteral = (category, kind, value, where, tokenHint) => {
+  coverage[category].literal += 1;
+  const key = typeof value === "number" ? Math.round(value * 100) / 100 : String(value).toLowerCase();
+  const hits = byValue[kind].get(key);
+  if (hits) {
+    coverage[category].match += 1;
+    if (examples.length < 25) examples.push({ where, value, tokens: hits, tokenHint });
+  } else {
+    coverage[category].orphan += 1;
+  }
+};
+
+for (const { page, children } of pages) {
+  for (const board of children) {
+    walk(board, (shape) => {
+      for (const fill of shape.fills || []) {
+        if (fill.fillColor && !fill.fillColorRefId && !fill.fillColorGradient && !fill.fillImage) {
+          noteLiteral("colour", "color", fill.fillColor, page.name + " / " + shape.name, "fill");
+        }
+      }
+      for (const stroke of shape.strokes || []) {
+        if (stroke.strokeColor && !stroke.strokeColorRefId && !stroke.strokeColorGradient) {
+          noteLiteral("colour", "color", stroke.strokeColor, page.name + " / " + shape.name, "stroke");
+        }
+      }
+      if (shape.borderRadius) noteLiteral("radius", "radius", shape.borderRadius, page.name + " / " + shape.name, "borderRadius");
+      const flex = shape.flex || null;
+      if (flex) {
+        for (const key of ["rowGap", "columnGap", "paddingTop", "paddingRight", "paddingBottom", "paddingLeft"]) {
+          if (flex[key]) noteLiteral("spacing", "spacing", flex[key], page.name + " / " + shape.name, key);
+        }
+      }
+      const bound = shape.tokens || {};
+      if (shape.type === "text" && shape.fontSize && !bound.fontSize && !bound.typography) {
+        noteLiteral("fontSize", "fontSize", Number(shape.fontSize), page.name + " / " + shape.name, "fontSize");
+      }
+    });
+  }
+}
+
+const totals = Object.entries(coverage).map(([category, c]) => category + " " + c.match + "/" + c.literal + (c.orphan ? " (" + c.orphan + " senza token)" : "")).join(", ");
+add("warning", "token-coverage", totals);
+const boundless = examples.filter((e) => e.tokenHint !== "stroke");
+for (const e of boundless.slice(0, 12)) {
+  add("info", "token-literal", e.where + " · " + e.value + " = " + e.tokens.join(" | "));
+}
+
 // 5. Screens: fixed width, a rail, a content column, labelled navigation.
 const screens = penpot.currentFile.pages.find((p) => p.name === "Screens");
 if (screens && screens.root && screens.root.children) {

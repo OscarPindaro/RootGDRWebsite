@@ -245,7 +245,7 @@ def audit_source() -> str:
 
 def summarise(findings: list[dict[str, Any]]) -> dict[str, list[dict[str, Any]]]:
     """Split the findings by level, errors first."""
-    result: dict[str, list[dict[str, Any]]] = {"error": [], "warning": []}
+    result: dict[str, list[dict[str, Any]]] = {"error": [], "warning": [], "info": []}
     for finding in findings:
         level = finding.get("level") if finding.get("level") in result else "warning"
         result[level].append(finding)

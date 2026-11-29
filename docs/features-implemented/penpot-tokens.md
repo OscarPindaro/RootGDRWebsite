@@ -187,6 +187,11 @@ connected plugin. Each check exists because something broke once:
   button on purpose);
 - `screen-width`, `screen-rail`, `screen-content`, `screen-nav`: every frame is 1440 wide, the rail
   spans the frame, the content column exists, and no rail entry lost its label.
+- `token-coverage` and `token-literal`: how many literal properties (fills, strokes, radius, flex gaps
+  and paddings, font size) equal a token without being bound to it, and how many no token covers. A
+  clean catalog says nothing about whether the screens use it. This is the part worth keeping from
+  Token Lint; the details print as `info` notes, capped, because a screen composed by hand paints a lot
+  of raw values on purpose.
 
 Sheets are plain boards and their children are movable, with one caveat learned the hard way: a child
 carries a `layoutChild` whose `absolute` is false even when the sheet has no flex layout, and the

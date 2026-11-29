@@ -191,15 +191,17 @@ def test_prune_exports_keeps_the_newest(tmp_path):
     assert sorted(p.name for p in tmp_path.glob("*.penpot")) == ["b.penpot", "c.penpot"]
 
 
-def test_summarise_splits_errors_from_warnings():
+def test_summarise_splits_the_three_levels():
     findings = [
         {"level": "warning", "check": "text-empty", "detail": "a"},
         {"level": "error", "check": "board-overlap", "detail": "b"},
-        {"level": "nonsense", "check": "x", "detail": "c"},
+        {"level": "info", "check": "token-literal", "detail": "c"},
+        {"level": "nonsense", "check": "x", "detail": "d"},
     ]
     split = penpot.summarise(findings)
     assert [f["detail"] for f in split["error"]] == ["b"]
-    assert [f["detail"] for f in split["warning"]] == ["a", "c"]
+    assert [f["detail"] for f in split["warning"]] == ["a", "d"]
+    assert [f["detail"] for f in split["info"]] == ["c"]
 
 
 def test_audit_source_reads_the_shipped_script():
