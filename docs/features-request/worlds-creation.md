@@ -188,12 +188,11 @@ does not steal focus.
 - **The creation command lives in the operations row** under the masthead (03). The
   masthead `+` alone is too easy to miss and too small a target; the dashed card
   fights the ordering by last use.
-- **The cast has two candidate presentations, still open.** `A · carte con
-  ritaglio`: three 4:5 portraits with a circle on the head, recognisable at a
-  glance, heavy. `B · avatar e nome`: a 40px circle and a name, the compact view
-  that fits more people. Both are drawn in `06 · Mondo appena creato`, side by
-  side, to be chosen by looking. Whether the crop is detected or set by hand is out
-  of scope for now; the circle is the slot.
+- **The cast has two candidate presentations, in two separate views** (never two
+  options inside one screen): `06A · Mondo · carte` — three 4:5 portraits with the
+  whole image, no crop, name underneath; recognisable, heavy. `06B · Mondo ·
+  avatar e nome` — a 40px circle and the name, one row per person; compact, fits
+  seven people where the cards fit three. Chosen by looking at the two boards.
 - **"Scena corrente" stays** even though the abstraction does not exist yet: it is
   the place the world is in, and the landing is weaker without it.
 - **A new world only shows what is missing.** The other three zones appear when
@@ -243,8 +242,9 @@ wireframe language, one kit for the seven boards:
 | `03 · Ingresso dalla barra di operazioni` | **Chosen.** Search and command in a row under the masthead; the masthead `+` and the dashed card were drawn and discarded |
 | `04 · Pannello di creazione` | Panel over the archive: name, Markdown, cover with upload/generate |
 | `05 · Nome già usato` | Conflict message under the field, command disabled |
-| `06 · Mondo appena creato` | Four zones: last session with its events, the active story with its sessions, who is here and where, what is missing |
-| `06B · Primo accesso` | A brand-new world: the other zones do not exist, only *what is missing*, each block explaining what the piece is for |
+| `06A · Mondo · carte` | The four zones with the cast as full 4:5 cards |
+| `06B · Mondo · avatar e nome` | The same zones with the cast as avatar and name, one row each |
+| `06C · Primo accesso` | A brand-new world: the other zones do not exist, only *what is missing*, each block explaining what the piece is for |
 | `07 · Archivio del giocatore` | No creation command, worlds arrive by invitation |
 
 Each board on the page carries a title band above it — number, name and a rule —
