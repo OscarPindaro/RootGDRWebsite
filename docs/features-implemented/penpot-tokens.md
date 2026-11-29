@@ -415,7 +415,9 @@ page holds exactly the boards it should.
 `radius.pill`, and the row showed only the email. It now shows the app's structure — 32px round
 avatar, name above email, chevron — and the popover content lives in a new **UserMenu component**
 (`State = Closed | Open`) with *Impostazioni* and *Esci* in the danger colour, because a menu that is
-only implied is not a design.
+only implied is not a design. The panel opens **upward**, above the trigger: the menu lives at the
+bottom of the rail, so a dropdown would run off the screen edge. `setParentIndex` does not reorder
+flex children; `insertChild(0, shape)` does.
 
 **Masthead fixes.** The header was drawn as a box (a board stroke on all four sides) while the app
 has a rule above and below plus a single vertical rule before the aside cell; the strokes are gone and
