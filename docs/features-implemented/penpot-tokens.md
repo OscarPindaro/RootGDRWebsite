@@ -300,3 +300,31 @@ path stripping — `AlertInfo`, `AlertDanger`, `PillMaster`. Penpot stores `Pill
 Consequence to remember when adding a component: check `penpot.library.local.components` for the
 name before creating, and remove any stray `Component / Variant=…` board left on the page by a
 failed run.
+
+## Icon and Avatar components
+
+**Icon** — one axis, `Size` 16/18/20/24/32/40/48, seven cells, each a 72px board holding a Lucide
+glyph built with `penpot.createShapeFromSvg`. The glyph is **content, not an axis**: swapping the
+icon means replacing the SVG inside each variant. The sample is the `plus` glyph.
+
+`createShapeFromSvg` ignores the `width`/`height` attributes and returns a 24×24 group; the size has
+to be applied with `group.resize(size, size)` afterwards, which scales the stroke with it — the same
+behaviour as the CSS, where a 16px icon and a 48px icon both carry `stroke-width: 2` scaled by the
+viewport.
+
+**Avatar** — one axis, `Category` cat0…cat7, eight cells at 40px, circle radius, initials in IBM Plex
+Sans bold 14. Fills come from `color.category.*` (the p1/p2/p5/p6/p8/p10/p11/p12 tints).
+
+Measured contrast for the initials, not assumed: every category clears 4.5:1 with surface text
+except cat4 (ochre `#D97A26`, 3.05:1) and cat5 (rose `#C2506F`, 4.42:1), which use black — 6.76 and
+4.67. That matches the CSS exceptions `.inkDarkOn4` / `.inkBlackOn5`, though the CSS uses ink for
+cat4 (5.88) and this file uses black for both to keep one exception colour.
+
+Photo avatars are not a variant: the CSS renders an `<img>` with a 1px line border, so an instance
+swaps its fill image instead of switching variant.
+
+## Component inventory
+
+Six components exist: Button, Field, Pill, Alert, Icon, Avatar. Sheets occupy two columns to the
+right of `Tokens`, in this order — A: Button, Pill, Icon; B: Field, Alert, Avatar. `SectionHead` and
+`EntityCard` remain, and they compose the six above rather than introducing new primitives.
