@@ -151,7 +151,9 @@ the probe sequence.
 ## Pages
 
 `Tokens` holds the legend and nothing else. `Components` holds the thirteen component sheets in a
-two-column grid. `Screens` holds the composed screens.
+two-column grid. `Screens` holds the composed screens. `Flows / worlds` holds the low-fidelity wireframes
+for the archive and the creation flow — exploration, not the shipped surface, and they stay out of the
+screens audit.
 
 The legend used to sit on the components page, because **the plugin API cannot reparent a shape to
 another page** — `page.root.appendChild(shape)` fails with *cannot modify a page that is not currently

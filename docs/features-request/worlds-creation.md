@@ -198,14 +198,20 @@ does not steal focus.
 - **Markdown editor.** The component does not exist; the wireframes draw the
   slot, a ticket builds it.
 
-## Wireframes to draw (page `Flows / worlds`)
+## Wireframes (page `Flows / worlds`)
 
-Low fidelity, one board each, notes beside the ones that carry a question:
+Drawn 2026-11-29. Low fidelity on purpose: paper, ink outlines, the real rail
+and pills for identity, a note under each board that carries a question.
 
-1. Empty archive, master: what a world is, primary action.
-2. Full archive: operations row with search, ordering by use, covers 16:9.
-3. Creation entry points side by side: `+` in the masthead, dashed card, row.
-4. Creation panel over the archive: name, Markdown description, cover slot.
-5. Name conflict, empty description: the two field states.
-6. Landing inside a brand-new world: sections with their first actions.
-7. Player archive: no create command, invitation empty state.
+| Board | What it asks |
+|-------|--------------|
+| `Empty archive / master` | Does the empty state carry the command, or only the masthead? |
+| `Archive full / master` | Operations row (search + command) over the grid; covers 16:9; ordering by last use |
+| `Create / entry points` | The three candidates side by side: masthead `+`, dashed card, operations row |
+| `Create / panel` | Floating panel over the archive: name, Markdown description, cover slot with upload/generate |
+| `Create / name taken` | The conflict state: message under the field, command disabled |
+| `Landing / new world` | A new world is not a blank page: each empty section offers its first step, the invite band is visible |
+| `Archive / player` | No creation command for a player, worlds arrive by invitation |
+
+The next step is choosing the direction (the operations row is the leaning) and
+drawing the mockup with the real components for the archive and the panel.
