@@ -200,27 +200,28 @@ does not steal focus.
 
 ## Wireframes (page `Flows / worlds`)
 
-Drawn 2026-11-29. Low fidelity on purpose: paper, ink outlines, the real rail
-and pills for identity, a note under each board that carries a question.
+Drawn 2026-11-29 and re-drawn once the layout rules were applied properly. Stylized
+wireframe language, one kit for the seven boards:
+
+- three greys — paper `#FBFAF7`, bar `#DAD5C9`, line `#8C877C` — with full ink only
+  for the primary action; mono uppercase labels for the structural parts
+  (`STATO VUOTO`, `NOME`, `COPERTINA`); bars where the copy is not decided yet;
+  dashed boxes for empty containers; one yellow note under each board.
+- every container is a flex Board with its layout before its children; spacing
+  bound to the `spacing.*` tokens; no absolute `x`/`y` except the panel veil and
+  the panel itself, which are genuine overlays over the archive.
+- the rail is drawn as its own structure (back link, swatch, name, seven nav rows,
+  section label, commands, rule, user row), not as the real component.
 
 | Board | What it asks |
 |-------|--------------|
-| `Empty archive / master` | Does the empty state carry the command, or only the masthead? |
-| `Archive full / master` | Operations row (search + command) over the grid; covers 16:9; ordering by last use |
-| `Create / entry points` | The three candidates side by side: masthead `+`, dashed card, operations row |
-| `Create / panel` | Floating panel over the archive: name, Markdown description, cover slot with upload/generate |
-| `Create / name taken` | The conflict state: message under the field, command disabled |
-| `Landing / new world` | A new world is not a blank page: each empty section offers its first step, the invite band is visible |
-| `Archive / player` | No creation command for a player, worlds arrive by invitation |
-
-Then the same seven as lo-fi twins (`… (lo-fi)`, drawn under the first block): the rail as its own
-structure — back link, swatch, name and role, seven nav rows with icon and label blocks, the section
-label, the two commands, the rule and the user row — title and lede as labelled boxes, buttons as
-outlines, covers dashed, no accent colour, no component instances. The pair stays side by side on purpose — the house-style boards are the reference for the
-mockup, the lo-fi ones are what the structural questions are judged on.
-
-Rule taken from this round: a wireframe answers *where* and *what*, the mockup answers *how it looks*.
-Mixing the two moves the judgement to the finish, which is the wrong question while the flow is open.
+| `01 · Archivio vuoto` | Does the empty state carry the command? |
+| `02 · Archivio pieno` | Operations row (search + command) over the grid, covers 16:9, order by last access |
+| `03 · Tre ingressi` | Masthead `+`, dashed card, operations row, side by side |
+| `04 · Pannello di creazione` | Panel over the archive: name, Markdown, cover with upload/generate |
+| `05 · Nome già usato` | Conflict message under the field, command disabled |
+| `06 · Mondo appena creato` | Empty sections with their first step, invite band |
+| `07 · Archivio del giocatore` | No creation command, worlds arrive by invitation |
 
 The next step is choosing the direction (the operations row is the leaning) and
 drawing the mockup with the real components for the archive and the panel.
