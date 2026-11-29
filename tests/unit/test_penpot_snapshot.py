@@ -189,3 +189,26 @@ def test_prune_exports_keeps_the_newest(tmp_path):
     removed = penpot.prune_exports(tmp_path, 2)
     assert [p.name for p in removed] == ["a.penpot"]
     assert sorted(p.name for p in tmp_path.glob("*.penpot")) == ["b.penpot", "c.penpot"]
+
+
+def test_summarise_splits_errors_from_warnings():
+    findings = [
+        {"level": "warning", "check": "text-empty", "detail": "a"},
+        {"level": "error", "check": "board-overlap", "detail": "b"},
+        {"level": "nonsense", "check": "x", "detail": "c"},
+    ]
+    split = penpot.summarise(findings)
+    assert [f["detail"] for f in split["error"]] == ["b"]
+    assert [f["detail"] for f in split["warning"]] == ["a", "c"]
+
+
+def test_audit_source_reads_the_shipped_script():
+    source = penpot.audit_source()
+    assert "return findings;" in source
+    assert "board-overlap" in source
+
+
+def test_audit_source_reports_a_missing_script(tmp_path, monkeypatch):
+    monkeypatch.setattr(penpot.Path, "with_name", lambda self, name: tmp_path / name)
+    with pytest.raises(penpot.SnapshotError):
+        penpot.audit_source()

@@ -169,6 +169,22 @@ right; `Rail` (900 tall) and `UserMenu` sit beside it at x 3570 and 4060. Each b
 content, because a Board clips what overflows it — an undersized board silently hides whole rows of a
 variant matrix.
 
+`uv run harness penpot check` audits the open file from inside the plugin and
+exits non-zero when it finds a problem. Each check exists because something broke once:
+
+- `page-readable`, `page-stray`, `board-overlap`: every page root must be readable, carry only boards,
+  and no two boards may intersect — three sheets were once stacked invisibly on one another;
+- `board-clipping`: a clipping board whose child sticks out hides part of a matrix;
+- `component-duplicate`, `component-variant`, `component-orphan`: unique component names, no variant
+  errors and no duplicated values, and every component with a main instance on a page;
+- `token-duplicate`, `token-unresolved`, `token-off-grid`, `token-colour`: the catalog checks, on
+  `resolvedValue`, not on the reference string;
+- `text-tracking`, `text-empty`: an `em` letter spacing disables a typography token silently, and an
+  empty text is a shape that should not exist (a single space is allowed: it blanks an icon-only
+  button on purpose);
+- `screen-width`, `screen-rail`, `screen-content`, `screen-nav`: every frame is 1440 wide, the rail
+  spans the frame, the content column exists, and no rail entry lost its label.
+
 Sheets are plain boards and their children are movable, with one caveat learned the hard way: a child
 carries a `layoutChild` whose `absolute` is false even when the sheet has no flex layout, and the
 `x`/`y` setters are silently ignored until it is set to true. Inside a component main instance the same

@@ -220,9 +220,59 @@ def prune_exports(directory: Path, keep: int) -> list[Path]:
     return removed
 
 
+def audit_source() -> str:
+    """The audit script that runs inside the plugin."""
+    path = Path(__file__).with_name("penpot_audit.js")
+    try:
+        return path.read_text(encoding="utf-8")
+    except OSError as exc:
+        raise SnapshotError(f"the audit script is missing: {path}") from exc
+
+
+def summarise(findings: list[dict[str, Any]]) -> dict[str, list[dict[str, Any]]]:
+    """Split the findings by level, errors first."""
+    result: dict[str, list[dict[str, Any]]] = {"error": [], "warning": []}
+    for finding in findings:
+        level = finding.get("level") if finding.get("level") in result else "warning"
+        result[level].append(finding)
+    return result
+
+
 def register_commands(app: typer.Typer) -> None:
     penpot = typer.Typer(no_args_is_help=True, help="Penpot design-system helpers.")
     app.add_typer(penpot, name="penpot")
+
+    @penpot.command("check")
+    def check(
+        mcp: Annotated[
+            str | None, typer.Option("--mcp", help="Bridge endpoint.")
+        ] = None,
+        strict: Annotated[
+            bool,
+            typer.Option("--strict", help="Treat warnings as failures."),
+        ] = False,
+    ) -> None:
+        """Audit the open file: overlaps, clipping, components, tokens, screens."""
+        try:
+            findings = call_plugin(mcp_url(mcp), audit_source())
+        except (SnapshotError, urllib.error.URLError, TimeoutError) as exc:
+            err_console.print(f"[red]Penpot audit failed: {exc}[/red]")
+            raise typer.Exit(code=1) from exc
+        if not isinstance(findings, list):
+            err_console.print("[red]Penpot audit returned no findings list.[/red]")
+            raise typer.Exit(code=1)
+        split = summarise(findings)
+        for finding in split["error"]:
+            console.print(
+                f"[red]error[/red]   {finding.get('check')}  {finding.get('detail')}"
+            )
+        for finding in split["warning"]:
+            console.print(
+                f"[yellow]warn[/yellow]    {finding.get('check')}  {finding.get('detail')}"
+            )
+        console.print(f"{len(split['error'])} errors, {len(split['warning'])} warnings")
+        failed = bool(split["error"]) or (strict and bool(split["warning"]))
+        raise typer.Exit(code=1 if failed else 0)
 
     @penpot.command("snapshot")
     def snapshot(
