@@ -478,3 +478,16 @@ The two choices made in Penpot are now in `src/frontend-spa/src`:
 
 Verified with `npm test` (5 files, 20 tests) and `npm run build`, then re-captured `/worlds` and the
 404 page: the plus button and the primary actions are ink, the accent rule is still vermilion.
+
+## Next changes (agreed, not yet built)
+
+The rail footer commands are drawn as ad-hoc text rows; Oscar's correction is that *Cerca* and
+*Segnala un problema* are rail elements and must be a component like `RailItem`:
+
+- add a `Trailing` axis to `RailItem` with `Count` and `Shortcut` as values, so the footer command can
+  show `Alt+Spazio · Ctrl K` where a nav entry shows its count; or a sibling `RailCommand` component if
+  the axis makes the matrix unreadable;
+- *Cerca* gets the magnifier icon — the CSS already has the slot, `rail.tsx` simply passes no icon to
+  the first button — then the label *Cerca*, then the shortcut in parentheses (or revealed on hover);
+- *Segnala un problema* already has its document icon in `rail.tsx`; it needs the same component, not
+  a hand-built row.
