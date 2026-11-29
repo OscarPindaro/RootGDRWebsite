@@ -227,5 +227,11 @@ wireframe language, one kit for the seven boards:
 | `06 · Mondo appena creato` | Empty sections with their first step, invite band |
 | `07 · Archivio del giocatore` | No creation command, worlds arrive by invitation |
 
+Each board on the page carries a title band above it — number, name and a rule —
+and a 1px edge around the frame, so the seven panels read as separate documents
+instead of one long sheet. Inside the creation panel a rule separates the fields
+from the commands, and the dialog hugs its content: a panel that leaves a third of
+itself empty is not a panel, it is a box.
+
 The next step is choosing the direction (the operations row is the leaning) and
 drawing the mockup with the real components for the archive and the panel.
