@@ -260,3 +260,29 @@ Four more API behaviours found while building it:
   the top rule. The notch and the floating label are therefore siblings of `box`, in that order;
 - `setParentIndex` does not reorder children of a flex Board. To put a title above a flex child, give
   the title `layoutChild.absolute` and the child a `topMargin`.
+
+## Pill and Alert components
+
+**Pill** — one axis, 16 values, from `pill.module.css`: neutral, success, danger, warning, info,
+accent, admin, dev, member, master, plain, npc, draft, act1, act2, act3. Mono uppercase 12px with
+0.08 tracking, 1px ink rule, full radius, 4px vertical and 8px horizontal padding. The CSS derives
+the label colour with `color-mix(in srgb, <status> 70%, var(--ink))`; those mixes are resolved to
+concrete tokens (`#534F42`, `#315C3E`, `#825C11`, `#993322`) because Penpot tokens hold values, not
+expressions. `npc` and `draft` keep the dashed rule.
+
+**Alert** — one axis, 4 values, from `alert.module.css`: a 600px board with 8/12 padding, `radius.card`
+and the status background, message in `text.alert`.
+
+## Naming collision, learned the hard way
+
+Component names must be **unique across the library**. Naming every cell `Variant=<value>` made
+Button, Field, Pill and Alert collide: grouping Alert picked up Pill's `Variant=info` and
+`Variant=danger`, left a variant with null properties, and left a stray main instance on the page.
+
+The rule now: name the cell boards with the component prefix and a value that survives Penpot's
+path stripping — `AlertInfo`, `AlertDanger`, `PillMaster`. Penpot stores `Pill / Variant=…` as
+`Variant=…`, which is exactly the collision. Unique flat names are matched, registered, then grouped.
+
+Consequence to remember when adding a component: check `penpot.library.local.components` for the
+name before creating, and remove any stray `Component / Variant=…` board left on the page by a
+failed run.
