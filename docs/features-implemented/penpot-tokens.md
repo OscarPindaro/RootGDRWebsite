@@ -150,39 +150,43 @@ the probe sequence.
 
 ## Pages
 
-`Components` holds the token legend (`Tokens` board, at the origin) and the twelve component sheets in
-a two-column grid. `Screens` holds the composed screens.
+`Tokens` holds the legend and nothing else. `Components` holds the thirteen component sheets in a
+two-column grid. `Screens` holds the composed screens.
 
-The legend still sits on the components page: **the plugin API cannot reparent a shape to another
-page** — `page.root.appendChild(shape)` fails with *cannot modify a page that is not currently active*
-whichever page is active, because the move has to read one page and write the other. Splitting it into
-a dedicated `Tokens` page means rebuilding the legend there (it is bound to tokens, so a rebuild is a
-copy of the same builders), not moving it.
+The legend used to sit on the components page, because **the plugin API cannot reparent a shape to
+another page** — `page.root.appendChild(shape)` fails with *cannot modify a page that is not currently
+active* whichever page is active, since the move has to read one page and write the other. It now lives
+on its own page after being rebuilt there by the same builders, not moved: the page was created, made
+active, the legend built from scratch, and the board left on `Components` was removed. This is the
+pattern for any future page split.
 
 ## Page layout
 
-`Tokens` is anchored at x 0 and the component sheets flow in a **two-column grid** to its right:
-column A starts at `Tokens.width + 120`, column B one column later (1800px), rows advance by the
-tallest board in the row plus 120. Button sits in A, Field in B, so the page grows rightwards and
-downwards as components are added instead of becoming one endless strip. Each board sizes to its
-content, because a Board clips what overflows it — an undersized board silently hides whole rows of
-a variant matrix.
+The `Tokens` page is the legend at the origin, 1440 wide. On `Components` the sheets flow in a
+**two-column grid**: column A starts at x 1560, column B at 3360, rows advance by the tallest board in
+the row plus 120. Button sits in A, Field in B, so the page grows rightwards and downwards as
+components are added instead of becoming one endless strip. Each board sizes to its content, because a
+Board clips what overflows it — an undersized board silently hides whole rows of a variant matrix.
+`Rail` is 900px tall and sits in a column of its own at x 3570.
+
+Sheets are plain boards and their children are movable, with one caveat learned the hard way: a child
+carries a `layoutChild` whose `absolute` is false even when the sheet has no flex layout, and the
+`x`/`y` setters are silently ignored until it is set to true. Inside a component main instance the same
+rule applies — that is why the rail footer could be rearranged in place instead of rebuilt.
 
 ## The `Tokens` page
 
-The file's single page is named **Tokens** and carries one board, `Tokens`, a token-bound legend of
-the catalog: 17 neutrals, 17 tint swatches, 38 colour roles, 8 typography samples, the 12-step
-spacing scale, four radii, five shadows, four opacities and the main layout dimensions. Every swatch
-and sample is bound to its token, so the legend follows a value change instead of drifting from it.
-The two scratch proof boards were removed once the legend replaced them.
+It carries one board, `Tokens`, a token-bound legend of the catalog: 17 neutrals, 17 tint swatches, 78
+colour roles, 8 typography samples, the 12-step spacing scale, four radii, five shadows, four opacities
+and the main layout dimensions. Every swatch and sample is bound to its token, so the legend follows a
+value change instead of drifting from it.
 
-The legend is a reading aid, not the source of truth: the catalog in `penpot.library.local.tokens`
-is.
+The legend is a reading aid, not the source of truth: the catalog in `penpot.library.local.tokens` is.
 
-**Library colours.** The same roles and ramps also exist as `LibraryColor` assets (85 entries under
+**Library colours.** The same roles and ramps also exist as `LibraryColor` assets (115 entries under
 Resources → Colors), because tokens and colour assets are separate surfaces in Penpot. Each asset
 carries the token's resolved hex and the token's name, so the two stay recognisable; there is no live
-link between them, so a changed token needs its colour asset updated too. It contains no components and no screens yet.
+link between them, so a changed token needs its colour asset updated too.
 
 ## Limits
 
@@ -190,7 +194,6 @@ link between them, so a changed token needs its colour asset updated too. It con
   there is no sync job.
 - Token bindings only cover what has been explicitly bound. Existing wireframe boards in other files
   are unbound and stay that way unless a bind pass is requested.
-- No components exist yet in the file. They are the next step, built on these tokens.
 - A dark mode would need new values and a contrast pass; none is defined.
 
 ## State
@@ -201,7 +204,7 @@ key and re-deriving reality with `penpotUtils.tokenOverview()`.
 
 ## Button component
 
-`Button` is the first library component, on the same `Tokens` page below the legend. It is a variant
+`Button` is the first library component, on the `Components` page. It is a variant
 container with axes **Variant** (Primary, Secondary, Danger, Text), **Size** (Small, Medium),
 **State** (Default, Hover, Pressed, Focus, Disabled, Selected, Busy) and 35 unique cells: the full
 seven states on Primary/Medium and Text/Medium, Default/Hover/Disabled everywhere else, plus the
