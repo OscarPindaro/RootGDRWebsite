@@ -219,3 +219,29 @@ Building it surfaced three API behaviours now recorded in `AGENTS.md`:
   the surrounding sheet;
 - a new token is not usable through a cached reference in the same call that created it; re-read
   the catalog first.
+
+## Field component
+
+`Field` is the second component, below Button on the same page. Four axes: **Variant**
+(Outlined, Filled), **State** (Default, Hover, Focus, Disabled, Error), **Content** (Empty, Filled),
+**Helper** (None, Set) — 14 unique cells, no variant errors, `validate()` clean. Every label and
+supporting text is bound to a typography token.
+
+The M3 floating label is kept, because it is the one recognisable M3 trait in the atlas skin:
+
+- resting Outlined label sits centred in the 56px box at 16px; on focus, error or filled content it
+  moves to the top edge at 12px and a paper-coloured notch rectangle interrupts the top rule, as the
+  fieldset legend does in `field.module.css`;
+- Outlined focus/error carries a 2px `color.field.focus` (vermilion) or danger border; Filled keeps
+  the `--surface-sunk` fill and a bottom rule;
+- supporting text uses `text.hint`, red on error;
+- Disabled binds `opacity.disabled` on the whole field.
+
+`Textarea` and `Select` are not separate components: the CSS only changes height and a chevron, and
+the select always floats its label. Add them when a screen needs them.
+
+Two more API behaviours found while building it:
+
+- `penpot.createText("")` returns `null`, so an empty input must not be created as a Text shape;
+- a component created as `Field / Variant=…` is stored under the **last** path segment, so lookup by
+  the full name fails. Match on `Variant=` instead.

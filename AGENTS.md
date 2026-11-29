@@ -442,6 +442,9 @@ uv run harness content rebuild --email <email> [--world <world-id>]
   container becomes a variant, captions included — put labels in the
   surrounding sheet. A token created in a call is not usable through a cached
   lookup in that same call; re-read the catalog first.
+- `penpot.createText("")` returns `null`: do not create empty Text shapes for
+  empty inputs. A component named `Field / Variant=…` is stored under the last
+  path segment, so look it up by `Variant=`, not by the full name.
 
 <!-- penpot-ai-kit:begin -->
 # Penpot AI Kit — project operating rules
