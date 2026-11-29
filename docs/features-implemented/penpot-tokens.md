@@ -401,7 +401,10 @@ other overrides, so the labels are set again after the switch.
 `Level = Sub` (14px icon) is not a variant yet: the two Pagine entries in the world rail still use
 the main size.
 
-**Rail** — axis `Context` (Archive, World), two cells at 276×900: the mono top line (ROOT GDR or
+**Rail** — axis `Context` (Archive, World), two cells at 276×900. The counts are content, not an axis:
+the world rail carries the seed's numbers (Personaggi 5, NPC 3, Luoghi 3, Sessioni 3, Storie 1,
+Pagine 2), because a count belongs to a world and not to a row. `switchVariant` clears the other
+overrides, so labels and counts are set again after any Mark switch. Structure: the mono top line (ROOT GDR or
 ← TUTTI I MONDI), the identity cell with the ochre swatch and its vermilion band, the nav built from
 **RailItem instances**, a filling spacer, and the foot with the two text commands and the user row.
 Swapping `Context` swaps the whole navigation, which is the point of making it a component.
