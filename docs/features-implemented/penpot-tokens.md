@@ -170,7 +170,10 @@ content, because a Board clips what overflows it — an undersized board silentl
 variant matrix.
 
 `uv run harness penpot check` audits the open file from inside the plugin and
-exits non-zero when it finds a problem. Each check exists because something broke once:
+exits non-zero when it finds a problem. It is a step for the agent who changes
+the file, not a git hook: the same rule as the test suite — whoever makes the
+change verifies it before committing. It runs in a couple of seconds against the
+connected plugin. Each check exists because something broke once:
 
 - `page-readable`, `page-stray`, `board-overlap`: every page root must be readable, carry only boards,
   and no two boards may intersect — three sheets were once stacked invisibly on one another;

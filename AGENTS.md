@@ -419,6 +419,14 @@ uv run harness content rebuild --email <email> [--world <world-id>]
 
 ## Penpot design work (learned)
 
+- **Run `uv run harness penpot check` before committing any Penpot change**, and
+  fix what it reports. The audit runs inside the plugin and covers the failures
+  that cost us a rebuild: unreadable page roots, stray shapes, overlapping
+  boards, clipping boards, duplicate or broken components, unresolved or
+  off-grid tokens, `em` letter spacing, empty texts, frames without a rail or a
+  label. It is deliberately not a git hook: the agent makes the change, the
+  agent verifies it, exactly like the tests. The command exits non-zero on
+  errors; `--strict` also fails on warnings.
 - Target file: **Root GDR Website** (`db1d5dc0-6109-80c6-8009-0463f2baba1a`).
   Tokens come from `src/frontend-spa/src/styles/tokens.css` only; JinjaX and
   `main.css` are out of scope. `docs/features-implemented/penpot-tokens.md`
