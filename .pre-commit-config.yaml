@@ -91,3 +91,10 @@ repos:
         # inputs, and the budget definition itself.
         files: ^(src/frontend/static/(css|js|fonts)/|src/frontend/js/|src/backend/icons\.py|tools/build_icons\.mjs|package(-lock)?\.json|tests/unit/test_payload_budget\.py)
         pass_filenames: false
+      - id: penpot-snapshot
+        name: Snapshot the Penpot design file for this commit
+        entry: uv run harness penpot snapshot --soft
+        language: system
+        pass_filenames: false
+        always_run: true
+        stages: [post-commit]

@@ -491,3 +491,28 @@ The rail footer commands are drawn as ad-hoc text rows; Oscar's correction is th
   the first button — then the label *Cerca*, then the shortcut in parentheses (or revealed on hover);
 - *Segnala un problema* already has its document icon in `rail.tsx`; it needs the same component, not
   a hand-built row.
+
+## A snapshot per commit
+
+Every commit leaves a labelled version of the file in Penpot, so the design can
+be restored to the state that matches any commit.
+
+`uv run harness penpot snapshot` calls `penpot.currentFile.saveVersion(label)`
+through the Penpot MCP bridge, with the label `<short sha> <subject>`, and
+appends a row to `docs/penpot/versions.jsonl` (timestamp, commit, subject, label,
+file name, revn, version id). The label is also the name shown in Penpot's
+version history, which is the restore surface.
+
+The hook `.pre-commit-config.yaml` → `penpot-snapshot` runs it in the
+`post-commit` stage with `--soft`: a commit never fails because a browser is
+closed or the plugin is disconnected, the hook only prints a warning. The
+manifest is a log written after the commit, so its newest row is picked up by the
+next commit.
+
+`export-binfile` (the RPC command that writes a `.penpot` archive) is not usable
+from here: the local access token belongs to `oscar@oscar.local`, while the file
+lives in the team of the profile that opened it in the browser, so the command
+answers `object-not-found`. `penpot.currentFile.export("penpot")` exists in the
+plugin typings but fails at runtime with `No matching clause` on 2.18.3. A file
+on disk therefore means a manual File → Export in Penpot, or an RPC token of the
+profile that owns the file, which the command does not read yet.

@@ -23,6 +23,7 @@ from .commands.environment import env_app
 from .commands.install import register_commands as register_install_commands
 from .commands.logs import register_command as register_logs_command
 from .commands.material import register_command as register_material_command
+from .commands.penpot import register_commands as register_penpot_commands
 from .commands.prototype import register_commands as register_prototype_commands
 from .commands.replay import register_commands as register_replay_commands
 from .commands.screenshot import register_command as register_screenshot_command
@@ -104,6 +105,7 @@ register_content_commands(app)
 register_agent_commands(app)
 register_dev_commands(app)
 register_deploy_commands(app, is_dry_run=lambda: _dry_run)
+register_penpot_commands(app)
 register_prototype_commands(app)
 register_replay_commands(app)
 register_compare_command(app)
