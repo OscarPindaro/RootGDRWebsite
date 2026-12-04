@@ -31,6 +31,11 @@ while the rail shows its first 900px. No application behavior changes here.
 | 30 · Fazioni · Gestione | Master identity editor with separate assignments for place control and NPC affiliation, and deletion blocked while references remain | — |
 | 31 · PG · Creazione guidata | Shared Master/player creation flow at the playbook-specific nature and motivations step | — |
 | 32 · PG · Assegnazione al giocatore | Master confirmation before assigning a ready character to an existing world member without changing its sheet or play state | — |
+| 33 · Mondi · Ricerca senza risultati | Archive with a search that matches no worlds and an action to clear the filter | — |
+| 34 · Mondi · Paginazione | Last page of a filtered archive, with the result range and the next-page control disabled | — |
+| 35 · Mondi · Caricamento | First archive request in progress after sign-in, with search available and no results shown yet | — |
+| 36 · Mondi · Errore di caricamento | Recoverable archive load failure with a retry action that preserves the search and page | — |
+| 37 · Inviti · Accesso del destinatario | Shared sign-in form for an invite recipient, with registration and a proposed reminder to use the invited email | — |
 
 The clearest cross-section review is **03 → 08 → 11**: the NPC's full record
 and conflict reference share the same tracks, and the clearing links to the
