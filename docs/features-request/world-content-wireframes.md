@@ -29,6 +29,8 @@ and extend when the content scrolls. No application behavior changes here.
 | 21 · PNG · Giocatore senza rivelazioni / phone | Empty player archive with the PNG tab still available and no private records or counts | — |
 | 22 · Storia · Appena creata | Newly created Master-only Root story, with empty clearing, conflict, and development sections | — |
 | 23 · Storia · Primo conflitto e radura | Linked clearing and first conflict editor, with an existing NPC card ready to insert beside the Markdown | — |
+| 22 · Storia · Appena creata / phone | Master-only Root story with stacked empty sections and full-width actions | — |
+| 23 · Storia · Primo conflitto e radura / phone | Linked clearing and Markdown editor in one column, with an open bottom sheet for selecting, previewing, and inserting an NPC card | — |
 | 24 · Luoghi · Atlante giocatore | Read-only atlas with search and filters for published places | — |
 | 25 · Luoghi · Dettaglio giocatore | Published clearing with its situation, controller, contained places, and paths, without editing controls or private conflict links | — |
 | 26 · Luoghi · Modifica Master | Editor for a single containing place, current controller, path direction, and dated visit entries | — |
@@ -49,8 +51,9 @@ and conflict reference share the same tracks, and the clearing links to the
 conflict in its own story. These are static boards, not a wired prototype.
 The campaign fixtures and copy are illustrative, not imported from the
 manual. Portraits and animal SVGs are represented by placeholders.
-Hypotheses are annotated beside the boards. Phone layouts cover Sessioni and
-the PNG reveal flow. Final styling is not part of this pass.
+Hypotheses are annotated beside the boards. Phone layouts cover Sessioni,
+the PNG reveal flow, and the first Root story. Final styling is not part of this
+pass.
 
 [REQ-0021](REQ-0021-gm-campaign-bookkeeping.md) owns the existing domain
 specification. Page details and user stories below are proposals unless
@@ -327,9 +330,10 @@ The story is envisioned as editable Markdown into which the Master can insert
 NPC cards at the relevant point, like in the book, including appearance and
 characteristics. Cards for player characters are not needed. A compact NPC
 card can also appear beside Markdown text.
-The user confirmed two adjacent columns: one for the text and one for the card,
-rather than text flowing around it. A narrow-screen arrangement remains to be
-designed. NPC cards refer to the existing NPC and track state, not copies.
+The user confirmed two adjacent columns on desktop: one for the text and one
+for the card, rather than text flowing around it. Board 23 / phone proposes a
+bottom sheet for selection and preview, with the inserted card placed below
+the Markdown. NPC cards refer to the existing NPC and track state, not copies.
 
 Stories are private documents for the Master, including existing stories.
 They must not be exposed to players through direct URLs, APIs, search,
@@ -391,5 +395,5 @@ not reopen them as questions.
 3. **NPC reference and publication.** Select the open or flippable reference
    after review; decide how the public state interacts with drafts.
 4. **Story details.** Review the placement of the no-intervention outcome and
-   the block editing controls. The wireframes do not settle the storage model
-   or how to present these blocks on a phone.
+   the block editing controls. The phone boards propose a stacked layout; the
+   wireframes do not settle the storage model.
