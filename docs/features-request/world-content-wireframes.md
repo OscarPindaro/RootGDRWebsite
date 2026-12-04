@@ -39,6 +39,8 @@ and extend when the content scrolls. No application behavior changes here.
 | 26 · Luoghi · Modifica Master / phone | Stacked containment, faction, and path controls, with a separate bottom sheet for the visit date, event, and note | — |
 | 27 · Pagine · Archivio | Master archive of published reference pages in menu order, with a draft creation action and a separate empty drafts section | — |
 | 28 · Pagine · Dettaglio | Published reference page with its article, address and menu metadata, links to other pages, and Master edit and publication controls | — |
+| 27 · Pagine · Archivio / phone | Stacked cards in menu order retain each page's position, slug, and update date; creation and the empty drafts section remain visible | — |
+| 28 · Pagine · Dettaglio / phone | Published article and address in one column, with separate bottom sheets for secondary Master actions and links to other pages | — |
 | 29 · Fazioni · Catalogo | Master catalog with search, a separate `Abitanti` category, and the new faction form open | — |
 | 30 · Fazioni · Gestione | Master identity editor with separate assignments for place control and NPC affiliation, and deletion blocked while references remain | — |
 | 31 · PG · Creazione guidata | Shared Master/player creation flow at the playbook-specific nature and motivations step | — |
@@ -55,8 +57,8 @@ conflict in its own story. These are static boards, not a wired prototype.
 The campaign fixtures and copy are illustrative, not imported from the
 manual. Portraits and animal SVGs are represented by placeholders.
 Hypotheses are annotated beside the boards. Phone layouts cover Sessioni,
-the PNG reveal flow, the first Root story, and Luoghi. Final styling is not
-part of this pass.
+the PNG reveal flow, the first Root story, Luoghi, and Pagine. Final styling
+is not part of this pass.
 
 [REQ-0021](REQ-0021-gm-campaign-bookkeeping.md) owns the existing domain
 specification. Page details and user stories below are proposals unless
