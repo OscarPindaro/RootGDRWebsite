@@ -27,6 +27,8 @@ while the rail shows its first 900px. No application behavior changes here.
 | 26 · Luoghi · Modifica Master | Editor for a single containing place, current controller, path direction, and dated visit entries | — |
 | 27 · Pagine · Archivio | Master archive of published reference pages in menu order, with a draft creation action and a separate empty drafts section | — |
 | 28 · Pagine · Dettaglio | Published reference page with its article, address and menu metadata, links to other pages, and Master edit and publication controls | — |
+| 29 · Fazioni · Catalogo | Master catalog with search, a separate `Abitanti` category, and the new faction form open | — |
+| 30 · Fazioni · Gestione | Master identity editor with separate assignments for place control and NPC affiliation, and deletion blocked while references remain | — |
 
 The clearest cross-section review is **03 → 08 → 11**: the NPC's full record
 and conflict reference share the same tracks, and the clearing links to the
