@@ -54,6 +54,11 @@ and extend when the content scrolls. No application behavior changes here.
 | 35 · Mondi · Caricamento | First archive request in progress after sign-in, with search available and no results shown yet | — |
 | 36 · Mondi · Errore di caricamento | Recoverable archive load failure with a retry action that preserves the search and page | — |
 | 37 · Inviti · Accesso del destinatario | Shared sign-in form for an invite recipient, with registration and a proposed reminder to use the invited email | — |
+| 33 · Mondi · Ricerca senza risultati / phone | Archive with the active search, a no-results message, and a full-width clear action | — |
+| 34 · Mondi · Paginazione / phone | Stacked world cards and the last-page controls, with the active page and result range visible | — |
+| 35 · Mondi · Caricamento / phone | First archive request in progress, with search available and no results or create action shown yet | — |
+| 36 · Mondi · Errore di caricamento / phone | Archive load failure with the search retained and a full-width retry action | — |
+| 37 · Inviti · Accesso del destinatario / phone | Signed-out invite handoff with stacked sign-in fields, registration and Google options, and the invited-email reminder | — |
 
 The clearest cross-section review is **03 → 08 → 11**: the NPC's full record
 and conflict reference share the same tracks, and the clearing links to the
@@ -61,9 +66,9 @@ conflict in its own story. These are static boards, not a wired prototype.
 The campaign fixtures and copy are illustrative, not imported from the
 manual. Portraits and animal SVGs are represented by placeholders.
 Hypotheses are annotated beside the boards. Phone layouts cover Sessioni,
-the PNG reveal flow, the first Root story, Luoghi, Pagine, Fazioni, and
-guided character creation and assignment. Final styling is not part of
-this pass.
+the PNG reveal flow, the first Root story, Luoghi, Pagine, Fazioni,
+guided character creation and assignment, and the archive and invite states
+for Mondi. Final styling is not part of this pass.
 
 [REQ-0021](REQ-0021-gm-campaign-bookkeeping.md) owns the existing domain
 specification. Page details and user stories below are proposals unless
