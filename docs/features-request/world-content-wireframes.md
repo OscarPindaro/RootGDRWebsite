@@ -17,6 +17,9 @@ while the rail shows its first 900px. No application behavior changes here.
 | 16 · Sessione · Archivio sessioni | Master archive with title search, recent sessions first and a creation action | — |
 | 17 · Sessione · Nuova sessione | Creation form with a required title and in-world date, and an optional short description | — |
 | 18 · Sessione · Dettaglio ed editor Master | Markdown session account and a separate private note editor; the saved note also appears under `Cosa sa` on the NPC sheet (03) | — |
+| 19 · PNG · Anteprima vista pubblica | Master preview of the exact player-facing text, without changing visibility | — |
+| 20 · PNG · Rivelazione al tavolo | Master confirmation that shares only the public description with the whole table | — |
+| 21 · PNG · Giocatore senza rivelazioni | Player archive before the first reveal, with no private records or counts | — |
 
 The clearest cross-section review is **03 → 08 → 11**: the NPC's full record
 and conflict reference share the same tracks, and the clearing links to the
