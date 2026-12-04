@@ -29,6 +29,8 @@ while the rail shows its first 900px. No application behavior changes here.
 | 28 · Pagine · Dettaglio | Published reference page with its article, address and menu metadata, links to other pages, and Master edit and publication controls | — |
 | 29 · Fazioni · Catalogo | Master catalog with search, a separate `Abitanti` category, and the new faction form open | — |
 | 30 · Fazioni · Gestione | Master identity editor with separate assignments for place control and NPC affiliation, and deletion blocked while references remain | — |
+| 31 · PG · Creazione guidata | Shared Master/player creation flow at the playbook-specific nature and motivations step | — |
+| 32 · PG · Assegnazione al giocatore | Master confirmation before assigning a ready character to an existing world member without changing its sheet or play state | — |
 
 The clearest cross-section review is **03 → 08 → 11**: the NPC's full record
 and conflict reference share the same tracks, and the clearing links to the
@@ -86,12 +88,12 @@ Keep the behavior of the served React pilot:
 - **`/worlds/:id/characters/:character`** displays the existing detail:
   name, optional image, short description and body when available.
 
-Guided creation (US-C1, US-C4, US-C5) is deferred. In that future flow, the
-Master and the player would use the same guided section, including choices
-such as nature. A Master can eventually prepare an unassigned PG and assign
-it to a player later (US-C2b), keeping the same sheet and play state. Neither
-assignment nor expanded sheet mechanics are part of this pass; consulting the
-current React detail does not require restoring the legacy editor.
+Boards 31 and 32 explore guided creation (US-C1, US-C4, US-C5) and assignment
+(US-C2b) without changing the served React pilot. The Master and player use
+the same guided choices, including nature. The Master can prepare a character
+without assigning a player and later hand over the same sheet and play state.
+Expanded sheet mechanics remain out of scope; consulting the current React
+detail does not require restoring the legacy editor.
 
 ## PNG
 
