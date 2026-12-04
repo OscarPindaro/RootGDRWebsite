@@ -43,6 +43,8 @@ and extend when the content scrolls. No application behavior changes here.
 | 28 · Pagine · Dettaglio / phone | Published article and address in one column, with separate bottom sheets for secondary Master actions and links to other pages | — |
 | 29 · Fazioni · Catalogo | Master catalog with search, a separate `Abitanti` category, and the new faction form open | — |
 | 30 · Fazioni · Gestione | Master identity editor with separate assignments for place control and NPC affiliation, and deletion blocked while references remain | — |
+| 29 · Fazioni · Catalogo / phone | Searchable catalog with `Abitanti` separate from faction cards and a bottom sheet for name-only creation | — |
+| 30 · Fazioni · Gestione / phone | Stacked identity, place control, and NPC affiliation forms, with an explanation of why deletion is blocked | — |
 | 31 · PG · Creazione guidata | Shared Master/player creation flow at the playbook-specific nature and motivations step | — |
 | 32 · PG · Assegnazione al giocatore | Master confirmation before assigning a ready character to an existing world member without changing its sheet or play state | — |
 | 33 · Mondi · Ricerca senza risultati | Archive with a search that matches no worlds and an action to clear the filter | — |
@@ -57,8 +59,8 @@ conflict in its own story. These are static boards, not a wired prototype.
 The campaign fixtures and copy are illustrative, not imported from the
 manual. Portraits and animal SVGs are represented by placeholders.
 Hypotheses are annotated beside the boards. Phone layouts cover Sessioni,
-the PNG reveal flow, the first Root story, Luoghi, and Pagine. Final styling
-is not part of this pass.
+the PNG reveal flow, the first Root story, Luoghi, Pagine, and Fazioni. Final
+styling is not part of this pass.
 
 [REQ-0021](REQ-0021-gm-campaign-bookkeeping.md) owns the existing domain
 specification. Page details and user stories below are proposals unless
