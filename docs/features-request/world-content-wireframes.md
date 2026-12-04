@@ -1,6 +1,6 @@
 # World content wireframes
 
-Review draft for NPCs, places, stories and the current player-character flow.
+Review draft for NPCs, places, stories, sessions and the current player-character flow.
 The boards use the 1440x900 desktop viewport; longer documents extend below it,
 while the rail shows its first 900px. No application behavior changes here.
 
@@ -14,6 +14,9 @@ while the rail shows its first 900px. No application behavior changes here.
 | 06-08 · Luoghi | Atlas, name-only creation, clearing with a contained building and links to active conflicts | [Clearing](assets/world-content-wireframes/08-clearing.png) |
 | 09-12 · Storie | Master collection, initial mode choice, Root blocks with an adjacent NPC card, and free-form Markdown | [Creation](assets/world-content-wireframes/10-new-story.png), [Root](assets/world-content-wireframes/11-story-root.png), [free-form](assets/world-content-wireframes/12-story-free.png) |
 | 13-15 · Personaggi | The served React list, creation form and detail with their current behavior | [Creation](assets/world-content-wireframes/14-new-character.png) |
+| 16 · Sessione · Archivio sessioni | Master archive with title search, recent sessions first and a creation action | — |
+| 17 · Sessione · Nuova sessione | Creation form with a required title and in-world date, and an optional short description | — |
+| 18 · Sessione · Dettaglio ed editor Master | Markdown session account and a separate private note editor; the saved note also appears under `Cosa sa` on the NPC sheet (03) | — |
 
 The clearest cross-section review is **03 → 08 → 11**: the NPC's full record
 and conflict reference share the same tracks, and the clearing links to the
