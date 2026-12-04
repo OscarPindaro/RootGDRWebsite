@@ -34,6 +34,9 @@ and extend when the content scrolls. No application behavior changes here.
 | 24 · Luoghi · Atlante giocatore | Read-only atlas with search and filters for published places | — |
 | 25 · Luoghi · Dettaglio giocatore | Published clearing with its situation, controller, contained places, and paths, without editing controls or private conflict links | — |
 | 26 · Luoghi · Modifica Master | Editor for a single containing place, current controller, path direction, and dated visit entries | — |
+| 24 · Luoghi · Atlante giocatore / phone | Published-place atlas with stacked search and filters and full-width result links | — |
+| 25 · Luoghi · Dettaglio giocatore / phone | Read-only clearing with its situation and contained places in the main view and public facts and paths in a bottom sheet | — |
+| 26 · Luoghi · Modifica Master / phone | Stacked containment, faction, and path controls, with a separate bottom sheet for the visit date, event, and note | — |
 | 27 · Pagine · Archivio | Master archive of published reference pages in menu order, with a draft creation action and a separate empty drafts section | — |
 | 28 · Pagine · Dettaglio | Published reference page with its article, address and menu metadata, links to other pages, and Master edit and publication controls | — |
 | 29 · Fazioni · Catalogo | Master catalog with search, a separate `Abitanti` category, and the new faction form open | — |
@@ -52,8 +55,8 @@ conflict in its own story. These are static boards, not a wired prototype.
 The campaign fixtures and copy are illustrative, not imported from the
 manual. Portraits and animal SVGs are represented by placeholders.
 Hypotheses are annotated beside the boards. Phone layouts cover Sessioni,
-the PNG reveal flow, and the first Root story. Final styling is not part of this
-pass.
+the PNG reveal flow, the first Root story, and Luoghi. Final styling is not
+part of this pass.
 
 [REQ-0021](REQ-0021-gm-campaign-bookkeeping.md) owns the existing domain
 specification. Page details and user stories below are proposals unless
