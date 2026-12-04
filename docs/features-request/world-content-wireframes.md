@@ -22,6 +22,9 @@ while the rail shows its first 900px. No application behavior changes here.
 | 21 · PNG · Giocatore senza rivelazioni | Player archive before the first reveal, with no private records or counts | — |
 | 22 · Storia · Appena creata | Newly created Master-only Root story, with empty clearing, conflict, and development sections | — |
 | 23 · Storia · Primo conflitto e radura | Linked clearing and first conflict editor, with an existing NPC card ready to insert beside the Markdown | — |
+| 24 · Luoghi · Atlante giocatore | Read-only atlas with search and filters for published places | — |
+| 25 · Luoghi · Dettaglio giocatore | Published clearing with its situation, controller, contained places, and paths, without editing controls or private conflict links | — |
+| 26 · Luoghi · Modifica Master | Editor for a single containing place, current controller, path direction, and dated visit entries | — |
 
 The clearest cross-section review is **03 → 08 → 11**: the NPC's full record
 and conflict reference share the same tracks, and the clearing links to the
