@@ -2,8 +2,8 @@
 
 Review draft for NPCs, places, stories, sessions and the current player-character flow.
 Desktop boards use a 1440x900 viewport; longer documents extend below it,
-while the rail shows its first 900px. The Sessioni phone boards use a 390x844
-viewport. No application behavior changes here.
+while the rail shows its first 900px. Phone boards use a 390x844 viewport
+and extend when the content scrolls. No application behavior changes here.
 
 ## Review the wireframes
 
@@ -24,6 +24,9 @@ viewport. No application behavior changes here.
 | 19 · PNG · Anteprima vista pubblica | Master preview of the exact player-facing text, without changing visibility | — |
 | 20 · PNG · Rivelazione al tavolo | Master confirmation that shares only the public description with the whole table | — |
 | 21 · PNG · Giocatore senza rivelazioni | Player archive before the first reveal, with no private records or counts | — |
+| 19 · PNG · Anteprima vista pubblica / phone | Exact public text in a single column, with separate actions to continue or return without revealing | — |
+| 20 · PNG · Rivelazione al tavolo / phone | Bottom sheet confirms the text shared with the whole table; other fields stay private | — |
+| 21 · PNG · Giocatore senza rivelazioni / phone | Empty player archive with the PNG tab still available and no private records or counts | — |
 | 22 · Storia · Appena creata | Newly created Master-only Root story, with empty clearing, conflict, and development sections | — |
 | 23 · Storia · Primo conflitto e radura | Linked clearing and first conflict editor, with an existing NPC card ready to insert beside the Markdown | — |
 | 24 · Luoghi · Atlante giocatore | Read-only atlas with search and filters for published places | — |
@@ -46,8 +49,8 @@ and conflict reference share the same tracks, and the clearing links to the
 conflict in its own story. These are static boards, not a wired prototype.
 The campaign fixtures and copy are illustrative, not imported from the
 manual. Portraits and animal SVGs are represented by placeholders.
-Hypotheses are annotated beside the boards. Outside Sessioni, phone layouts
-are still out of scope. Final styling is not part of this pass.
+Hypotheses are annotated beside the boards. Phone layouts cover Sessioni and
+the PNG reveal flow. Final styling is not part of this pass.
 
 [REQ-0021](REQ-0021-gm-campaign-bookkeeping.md) owns the existing domain
 specification. Page details and user stories below are proposals unless
