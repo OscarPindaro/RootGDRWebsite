@@ -25,6 +25,8 @@ while the rail shows its first 900px. No application behavior changes here.
 | 24 · Luoghi · Atlante giocatore | Read-only atlas with search and filters for published places | — |
 | 25 · Luoghi · Dettaglio giocatore | Published clearing with its situation, controller, contained places, and paths, without editing controls or private conflict links | — |
 | 26 · Luoghi · Modifica Master | Editor for a single containing place, current controller, path direction, and dated visit entries | — |
+| 27 · Pagine · Archivio | Master archive of published reference pages in menu order, with a draft creation action and a separate empty drafts section | — |
+| 28 · Pagine · Dettaglio | Published reference page with its article, address and menu metadata, links to other pages, and Master edit and publication controls | — |
 
 The clearest cross-section review is **03 → 08 → 11**: the NPC's full record
 and conflict reference share the same tracks, and the clearing links to the
