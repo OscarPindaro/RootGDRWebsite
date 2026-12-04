@@ -15,6 +15,21 @@ and extend when the content scrolls. No application behavior changes here.
 | 06-08 · Luoghi | Atlas, name-only creation, clearing with a contained building and links to active conflicts | [Clearing](assets/world-content-wireframes/08-clearing.png) |
 | 09-12 · Storie | Master collection, initial mode choice, Root blocks with an adjacent NPC card, and free-form Markdown | [Creation](assets/world-content-wireframes/10-new-story.png), [Root](assets/world-content-wireframes/11-story-root.png), [free-form](assets/world-content-wireframes/12-story-free.png) |
 | 13-15 · Personaggi | The served React list, creation form and detail with their current behavior | [Creation](assets/world-content-wireframes/14-new-character.png) |
+| 01 · PNG · Archivio Master / phone | Stacked search and filters, with one NPC's inline reference and private description expanded | — |
+| 02 · PNG · Nuovo PNG / phone | Name-only creation with stacked cancel and create actions | — |
+| 03 · PNG · Scheda Master / phone | Full NPC record in one column, including tracks, private knowledge notes, and public-description controls | — |
+| 04 · PNG · Vista giocatore / phone | Player archive showing only the text shared with the table | — |
+| 05 · PNG · Aperta o girabile / phone | Sequential comparison of the open reference and both faces of the flippable card | — |
+| 06 · Luoghi · Atlante / phone | Master atlas with stacked filters and full-width place links | — |
+| 07 · Luoghi · Nuovo luogo / phone | Name-only creation with stacked cancel and create actions | — |
+| 08 · Luoghi · Radura / phone | Situation, active conflicts and contained places in the main view; relationships in a bottom sheet | — |
+| 09 · Storie · Archivio Master / phone | Search and stacked Root and free-form story links | — |
+| 10 · Storie · Nuova storia / phone | Title field and stacked mode choices showing Root selected | — |
+| 11 · Storie · Struttura Root / phone | Clearing and conflict Markdown in one column, with the referenced NPC in an open bottom sheet | — |
+| 12 · Storie · Forma libera / phone | Markdown and insertion actions in a single column | — |
+| 13 · Personaggi · Elenco attuale / phone | Current character list with stacked links and the Master create action | — |
+| 14 · Personaggi · Creazione attuale / phone | Current simple form with name, optional short description and save | — |
+| 15 · Personaggi · Dettaglio attuale / phone | Current character detail with optional portrait, short description and body | — |
 | 16 · Sessione · Archivio sessioni | Master archive with title search, recent sessions first and a creation action | — |
 | 17 · Sessione · Nuova sessione | Creation form with a required title and in-world date, and an optional short description | — |
 | 18 · Sessione · Dettaglio ed editor Master | Markdown session account and a separate private note editor; the saved note also appears under `Cosa sa` on the NPC sheet (03) | — |
@@ -65,10 +80,8 @@ and conflict reference share the same tracks, and the clearing links to the
 conflict in its own story. These are static boards, not a wired prototype.
 The campaign fixtures and copy are illustrative, not imported from the
 manual. Portraits and animal SVGs are represented by placeholders.
-Hypotheses are annotated beside the boards. Phone layouts cover Sessioni,
-the PNG reveal flow, the first Root story, Luoghi, Pagine, Fazioni,
-guided character creation and assignment, and the archive and invite states
-for Mondi. Final styling is not part of this pass.
+Hypotheses are annotated beside the boards. All numbered boards on this page
+have phone layouts. Final styling is not part of this pass.
 
 [REQ-0021](REQ-0021-gm-campaign-bookkeeping.md) owns the existing domain
 specification. Page details and user stories below are proposals unless
