@@ -20,6 +20,8 @@ while the rail shows its first 900px. No application behavior changes here.
 | 19 · PNG · Anteprima vista pubblica | Master preview of the exact player-facing text, without changing visibility | — |
 | 20 · PNG · Rivelazione al tavolo | Master confirmation that shares only the public description with the whole table | — |
 | 21 · PNG · Giocatore senza rivelazioni | Player archive before the first reveal, with no private records or counts | — |
+| 22 · Storia · Appena creata | Newly created Master-only Root story, with empty clearing, conflict, and development sections | — |
+| 23 · Storia · Primo conflitto e radura | Linked clearing and first conflict editor, with an existing NPC card ready to insert beside the Markdown | — |
 
 The clearest cross-section review is **03 → 08 → 11**: the NPC's full record
 and conflict reference share the same tracks, and the clearing links to the
