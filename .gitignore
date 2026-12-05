@@ -232,3 +232,8 @@ data/
 .devin/afk-runtime/
 .devin/afk-watchdog.local.json
 penpot-artifacts/
+
+# local scratch / secrets
+.ollama-api-key
+pippo.jsonl
+pi-session-*.html
